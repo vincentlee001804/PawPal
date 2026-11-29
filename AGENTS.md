@@ -12,6 +12,12 @@ Authoritative documents in `docs/`:
 - `docs/PawPal_Project_Concept_and_Planning_Summary.md` — concept, MOV, stakeholder and risk rationale (planning context only).
 - `docs/MAD Group Assignment 2026.docx` — the assignment brief from the lecturer.
 
+Design & UI documentation (separate roles — do not merge):
+
+- `stitch_pawpal_pet_care_wireframe/` — the visual source of truth: 15 Stitch-exported screens (`screen.png` + `code.html` per screen) plus the raw token export `warm_pet_care_companion/DESIGN.md`.
+- `docs/Wireframe_Design.md` — the **design rationale** (the *why*): target user, palette/typography reasoning, screen-by-screen decisions, deliberate MVP exclusions. This is **assessed content and must be authored by the group** (see AI-use caution below); it is written from `docs/Wireframe_Design_TEMPLATE.md`.
+- `docs/STYLE.md` — the **build spec** (the *how*): Flutter-ready tokens, component specs, shadow values, and scope guardrails for whoever implements the UI (humans or AI agents). Not assessed, so it may be AI-assisted; it evolves during development. Where the wireframe and `STYLE.md` disagree, `STYLE.md` wins — flag the discrepancy to the team.
+
 ## Tech stack (fixed decisions — do not change without group agreement)
 
 | Area | Decision |
