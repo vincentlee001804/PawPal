@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700;1,6..12,400&amp;family=Quicksand:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "surface-bright": "#fff8f7", "surface-container-low": "#fff0f1", "on-tertiary-container": "#412c23", "primary-container": "#e57c58", "background": "#fff8f7", "on-tertiary-fixed-variant": "#594138", "surface-container": "#ffe9ea", "on-surface-variant": "#56423c", "outline-variant": "#dcc1b9", "inverse-surface": "#4c242b", "on-primary-container": "#5e1900", "secondary-fixed-dim": "#f8b5bf", "on-secondary": "#ffffff", "on-secondary-container": "#7b4750", "outline": "#89726b", "tertiary-fixed-dim": "#e1bfb3", "surface-container-high": "#ffe1e4", "inverse-primary": "#ffb59d", "on-tertiary-fixed": "#29170f", "on-secondary-fixed": "#350e17", "secondary": "#844f58", "error-container": "#ffdad6", "surface-container-lowest": "#ffffff", "surface": "#fff8f7", "on-error": "#ffffff", "inverse-on-surface": "#ffeced", "error": "#ba1a1a", "primary": "#9b4425", "secondary-container": "#febac4", "surface-dim": "#ffced4", "on-primary": "#ffffff", "surface-tint": "#9b4425", "primary-fixed": "#ffdbd0", "on-surface": "#331017", "on-error-container": "#93000a", "on-primary-fixed": "#390c00", "tertiary-fixed": "#fedbce", "on-secondary-fixed-variant": "#693841", "on-primary-fixed-variant": "#7c2d0f", "primary-fixed-dim": "#ffb59d", "surface-variant": "#ffd9dd", "on-tertiary": "#ffffff", "on-background": "#331017", "tertiary-container": "#b19287", "surface-container-highest": "#ffd9dd", "secondary-fixed": "#ffd9de", "tertiary": "#72594f" }, borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, spacing: { "space-sm": "0.5rem", "space-xl": "2rem", "space-xs": "0.25rem", "space-lg": "1.5rem", "margin": "1.5rem", "space-md": "1rem", "gutter-mobile": "0.75rem", "margin-mobile": "1.25rem", "gutter": "1rem" }, fontFamily: { "headline-xl": ["Quicksand"], "label-md": ["Nunito Sans"], "headline-xl-mobile": ["Quicksand"], "headline-lg": ["Quicksand"], "body-lg": ["Nunito Sans"], "body-sm": ["Nunito Sans"], "headline-md": ["Quicksand"], "label-sm": ["Nunito Sans"], "headline-sm": ["Quicksand"], "headline-lg-mobile": ["Quicksand"], "label-lg": ["Nunito Sans"], "body-md": ["Nunito Sans"] }, fontSize: { "headline-xl": ["36px", { "lineHeight": "44px", "fontWeight": "700" }], "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "700" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }], "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "headline-lg-mobile": ["22px", { "lineHeight": "30px", "fontWeight": "700" }], "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "700" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-full bg-primary-container/20 flex items-center justify-center text-primary-container"><span class="material-symbols-outlined text-[20px]">pets</span></div><h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Service</h1></div><div class="flex items-center gap-space-sm"><button aria-label="Search services" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all"><span class="material-symbols-outlined text-[22px]">search</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface"><div class="flex flex-col w-full pb-8">
+<!-- Search & Location Header Unit -->
+<section class="px-margin-mobile pt-3 flex flex-col gap-space-sm">
+<!-- Search Bar with Pill Input -->
+<div class="flex items-center gap-space-sm">
+<div class="flex-1 h-[52px] bg-surface-container-low rounded-full px-4 flex items-center gap-3 shadow-[inset_0_2px_4px_rgba(84,43,50,0.04)] focus-within:shadow-[0_0_0_2px_#e57c58] transition-all">
+<span class="material-symbols-outlined text-primary-container text-[22px]">search</span>
+<input class="bg-transparent border-0 outline-none w-full font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/60" placeholder="Search clinic, grooming, pet shop..." type="text"/>
+<button aria-label="Voice or clear" class="text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">mic</span>
+</button>
+</div>
+<!-- Radar Mode Button -->
+<button aria-label="Toggle Proximity Radar" class="w-[52px] h-[52px] rounded-full bg-surface-container flex items-center justify-center text-primary hover:bg-surface-container-high active:scale-95 transition-all shadow-[0_4px_14px_rgba(107,58,67,0.06)]" id="radar-toggle">
+<span class="material-symbols-outlined text-[24px]">radar</span>
+</button>
+</div>
+<!-- Location Quick Strip -->
+<div class="flex items-center justify-between px-2 py-1">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-primary-container text-[18px]">near_me</span>
+<span class="font-label-md text-label-md text-on-surface truncate">Sunnyvale, CA</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">• Within 5 km</span>
+</div>
+<button class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-primary-container hover:bg-surface-container font-label-sm text-label-sm transition-colors">
+<span>Change</span>
+<span class="material-symbols-outlined text-[14px]">tune</span>
+</button>
+</div>
+<!-- Category Pill Horizontal Carousel -->
+<div class="flex gap-2 overflow-x-auto pb-1 pt-0.5 no-scrollbar -mx-margin-mobile px-margin-mobile">
+<!-- Active Pill -->
+<button class="flex items-center gap-1.5 px-4 h-9 rounded-full bg-primary-container text-on-primary font-label-md text-label-md shadow-[0_4px_12px_rgba(229,124,88,0.25)] shrink-0 active:scale-95 transition-transform">
+<span class="text-[14px]">✂️</span>
+<span>Grooming &amp; Spa</span>
+</button>
+<button class="flex items-center gap-1.5 px-4 h-9 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-[0_2px_8px_rgba(107,58,67,0.04)] shrink-0 hover:bg-surface-container-low active:scale-95 transition-all">
+<span class="text-[14px]">🏥</span>
+<span>Veterinary</span>
+</button>
+<button class="flex items-center gap-1.5 px-4 h-9 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-[0_2px_8px_rgba(107,58,67,0.04)] shrink-0 hover:bg-surface-container-low active:scale-95 transition-all">
+<span class="text-[14px]">🏨</span>
+<span>Boarding &amp; Hotel</span>
+</button>
+<button class="flex items-center gap-1.5 px-4 h-9 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-[0_2px_8px_rgba(107,58,67,0.04)] shrink-0 hover:bg-surface-container-low active:scale-95 transition-all">
+<span class="text-[14px]">🌳</span>
+<span>Pet Parks</span>
+</button>
+<button class="flex items-center gap-1.5 px-4 h-9 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-[0_2px_8px_rgba(107,58,67,0.04)] shrink-0 hover:bg-surface-container-low active:scale-95 transition-all">
+<span class="text-[14px]">🛍️</span>
+<span>Pet Supplies</span>
+</button>
+</div>
+</section>
+<!-- Interactive Proximity Radar & Map Section -->
+<section class="px-margin-mobile mt-4">
+<div class="relative w-full h-44 rounded-lg overflow-hidden bg-surface-container shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08)]">
+<!-- Ambient Stylized Map Base -->
+<div class="w-full h-full bg-cover bg-center opacity-30 mix-blend-multiply" data-location="Sunnyvale, California" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBCZhlqNbDzYWgmDJ7GkL99J5pcQzltm-5klkGSoJ7IkmPGNraCwncPin5B-cYxxMkYuGMGjfdeOpR7WXlTBrty05BO7aMbVW0Oy3EP4fLNKJicc7HQJtuQ-ko0GKM4N3i1wRNw9_88wggThmwbhfH_RhgesNQ6fmrg4Ujw2HxXAPO67DsqBCA5Tmy7AYyZNlpP-tMzbsYewUI59N_n7SJzSzrDAEkzE6cCjWRAMuvG')"></div>
+<!-- Radar Waves Decoration -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<div class="w-32 h-32 rounded-full border border-primary-container/20 animate-ping opacity-25"></div>
+<div class="w-64 h-64 rounded-full border border-primary-container/15"></div>
+<div class="w-96 h-96 rounded-full border border-primary-container/10"></div>
+</div>
+<!-- Map Service Interactive Hotspot 1 (FurBaby Grooming) -->
+<div class="absolute top-6 left-12 group cursor-pointer">
+<div class="relative flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-lowest shadow-[0_4px_12px_rgba(107,58,67,0.18)] active:scale-95 transition-transform">
+<span class="text-[16px]">✂️</span>
+<span class="absolute -bottom-1 -right-1 w-3 h-3 bg-primary-container rounded-full border-2 border-white"></span>
+</div>
+<span class="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-on-surface/85 backdrop-blur-sm text-surface px-2 py-0.5 rounded-full font-label-sm text-[10px]">2.4 km</span>
+</div>
+<!-- Map Service Interactive Hotspot 2 (Vet Clinic) -->
+<div class="absolute top-10 right-14 group cursor-pointer">
+<div class="relative flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-lowest shadow-[0_4px_12px_rgba(107,58,67,0.18)] active:scale-95 transition-transform">
+<span class="text-[16px]">🏥</span>
+<span class="absolute -bottom-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white"></span>
+</div>
+<span class="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-on-surface/85 backdrop-blur-sm text-surface px-2 py-0.5 rounded-full font-label-sm text-[10px]">0.8 km</span>
+</div>
+<!-- User Center Marker with Dog Tag -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<div class="relative flex items-center justify-center w-12 h-12 rounded-full bg-primary-container text-white shadow-[0_8px_20px_rgba(229,124,88,0.4)]">
+<span class="material-symbols-outlined text-[24px]">pets</span>
+<span class="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-white"></span>
+</span>
+</div>
+</div>
+<!-- Floating Map Badge / Quick Stats -->
+<div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between">
+<div class="bg-surface/90 backdrop-blur-md px-3 py-1.5 rounded-full shadow-sm flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+<span class="font-label-sm text-label-sm text-on-surface">14 Pet Places nearby</span>
+</div>
+<button class="bg-surface/90 backdrop-blur-md px-3 py-1.5 rounded-full shadow-sm flex items-center gap-1 text-primary font-label-sm text-label-sm active:scale-95 transition-all">
+<span>Expand Radar</span>
+<span class="material-symbols-outlined text-[14px]">open_in_full</span>
+</button>
+</div>
+</div>
+<!-- Quick Filter Toggles -->
+<div class="flex items-center gap-2 mt-3 overflow-x-auto no-scrollbar">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm shrink-0 active:scale-95">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+<span>Open Now</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm shrink-0 active:scale-95">
+<span class="material-symbols-outlined text-primary text-[14px]">star</span>
+<span>Top Rated (4.5+)</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm shrink-0 active:scale-95">
+<span class="text-[12px]">🐱</span>
+<span>Cat Friendly</span>
+</button>
+<button class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm shrink-0 active:scale-95">
+<span class="material-symbols-outlined text-[14px]">tune</span>
+</button>
+</div>
+</section>
+<!-- Curated Nearby Services List -->
+<section class="px-margin-mobile mt-5 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Top Recommended</h2>
+<span class="text-xs px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm">Verified</span>
+</div>
+<button class="font-label-md text-label-md text-primary hover:text-primary-container">See all (28)</button>
+</div>
+<!-- Service Card 1: FurBaby Grooming & Spa -->
+<article class="bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08),0_2px_6px_0_rgba(107,58,67,0.04)] flex flex-col gap-3.5 transition-all">
+<div class="flex gap-3">
+<!-- Thumbnail -->
+<div class="relative w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-surface-container">
+<img alt="FurBaby Grooming and Spa" class="w-full h-full object-cover" data-alt="A fluffy happy golden doodle enjoying a luxurious warm soapy bubble bath in a modern pet spa setting, soft studio lighting, pastel peach and warm terracotta accents, cinematic pet photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuABnB8ViYKgwO1_Mmx1uKj6nTG8uOCPrNozCAmsmtuJP2sKwmZhGYK6H_5jmxcb2ikT7tYapsSzwoJWdgG9-RtwCAa9A4992XVZk20OXJY_OOL46TXu6dq5z4HYemiLR-KCMKv6mebiG6727WMOmROWi8KbC93MWkHDEnYw1J1h7Y30HGPEMBMpJNlXoxnvg7vQeOQ6dXQymnruYh8ur9QPY3_s_xa01WfdipjExcOs"/>
+<div class="absolute top-1 left-1 bg-surface-container-lowest/90 backdrop-blur-sm rounded-full w-5 h-5 flex items-center justify-center">
+<span class="text-[10px]">✂️</span>
+</div>
+</div>
+<!-- Info Column -->
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-1">
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-[10px] tracking-wide uppercase font-bold">
+              GROOMING CENTRE
+            </span>
+<div class="flex items-center gap-0.5 text-on-surface shrink-0">
+<span class="material-symbols-outlined text-primary-container text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm font-bold">4.9</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">(84)</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-1 truncate">FurBaby Grooming &amp; Spa</h3>
+<div class="flex items-center gap-1 text-on-surface-variant text-[12px] font-body-sm mt-0.5 truncate">
+<span class="material-symbols-outlined text-[14px] text-primary shrink-0">location_on</span>
+<span class="truncate">2.4 km • Premier 101 Commercial</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1 font-body-sm text-[11px]">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+<span class="text-emerald-700 font-semibold">Open</span>
+<span class="text-on-surface-variant">• Closes 7:00 PM</span>
+</div>
+</div>
+</div>
+<!-- Feature Tags -->
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">🛁 Herbal Bath</span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">✂️ Coat Styling</span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">🐾 Nail Trim</span>
+</div>
+<!-- Card Actions -->
+<div class="flex items-center gap-2 pt-1">
+<button aria-label="Call FurBaby" class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">call</span>
+</button>
+<button aria-label="Chat with FurBaby" class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+</button>
+<button class="flex-1 h-11 px-4 rounded-full bg-primary-container text-on-primary font-label-md text-label-md flex items-center justify-center gap-1.5 shadow-[0_4px_14px_rgba(229,124,88,0.3)] active:scale-98 transition-all">
+<span class="material-symbols-outlined text-[18px]">explore</span>
+<span class="truncate">Directions (6 min)</span>
+</button>
+</div>
+</article>
+<!-- Service Card 2: Paws & Play Boarding Hotel -->
+<article class="bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08),0_2px_6px_0_rgba(107,58,67,0.04)] flex flex-col gap-3.5 transition-all">
+<div class="flex gap-3">
+<!-- Thumbnail -->
+<div class="relative w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-surface-container">
+<img alt="Paws and Play Pet Hotel" class="w-full h-full object-cover" data-alt="Cozy sunlit boutique pet hotel room with cute cat towers, dog beds, warm hardwood flooring, playful interior design, and soft blush peach curtains." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUzcXkaFsSMV1CSLTE7yODqP5TChY8OeZsAYD3zNw7CYCYTK_FPPRBsQLAc4QMMknM2l_zvaGEfDehrSPbl9JOQ3RT0slbJoAM5ujQT4OzvA-XeqB1_oU7nx9y7pJZ_hT5YSyWKuyu5bN49M8EYVLWKcfi3zUwb7vpxYWLDOYtJ4tK3UWok4OY9_DDUffsn-7rz4RgayQifrULd77SiW2T8NFAuG4h6InekrUGBGfo"/>
+<div class="absolute top-1 left-1 bg-surface-container-lowest/90 backdrop-blur-sm rounded-full w-5 h-5 flex items-center justify-center">
+<span class="text-[10px]">🏨</span>
+</div>
+</div>
+<!-- Info Column -->
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-1">
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-[10px] tracking-wide uppercase font-bold">
+              BOARDING &amp; HOTEL
+            </span>
+<div class="flex items-center gap-0.5 text-on-surface shrink-0">
+<span class="material-symbols-outlined text-primary-container text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm font-bold">4.8</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">(112)</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-1 truncate">Paws &amp; Play Boarding Hotel</h3>
+<div class="flex items-center gap-1 text-on-surface-variant text-[12px] font-body-sm mt-0.5 truncate">
+<span class="material-symbols-outlined text-[14px] text-primary shrink-0">location_on</span>
+<span class="truncate">4.5 km • Lorong Stutong Baru</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1 font-body-sm text-[11px]">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+<span class="text-emerald-700 font-semibold">Open</span>
+<span class="text-on-surface-variant">• Closes 8:00 PM</span>
+</div>
+</div>
+</div>
+<!-- Feature Tags -->
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">🛏️ Private Suites</span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">📹 24/7 Webcams</span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">🌳 Outdoor Run</span>
+</div>
+<!-- Card Actions -->
+<div class="flex items-center gap-2 pt-1">
+<button aria-label="Call Paws &amp; Play" class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">call</span>
+</button>
+<button aria-label="Chat with Paws &amp; Play" class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+</button>
+<button class="flex-1 h-11 px-4 rounded-full bg-surface-container text-primary font-label-md text-label-md flex items-center justify-center gap-1.5 hover:bg-surface-container-high active:scale-98 transition-all">
+<span class="material-symbols-outlined text-[18px]">navigation</span>
+<span class="truncate">Directions</span>
+</button>
+</div>
+</article>
+<!-- Service Card 3: Dr. Aris Paw Clinic & Wellness -->
+<article class="bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08),0_2px_6px_0_rgba(107,58,67,0.04)] flex flex-col gap-3.5 transition-all">
+<div class="flex gap-3">
+<!-- Thumbnail -->
+<div class="relative w-20 h-20 rounded-2xl overflow-hidden shrink-0 bg-surface-container">
+<img alt="Dr Aris Paw Clinic" class="w-full h-full object-cover" data-alt="Caring veterinarian examining a gentle cat on a clean exam table in a warm friendly modern veterinary clinic with natural sunlight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqZp3CoUtmsE6-5tGHjd_kIL5yVzf8S6yQ4fB-txuQqtecoiZnwUHun0CI52O9KjO8R-nBQVo9-VAObJMKSgSLnzPdnDBxULU_fKDH_cn6sYUiUS45OoU2t3CZR4wfZyld1OrL9hXceNc547JvWcUQk9r1GcPcplAVAqR4Y_Z-QSlOiK-aveTHdPxkeqrd-2fjkVOdPPzwAeMLAZ5s9URf83Z1PNQK-CE3MTzBC-Gq"/>
+<div class="absolute top-1 left-1 bg-surface-container-lowest/90 backdrop-blur-sm rounded-full w-5 h-5 flex items-center justify-center">
+<span class="text-[10px]">🩺</span>
+</div>
+</div>
+<!-- Info Column -->
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-1">
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-[10px] tracking-wide uppercase font-bold">
+              VET CLINIC • PARTNER
+            </span>
+<div class="flex items-center gap-0.5 text-on-surface shrink-0">
+<span class="material-symbols-outlined text-primary-container text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm font-bold">5.0</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant">(230)</span>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-1 truncate">Dr. Aris Paw Clinic &amp; Wellness</h3>
+<div class="flex items-center gap-1 text-on-surface-variant text-[12px] font-body-sm mt-0.5 truncate">
+<span class="material-symbols-outlined text-[14px] text-primary shrink-0">location_on</span>
+<span class="truncate">0.8 km • 742 Evergreen Terrace</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1 font-body-sm text-[11px]">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>
+<span class="text-error font-semibold">24/7 Emergency Available</span>
+</div>
+</div>
+</div>
+<!-- Feature Tags -->
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">💉 Vaccinations</span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">🔬 Full Diagnostics</span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">🦷 Dental Care</span>
+</div>
+<!-- Card Actions -->
+<div class="flex items-center gap-2 pt-1">
+<button aria-label="Call Dr Aris Clinic" class="w-11 h-11 rounded-full bg-surface-container flex items-center justify-center text-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">call</span>
+</button>
+<button class="flex-1 h-11 px-4 rounded-full bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-1.5 shadow-[0_4px_14px_rgba(155,68,37,0.25)] hover:bg-primary-container active:scale-98 transition-all">
+<span class="material-symbols-outlined text-[18px]">calendar_month</span>
+<span>Book Visit</span>
+</button>
+</div>
+</article>
+</section>
+<!-- Quick Pet Parent Tip Banner -->
+<section class="px-margin-mobile mt-4">
+<div class="bg-surface-container-high rounded-2xl p-4 flex items-start gap-3 relative overflow-hidden">
+<!-- Background Paw Stamp Watermark -->
+<span class="material-symbols-outlined absolute -right-3 -bottom-3 text-[70px] text-primary/10 select-none pointer-events-none">pets</span>
+<div class="w-9 h-9 rounded-full bg-primary-container/20 flex items-center justify-center shrink-0 text-primary-container">
+<span class="text-[18px]">💡</span>
+</div>
+<div class="flex-1 min-w-0 pr-4">
+<p class="font-label-md text-label-md text-on-surface">Need grooming transport?</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+          PawPal Pet Taxi is ready to pick up &amp; return your pet safely for any scheduled appointment!
+        </p>
+</div>
+</div>
+</section>
+</div>
+<script>
+  // Simple interactive filter toggle micro-interactions
+  document.querySelectorAll('section button').forEach(button => {
+    button.addEventListener('click', function(e) {
+      if (this.id === 'radar-toggle') {
+        this.classList.toggle('bg-primary');
+        this.classList.toggle('text-white');
+      }
+    });
+  });
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-4px_24px_-4px_rgba(107,58,67,0.08)]" data-active-classes="bg-primary-container text-white shadow-[0_4px_14px_rgba(229,124,88,0.35)]"><div class="h-16 px-margin-mobile flex items-center justify-around"><a class="flex items-center justify-center gap-space-xs px-space-md py-space-xs rounded-full min-h-[44px] text-on-surface-variant hover:text-on-surface transition-all active:scale-95" data-path="home" href="#"><span class="material-symbols-outlined text-[22px]">home</span><span class="font-label-md text-label-md hidden">Home</span></a><a class="flex items-center justify-center gap-space-xs px-space-md py-space-xs rounded-full min-h-[44px] text-on-surface-variant hover:text-on-surface transition-all active:scale-95" data-path="schedule" href="#"><span class="material-symbols-outlined text-[22px]">calendar_today</span><span class="font-label-md text-label-md hidden">Schedule</span></a><a class="flex items-center justify-center gap-space-xs px-space-md py-space-xs rounded-full min-h-[44px] text-on-surface-variant hover:text-on-surface transition-all active:scale-95" data-path="service" href="#"><span class="material-symbols-outlined text-[22px]">explore</span><span class="font-label-md text-label-md">Service</span></a><a class="flex items-center justify-center gap-space-xs px-space-md py-space-xs rounded-full min-h-[44px] text-on-surface-variant hover:text-on-surface transition-all active:scale-95" data-path="profile" href="#"><span class="material-symbols-outlined text-[22px]">account_circle</span><span class="font-label-md text-label-md hidden">Profile</span></a></div></nav></body></html>

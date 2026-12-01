@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&amp;family=Quicksand:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;min-height:100vh;}body{overscroll-behavior-y:none;background-color:#fff8f7;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-secondary-fixed-variant": "#693841", "secondary-fixed": "#ffd9de", "tertiary-fixed-dim": "#e1bfb3", "on-primary": "#ffffff", "on-secondary-container": "#7b4750", "surface-bright": "#fff8f7", "secondary-container": "#febac4", "secondary-fixed-dim": "#f8b5bf", "on-error": "#ffffff", "on-primary-fixed": "#390c00", "tertiary-fixed": "#fedbce", "primary-fixed-dim": "#ffb59d", "on-error-container": "#93000a", "on-tertiary-fixed": "#29170f", "on-primary-container": "#5e1900", "surface-tint": "#9b4425", "secondary": "#844f58", "on-surface": "#331017", "outline-variant": "#dcc1b9", "inverse-primary": "#ffb59d", "inverse-surface": "#4c242b", "primary": "#9b4425", "background": "#fff8f7", "on-tertiary-container": "#412c23", "on-secondary-fixed": "#350e17", "on-secondary": "#ffffff", "surface-container-high": "#ffe1e4", "on-background": "#331017", "tertiary": "#72594f", "tertiary-container": "#b19287", "surface-dim": "#ffced4", "surface-container-low": "#fff0f1", "on-tertiary-fixed-variant": "#594138", "error-container": "#ffdad6", "primary-fixed": "#ffdbd0", "surface-variant": "#ffd9dd", "surface-container-lowest": "#ffffff", "on-primary-fixed-variant": "#7c2d0f", "error": "#ba1a1a", "outline": "#89726b", "surface-container-highest": "#ffd9dd", "on-tertiary": "#ffffff", "on-surface-variant": "#56423c", "surface-container": "#ffe9ea", "inverse-on-surface": "#ffeced", "surface": "#fff8f7", "primary-container": "#e57c58" }, borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, spacing: { "space-xs": "0.25rem", "margin-mobile": "1.25rem", "space-sm": "0.5rem", "margin": "1.5rem", "gutter": "1rem", "gutter-mobile": "0.75rem", "space-xl": "2rem", "space-md": "1rem", "space-lg": "1.5rem" }, fontFamily: { "body-lg": ["Nunito Sans"], "label-lg": ["Nunito Sans"], "label-md": ["Nunito Sans"], "body-sm": ["Nunito Sans"], "headline-xl-mobile": ["Quicksand"], "headline-lg-mobile": ["Quicksand"], "label-sm": ["Nunito Sans"], "headline-xl": ["Quicksand"], "headline-sm": ["Quicksand"], "body-md": ["Nunito Sans"], "headline-md": ["Quicksand"], "headline-lg": ["Quicksand"] }, fontSize: { "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }], "label-lg": ["14px", { lineHeight: "20px", fontWeight: "700" }], "label-md": ["12px", { lineHeight: "16px", fontWeight: "700" }], "body-sm": ["12px", { lineHeight: "18px", fontWeight: "400" }], "headline-xl-mobile": ["28px", { lineHeight: "36px", fontWeight: "700" }], "headline-lg-mobile": ["22px", { lineHeight: "30px", fontWeight: "700" }], "label-sm": ["11px", { lineHeight: "14px", fontWeight: "600" }], "headline-xl": ["36px", { lineHeight: "44px", fontWeight: "700" }], "headline-sm": ["18px", { lineHeight: "24px", fontWeight: "600" }], "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }], "headline-md": ["20px", { lineHeight: "28px", fontWeight: "600" }], "headline-lg": ["28px", { lineHeight: "36px", fontWeight: "700" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(107,58,67,0.04)]"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed"><span class="material-symbols-outlined text-[20px]">pets</span></div><h1 class="font-headline-md text-headline-md text-on-surface">Pet Profile</h1></div><div class="flex items-center gap-space-xs"><button aria-label="Notifications" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all"><span class="material-symbols-outlined text-[22px]">notifications</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface"><div class="flex flex-col w-full px-margin-mobile pb-8 gap-space-lg">
+<!-- Interactive Pet Switcher / Grid Section -->
+<section class="flex flex-col gap-space-sm pt-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">pets</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">My Furry Family</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-high px-2.5 py-1 rounded-full">3 Registered</span>
+</div>
+<!-- 2x2 Grid of Pet Switcher Cards -->
+<div class="grid grid-cols-2 gap-3" id="petSelectorGrid">
+<!-- Card 1: Talsum -->
+<button class="pet-card relative text-left bg-surface-container-lowest rounded-lg p-3.5 shadow-[0_8px_20px_-4px_rgba(107,58,67,0.06)] hover:shadow-md transition-all duration-200 active:scale-95 flex flex-col gap-2.5" id="card-talsum" onclick="selectPet('talsum')" type="button">
+<div class="relative w-full aspect-square rounded-2xl overflow-hidden bg-primary-fixed flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Charming happy brown and white rescue dog with floppy ears and gentle loving eyes looking forward, soft natural light, warm pastel tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDJ4CTlIIOltqDJUyNmOfqqpyWSmP4ckLxxeNmETx3nauuUOktPcg2_w9X84G1DvOUS7IOnwyxbrvV8oRIYU3LIbFHOHOqxi_vcvX82ujpbeG9KvWdhRqxtyyxvbwG47rh_MluqKVbIUkpszWo5BuZ0jn-mQRwxX8xtkvjWe3CyVtUyqAgUPaBGyxLJ559Ec2uGAveTEkqJ4u4cCX4UdOPHckoZLgcUm_aiXi4vh7u"/>
+<span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[14px]">male</span>
+</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Talsum</span>
+<span class="material-symbols-outlined text-[16px] text-outline opacity-60">chevron_right</span>
+</div>
+<div class="flex flex-wrap items-center gap-1.5 mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full">2.5 kg</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full">1y 2m</span>
+</div>
+</div>
+</button>
+<!-- Card 2: Amber (Selected state) -->
+<button class="pet-card relative text-left bg-surface-container-lowest rounded-lg p-3.5 shadow-[0_8px_24px_-4px_rgba(229,124,88,0.22)] ring-2 ring-primary transition-all duration-200 active:scale-95 flex flex-col gap-2.5" id="card-amber" onclick="selectPet('amber')" type="button">
+<div class="relative w-full aspect-square rounded-2xl overflow-hidden bg-secondary-fixed flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Joyful Japanese Spitz puppy with radiant bright fluffy white and cream coat, soft gentle expression, soft peach indoor studio background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpg4r1gozK6zf1b6Qy1v8gxk98bVYhv5UH_Q0ZWGXRQx9IYLxTVl8-eFL-5CyarltbGcW-MYXyK9syEMuUaZcWszIt3vkLQhY5IC-SJQKYi15cZ2ot3ZOWIS8Ra2JjCONrbuJE1L7WuyBJp4yVIP4ademdvEW76TT8CiSMVaXzwKmxi-XlJaEtehoIWcHDt6o7518HhnltRdseSLjYyYtWGTlYLE9KlVL3wmidcbFC"/>
+<!-- Active Pill Badge -->
+<div class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-primary text-on-primary text-[10px] font-bold flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[11px]" style="font-variation-settings: 'FILL' 1;">star</span>
+            Active
+          </div>
+<span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[14px]">male</span>
+</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-primary font-bold">Amber</span>
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="flex flex-wrap items-center gap-1.5 mt-1">
+<span class="font-label-sm text-label-sm text-on-primary-container bg-primary-fixed px-2 py-0.5 rounded-full font-bold">2.0 kg</span>
+<span class="font-label-sm text-label-sm text-on-primary-container bg-primary-fixed px-2 py-0.5 rounded-full font-bold">1y 6m</span>
+</div>
+</div>
+</button>
+<!-- Card 3: Milo -->
+<button class="pet-card relative text-left bg-surface-container-lowest rounded-lg p-3.5 shadow-[0_8px_20px_-4px_rgba(107,58,67,0.06)] hover:shadow-md transition-all duration-200 active:scale-95 flex flex-col gap-2.5" id="card-milo" onclick="selectPet('milo')" type="button">
+<div class="relative w-full aspect-square rounded-2xl overflow-hidden bg-tertiary-fixed flex items-center justify-center">
+<img class="w-full h-full object-cover" data-alt="Smiling friendly golden retriever dog sitting playfully, glossy coat, sunny soft lighting, cream and warm ambient hues" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJSZiC4-VteyoUW0pjBwqoC4doq0EhcyWc9rFCwiusMFQRiUPCCI9EPSnckI_oUyQH0zEl6kbdrhTJrfBXOJDGxkXJSXwbSKkmnzw8mrdOAFCED7Bb5FuyQ6k8i9Vkvrctih8eB2LtEZlp2VNJ4nmm0vAgPMH2zrCla1HGyCgb-lxOvtBDVVyC7obUlho3bnj6hSbb8oPZXbaJFu_Q2G3x6DJa0mZoo7jh9OQqWJTu"/>
+<span class="absolute top-2 right-2 w-6 h-6 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[14px]">male</span>
+</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Milo</span>
+<span class="material-symbols-outlined text-[16px] text-outline opacity-60">chevron_right</span>
+</div>
+<div class="flex flex-wrap items-center gap-1.5 mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full">28.0 kg</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full">3y 0m</span>
+</div>
+</div>
+</button>
+<!-- Card 4: Dedicated Add Pet Action -->
+<button class="relative text-center bg-surface-container-low rounded-lg p-3.5 transition-all duration-200 active:scale-95 flex flex-col items-center justify-center gap-2 group hover:bg-surface-container" onclick="openAddPetModal()" type="button">
+<div class="w-14 h-14 rounded-full bg-surface-container-high flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[28px]">add</span>
+</div>
+<div class="flex flex-col items-center">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold flex items-center gap-1">
+            Add Pet
+            <span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: 'FILL' 1;">pets</span>
+</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-center mt-0.5">New buddy</span>
+</div>
+</button>
+</div>
+</section>
+<!-- Detailed Pet Profile Card (Amber Focused) -->
+<section class="bg-surface-container-lowest rounded-lg p-5 shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08),0_2px_6px_0_rgba(107,58,67,0.04)] flex flex-col gap-5 relative overflow-hidden">
+<!-- Profile Card Top Banner Graphic and Portrait -->
+<div class="relative w-full rounded-2xl overflow-hidden bg-gradient-to-b from-secondary-fixed to-surface-container-low pt-4 pb-2 px-4 flex flex-col items-center">
+<!-- Top Badges / Species Quick Tag -->
+<div class="w-full flex items-center justify-between z-10">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm text-on-surface font-label-sm text-label-sm shadow-sm">
+<span class="material-symbols-outlined text-primary text-[14px]" style="font-variation-settings: 'FILL' 1;">pets</span>
+          Canine Companion
+        </div>
+<button aria-label="Quick pet options" class="w-8 h-8 rounded-full bg-surface-container-lowest/80 backdrop-blur-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+<!-- Main Pet Portrait with Camera Micro-Button -->
+<div class="relative mt-2 mb-1">
+<div class="w-28 h-28 rounded-full p-1 bg-surface-container-lowest shadow-md">
+<div class="w-full h-full rounded-full overflow-hidden bg-primary-fixed">
+<img class="w-full h-full object-cover" data-alt="Close up warm tender portrait of Japanese Spitz puppy looking directly at camera, soft fluffy ear fringe, bright gentle expression on pastel peach backdrop" id="petProfileImg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6DMuy6V2K9oBVuCq21fR5JhsIFsddOZLoPUeVzrEivv70f_sGlD1JHzgDEDM8ULM8i8hNNVBdTaWoiEX2J6RZ9nTQy4HRoT1Bz4zz-mQfW7Kel0p1lmyJ-fzPWE7_my38VMh0CjtRfNM3bAEqnB1dfcdwYaW-VGd1ihS0QrzFPl0phMFl15wGYxB2895H6mgPKLfX5WZNiJHZsZQ1FJvrHvPMUZ2ENQYZbfumKvtZ"/>
+</div>
+</div>
+<!-- Camera action bubble -->
+<button aria-label="Update pet portrait" class="absolute bottom-1 right-1 w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md active:scale-90 transition-transform" type="button">
+<span class="material-symbols-outlined text-[16px]">photo_camera</span>
+</button>
+</div>
+<!-- Name & Edit Trigger -->
+<div class="flex items-center gap-2 mt-1 z-10">
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface font-bold tracking-tight" id="petProfileName">Amber</h3>
+<button aria-label="Edit pet name" class="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[14px]">edit</span>
+</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant font-medium" id="petProfileBreedSub">Golden Retriever × Japanese Spitz</p>
+</div>
+<!-- Quick Vital Pills -->
+<div class="grid grid-cols-3 gap-2">
+<div class="bg-surface-container-low rounded-2xl p-2.5 flex flex-col items-center justify-center text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">scale</span>
+          Weight
+        </span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold mt-0.5" id="petStatWeight">2.5 KG</span>
+</div>
+<div class="bg-surface-container-low rounded-2xl p-2.5 flex flex-col items-center justify-center text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-secondary">cake</span>
+          Age
+        </span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold mt-0.5" id="petStatAge">2 Years</span>
+</div>
+<div class="bg-surface-container-low rounded-2xl p-2.5 flex flex-col items-center justify-center text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">male</span>
+          Gender
+        </span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold mt-0.5" id="petStatGender">Male</span>
+</div>
+</div>
+<!-- Detailed Attribute List -->
+<div class="flex flex-col gap-3">
+<div class="flex items-center justify-between pb-1">
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Pet Information</h4>
+<span class="font-label-sm text-label-sm text-primary font-bold">Verified Profile</span>
+</div>
+<div class="flex flex-col gap-2.5 text-on-surface">
+<!-- Row: Pet Type -->
+<div class="flex items-center justify-between py-2 px-3 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">cruelty_free</span>
+<span class="font-body-md text-body-md">Species</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface" id="petRowSpecies">Dog</span>
+</div>
+<!-- Row: Breed -->
+<div class="flex items-center justify-between py-2 px-3 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">category</span>
+<span class="font-body-md text-body-md">Pet Breed</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface text-right" id="petRowBreed">Japan Spitz Mix</span>
+</div>
+<!-- Row: Date of Birth -->
+<div class="flex items-center justify-between py-2 px-3 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+<span class="font-body-md text-body-md">Date of Birth</span>
+</div>
+<span class="font-label-lg text-label-lg text-on-surface" id="petRowDob">21/02/2022</span>
+</div>
+<!-- Row: Microchip ID -->
+<div class="flex items-center justify-between py-2 px-3 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">memory</span>
+<span class="font-body-md text-body-md">Microchip ID</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="font-label-lg text-label-lg font-mono text-on-surface">#PAW-99281-US</span>
+<button aria-label="Copy microchip" class="text-primary hover:text-on-primary-container" onclick="copyMicrochip()" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+</button>
+</div>
+</div>
+<!-- Row: Vaccination Status -->
+<div class="flex items-center justify-between py-2 px-3 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-primary">verified</span>
+<span class="font-body-md text-body-md">Vaccination</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-label-lg text-label-lg text-on-surface">Up-to-date (Oct 2026)</span>
+</div>
+</div>
+<!-- Row: Food & Diet Preference -->
+<div class="flex flex-col gap-1.5 p-3 rounded-xl bg-surface-container-low">
+<div class="flex items-center justify-between text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">restaurant</span>
+<span class="font-body-md text-body-md">Diet &amp; Nutrition</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary">2 meals/day</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface mt-0.5 pl-6">
+            Sensitive Stomach Kibble + Salmon Oil + Fresh Blueberry treats.
+          </p>
+</div>
+</div>
+</div>
+<!-- Action Buttons Group -->
+<div class="flex flex-col gap-2.5 pt-1">
+<button class="w-full h-13 py-3.5 px-4 rounded-full bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-[0_8px_20px_0_rgba(229,124,88,0.28)] hover:bg-[#d06744] active:scale-[0.98] transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">edit_note</span>
+        Edit Pet Information
+      </button>
+<button class="w-full h-13 py-3.5 px-4 rounded-full bg-secondary text-on-secondary font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-sm hover:opacity-95 active:scale-[0.98] transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">badge</span>
+        Medical Passport &amp; Records
+      </button>
+</div>
+</section>
+<!-- Care & Wellness Quick Metric Mini-Card -->
+<section class="bg-surface-container-lowest rounded-lg p-5 shadow-[0_8px_20px_-4px_rgba(107,58,67,0.06)] flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">favorite</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Daily Wellness</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Today's schedule &amp; routine</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-bold bg-primary-fixed px-2.5 py-1 rounded-full">85% Complete</span>
+</div>
+<!-- Progress bars -->
+<div class="flex flex-col gap-3">
+<div>
+<div class="flex justify-between font-label-sm text-label-sm mb-1 text-on-surface">
+<span>Hydration (Water Track)</span>
+<span class="font-bold">450 / 600 ml</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container overflow-hidden p-0.5">
+<div class="h-full rounded-full bg-primary-container w-3/4 transition-all duration-500"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-sm text-label-sm mb-1 text-on-surface">
+<span>Daily Walk Goal</span>
+<span class="font-bold">2.4 / 3.0 km</span>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container overflow-hidden p-0.5">
+<div class="h-full rounded-full bg-secondary w-4/5 transition-all duration-500"></div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<script>
+  // Simple interactive pet selector data
+  const petData = {
+    talsum: {
+      name: "Talsum",
+      breed: "Rescue Terrier Mix",
+      species: "Dog",
+      gender: "Male",
+      dob: "12/11/2022",
+      age: "1y 2m",
+      weight: "2.5 KG",
+      chip: "#PAW-77401-US"
+    },
+    amber: {
+      name: "Amber",
+      breed: "Japan Spitz Mix",
+      species: "Dog",
+      gender: "Male",
+      dob: "21/02/2022",
+      age: "2 Years",
+      weight: "2.0 KG",
+      chip: "#PAW-99281-US"
+    },
+    milo: {
+      name: "Milo",
+      breed: "Golden Retriever",
+      species: "Dog",
+      gender: "Male",
+      dob: "14/03/2021",
+      age: "3 Years",
+      weight: "28.0 KG",
+      chip: "#PAW-33104-US"
+    }
+  };
+
+  function selectPet(petId) {
+    const pet = petData[petId];
+    if (!pet) return;
+
+    // Update active highlight classes in grid
+    document.querySelectorAll('.pet-card').forEach(card => {
+      card.classList.remove('ring-2', 'ring-primary', 'shadow-[0_8px_24px_-4px_rgba(229,124,88,0.22)]');
+    });
+
+    const activeCard = document.getElementById('card-' + petId);
+    if (activeCard) {
+      activeCard.classList.add('ring-2', 'ring-primary', 'shadow-[0_8px_24px_-4px_rgba(229,124,88,0.22)]');
+    }
+
+    // Update Detail Card
+    const nameEl = document.getElementById('petProfileName');
+    const breedSubEl = document.getElementById('petProfileBreedSub');
+    const weightEl = document.getElementById('petStatWeight');
+    const ageEl = document.getElementById('petStatAge');
+    const genderEl = document.getElementById('petStatGender');
+    const rowSpecies = document.getElementById('petRowSpecies');
+    const rowBreed = document.getElementById('petRowBreed');
+    const rowDob = document.getElementById('petRowDob');
+
+    if (nameEl) nameEl.textContent = pet.name;
+    if (breedSubEl) breedSubEl.textContent = pet.breed;
+    if (weightEl) weightEl.textContent = pet.weight;
+    if (ageEl) ageEl.textContent = pet.age;
+    if (genderEl) genderEl.textContent = pet.gender;
+    if (rowSpecies) rowSpecies.textContent = pet.species;
+    if (rowBreed) rowBreed.textContent = pet.breed;
+    if (rowDob) rowDob.textContent = pet.dob;
+  }
+
+  function copyMicrochip() {
+    navigator.clipboard?.writeText('#PAW-99281-US');
+    alert('Microchip ID #PAW-99281-US copied to clipboard!');
+  }
+
+  function openAddPetModal() {
+    alert('Opening friendly Pet Registration Wizard to add your new companion!');
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/85 backdrop-blur-xl shadow-[0_-4px_20px_rgba(107,58,67,0.06)]" data-active-classes="text-primary font-bold"><div class="flex items-center justify-around h-16 px-space-sm"><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant hover:text-on-surface transition-all" data-path="home" href="#"><span class="material-symbols-outlined text-[24px]">home</span><span class="font-label-sm text-label-sm">Home</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant hover:text-on-surface transition-all" data-path="schedule" href="#"><span class="material-symbols-outlined text-[24px]">calendar_month</span><span class="font-label-sm text-label-sm">Schedule</span></a><a class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 text-on-surface-variant hover:text-on-surface transition-all" data-path="service" href="#"><span class="material-symbols-outlined text-[24px]">medical_services</span><span class="font-label-sm text-label-sm">Service</span></a><a aria-current="page" class="flex flex-col items-center justify-center min-w-[56px] min-h-[44px] gap-0.5 transition-all text-primary font-bold" data-path="pet-profile" href="#"><span class="material-symbols-outlined text-[24px]">account_circle</span><span class="font-label-sm text-label-sm">Profile</span></a></div></nav></body></html>

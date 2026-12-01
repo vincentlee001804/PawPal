@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700;1,6..12,400&amp;family=Quicksand:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;min-height:100vh;}body{overscroll-behavior-y:none;background-color:#fff8f7;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-secondary-fixed-variant": "#693841", "secondary-fixed": "#ffd9de", "tertiary-fixed-dim": "#e1bfb3", "on-primary": "#ffffff", "on-secondary-container": "#7b4750", "surface-bright": "#fff8f7", "secondary-container": "#febac4", "secondary-fixed-dim": "#f8b5bf", "on-error": "#ffffff", "on-primary-fixed": "#390c00", "tertiary-fixed": "#fedbce", "primary-fixed-dim": "#ffb59d", "on-error-container": "#93000a", "on-tertiary-fixed": "#29170f", "on-primary-container": "#5e1900", "surface-tint": "#9b4425", "secondary": "#844f58", "on-surface": "#331017", "outline-variant": "#dcc1b9", "inverse-primary": "#ffb59d", "inverse-surface": "#4c242b", "primary": "#9b4425", "background": "#fff8f7", "on-tertiary-container": "#412c23", "on-secondary-fixed": "#350e17", "on-secondary": "#ffffff", "surface-container-high": "#ffe1e4", "on-background": "#331017", "tertiary": "#72594f", "tertiary-container": "#b19287", "surface-dim": "#ffced4", "surface-container-low": "#fff0f1", "on-tertiary-fixed-variant": "#594138", "error-container": "#ffdad6", "primary-fixed": "#ffdbd0", "surface-variant": "#ffd9dd", "surface-container-lowest": "#ffffff", "on-primary-fixed-variant": "#7c2d0f", "error": "#ba1a1a", "outline": "#89726b", "surface-container-highest": "#ffd9dd", "on-tertiary": "#ffffff", "on-surface-variant": "#56423c", "surface-container": "#ffe9ea", "inverse-on-surface": "#ffeced", "surface": "#fff8f7", "primary-container": "#e57c58" }, borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, spacing: { "space-xs": "0.25rem", "margin-mobile": "1.25rem", "space-sm": "0.5rem", "margin": "1.5rem", "gutter": "1rem", "gutter-mobile": "0.75rem", "space-xl": "2rem", "space-md": "1rem", "space-lg": "1.5rem" }, fontFamily: { "body-lg": ["Nunito Sans"], "label-lg": ["Nunito Sans"], "label-md": ["Nunito Sans"], "body-sm": ["Nunito Sans"], "headline-xl-mobile": ["Quicksand"], "headline-lg-mobile": ["Quicksand"], "label-sm": ["Nunito Sans"], "headline-xl": ["Quicksand"], "headline-sm": ["Quicksand"], "body-md": ["Nunito Sans"], "headline-md": ["Quicksand"], "headline-lg": ["Quicksand"] }, fontSize: { "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }], "label-lg": ["14px", { lineHeight: "20px", fontWeight: "700" }], "label-md": ["12px", { lineHeight: "16px", fontWeight: "700" }], "body-sm": ["12px", { lineHeight: "18px", fontWeight: "400" }], "headline-xl-mobile": ["28px", { lineHeight: "36px", fontWeight: "700" }], "headline-lg-mobile": ["22px", { lineHeight: "30px", fontWeight: "700" }], "label-sm": ["11px", { lineHeight: "14px", fontWeight: "600" }], "headline-xl": ["36px", { lineHeight: "44px", fontWeight: "700" }], "headline-sm": ["18px", { lineHeight: "24px", fontWeight: "600" }], "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }], "headline-md": ["20px", { lineHeight: "28px", fontWeight: "600" }], "headline-lg": ["28px", { lineHeight: "36px", fontWeight: "700" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(107,58,67,0.04)]"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-xs"><button aria-label="Go back or Close" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">close</span></button><h1 class="font-headline-md text-headline-md text-on-surface">Add New Schedule Event</h1></div><div class="flex items-center gap-space-xs"><button aria-label="Save Event" class="h-10 px-space-md rounded-full bg-primary-container text-on-primary font-label-md text-label-md flex items-center justify-center shadow-[0_2px_8px_rgba(229,124,88,0.25)] hover:opacity-95 active:scale-95 transition-all">Save</button></div></div></header><main class="flex-1 flex flex-col relative w-full px-margin-mobile pt-16 pb-safe bg-surface"><div class="flex flex-col w-full pb-10">
+<!-- Floating Warm Greeting Ribbon -->
+<div class="mb-4 mt-2 px-space-xs">
+<div class="flex items-center justify-between bg-surface-container-low px-4 py-3 rounded-2xl shadow-[0_4px_16px_-2px_rgba(107,58,67,0.06)]">
+<div class="flex items-center gap-2.5">
+<span class="w-8 h-8 rounded-full bg-primary-container/20 text-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">pets</span>
+</span>
+<div>
+<p class="font-headline-sm text-headline-sm text-on-surface font-semibold">Keep Milo Healthy!</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Tap to build your pet's schedule ritual</p>
+</div>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-secondary-container text-on-secondary-container">
+        Step 1 of 3
+      </span>
+</div>
+</div>
+<!-- Step 1: Category Selection -->
+<section class="mb-6">
+<div class="flex items-center justify-between mb-2.5 px-space-xs">
+<div>
+<label class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-1.5 font-bold">
+<span>Select Category</span>
+<span class="material-symbols-outlined text-primary-container text-[18px]">auto_awesome</span>
+</label>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Choose what you're scheduling for your fur baby</p>
+</div>
+</div>
+<!-- Category Pillows: Horizontal Scroll with Soft Snapping -->
+<div class="flex gap-3 overflow-x-auto pb-2 pt-1 no-scrollbar -mx-margin-mobile px-margin-mobile">
+<!-- 1. Vaccination & Health (Active State) -->
+<button class="group flex-shrink-0 w-36 p-3 rounded-2xl bg-surface-container-lowest shadow-[0_8px_20px_-4px_rgba(229,124,88,0.22)] ring-2 ring-primary-container flex flex-col items-start justify-between text-left transition-all active:scale-95" type="button">
+<div class="w-full flex items-center justify-between mb-2">
+<span class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">vaccines</span>
+</span>
+<span class="w-5 h-5 rounded-full bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg text-on-surface block leading-tight">Vaccine &amp; Health</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">Priority Medical</span>
+</div>
+</button>
+<!-- 2. Grooming & Spa -->
+<button class="group flex-shrink-0 w-36 p-3 rounded-2xl bg-surface-container-lowest shadow-[0_4px_14px_-2px_rgba(107,58,67,0.06)] hover:bg-surface-container flex flex-col items-start justify-between text-left transition-all active:scale-95" type="button">
+<div class="w-full flex items-center justify-between mb-2">
+<span class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">bathtub</span>
+</span>
+<span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg text-on-surface block leading-tight">Grooming &amp; Spa</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Baths &amp; Styling</span>
+</div>
+</button>
+<!-- 3. Vet Checkup -->
+<button class="group flex-shrink-0 w-36 p-3 rounded-2xl bg-surface-container-lowest shadow-[0_4px_14px_-2px_rgba(107,58,67,0.06)] hover:bg-surface-container flex flex-col items-start justify-between text-left transition-all active:scale-95" type="button">
+<div class="w-full flex items-center justify-between mb-2">
+<span class="w-10 h-10 rounded-full bg-surface-container-high text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">stethoscope</span>
+</span>
+<span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg text-on-surface block leading-tight">Vet Visit</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Regular Check</span>
+</div>
+</button>
+<!-- 4. Entertainment & Park -->
+<button class="group flex-shrink-0 w-36 p-3 rounded-2xl bg-surface-container-lowest shadow-[0_4px_14px_-2px_rgba(107,58,67,0.06)] hover:bg-surface-container flex flex-col items-start justify-between text-left transition-all active:scale-95" type="button">
+<div class="w-full flex items-center justify-between mb-2">
+<span class="w-10 h-10 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">park</span>
+</span>
+<span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg text-on-surface block leading-tight">Play &amp; Parks</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Social Outings</span>
+</div>
+</button>
+<!-- 5. Pet Hotel / Care -->
+<button class="group flex-shrink-0 w-36 p-3 rounded-2xl bg-surface-container-lowest shadow-[0_4px_14px_-2px_rgba(107,58,67,0.06)] hover:bg-surface-container flex flex-col items-start justify-between text-left transition-all active:scale-95" type="button">
+<div class="w-full flex items-center justify-between mb-2">
+<span class="w-10 h-10 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">night_shelter</span>
+</span>
+<span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+</div>
+<div>
+<span class="font-label-lg text-label-lg text-on-surface block leading-tight">Hotel &amp; Board</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Daycare/Stays</span>
+</div>
+</button>
+</div>
+</section>
+<!-- Step 2: Event Title & Smart Suggestions -->
+<section class="mb-6 bg-surface-container-lowest p-4 rounded-3xl shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08)]">
+<div class="flex items-center justify-between mb-2">
+<label class="font-label-lg text-label-lg text-on-surface font-bold flex items-center gap-1.5">
+<span>Event Title</span>
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Required</span>
+</div>
+<!-- Soft Indented Input Container -->
+<div class="relative flex items-center rounded-full bg-surface-container-low px-4 py-2.5 shadow-[inset_0_2px_4px_rgba(84,43,50,0.06)] mb-3">
+<span class="material-symbols-outlined text-primary-container mr-2.5 text-[22px]">edit_note</span>
+<input class="w-full bg-transparent font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none" id="event-title-input" placeholder="e.g., Milo's Annual Rabies Vaccine..." type="text" value="Milo's Rabies Booster &amp; Annual Blood Panel"/>
+<button aria-label="Clear input" class="w-6 h-6 rounded-full bg-outline-variant/30 flex items-center justify-center text-on-surface-variant active:scale-90 transition-transform" onclick="document.getElementById('event-title-input').value=''" type="button">
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+</div>
+<!-- Quick Pill Suggestions -->
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-2">Popular suggestions:</p>
+<div class="flex flex-wrap gap-1.5">
+<button class="h-7 px-3 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1 active:scale-95 transition-all hover:bg-primary-fixed" onclick="document.getElementById('event-title-input').value='Annual Rabies Booster'" type="button">
+<span class="material-symbols-outlined text-[12px] text-primary">add</span>
+<span>Rabies Booster</span>
+</button>
+<button class="h-7 px-3 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1 active:scale-95 transition-all hover:bg-primary-fixed" onclick="document.getElementById('event-title-input').value='Full Coat Deshedding &amp; Bath'" type="button">
+<span class="material-symbols-outlined text-[12px] text-primary">add</span>
+<span>Full Fur Trim</span>
+</button>
+<button class="h-7 px-3 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1 active:scale-95 transition-all hover:bg-primary-fixed" onclick="document.getElementById('event-title-input').value='Central Bark Playdate &amp; Run'" type="button">
+<span class="material-symbols-outlined text-[12px] text-primary">add</span>
+<span>Central Bark Play</span>
+</button>
+<button class="h-7 px-3 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1 active:scale-95 transition-all hover:bg-primary-fixed" onclick="document.getElementById('event-title-input').value='Routine Dental Scaling'" type="button">
+<span class="material-symbols-outlined text-[12px] text-primary">add</span>
+<span>Dental Clean</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Step 3: Which Pet is this for? -->
+<section class="mb-6">
+<div class="flex items-center justify-between mb-3 px-space-xs">
+<div>
+<label class="font-headline-sm text-headline-sm text-on-surface font-bold">Which Pet is this for?</label>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Select Milo, or add furry siblings</p>
+</div>
+<button class="h-7 px-2.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm flex items-center gap-1 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[14px]">add</span>
+<span>Add Pet</span>
+</button>
+</div>
+<!-- Pet Cards Grid -->
+<div class="grid grid-cols-3 gap-2.5">
+<!-- Pet 1: Milo (Active / Selected) -->
+<div class="relative bg-surface-container-lowest p-3 rounded-2xl shadow-[0_8px_20px_-4px_rgba(229,124,88,0.25)] ring-2 ring-primary-container flex flex-col items-center text-center cursor-pointer transition-transform active:scale-95">
+<div class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</div>
+<div class="w-14 h-14 rounded-full p-0.5 bg-primary-fixed mb-2 overflow-hidden shadow-sm">
+<img class="w-full h-full object-cover rounded-full" data-alt="Close up photography of an adorable golden retriever dog named Milo with warm honey fur smiling happily in sunlight, soft warm pastel studio background, high quality portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJiiUe6rmasWVw6AsVD2AODRREIz_k-chIM7kgpMpIx_OoUGsqfJKLL7SCFpE1lkE4cf7PYlHPhR8LQyGPrzAtkFcl5Z5epuz3dYKFpvxUGu7Uw4xT3Byp9u-3e5Paqj4dtoeNTrPd0xu0-P86LQnLEFlbTt6-oT77E4J5Zqg1fy5WuX2LTY0edghyUuyGTWQ0xwXrD5Gxm9zN370YqpJ9TbfalHUciDvVV6HLGvBA"/>
+</div>
+<p class="font-label-lg text-label-lg text-on-surface font-bold leading-tight">Milo</p>
+<span class="font-label-sm text-label-sm text-primary font-semibold mt-0.5">Golden Retriever</span>
+<span class="mt-1.5 px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-[10px]">🐕 3 yrs</span>
+</div>
+<!-- Pet 2: Luna -->
+<div class="relative bg-surface-container-lowest p-3 rounded-2xl shadow-[0_4px_12px_rgba(107,58,67,0.04)] flex flex-col items-center text-center cursor-pointer transition-transform active:scale-95 hover:bg-surface-container">
+<div class="w-14 h-14 rounded-full p-0.5 bg-surface-container mb-2 overflow-hidden">
+<img class="w-full h-full object-cover rounded-full" data-alt="Cute british shorthair cat named Luna with soft plush silver blue fur and big amber copper eyes looking lovingly at camera, warm comforting cozy lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAT_ccQyfmEJtjv4iZppD-8kTB-GS3xcwt75nlXR5-qcTcs3MgX-cA8KxnxGgLlWWTLH1Hl49NbzgG-6bH4vUb2vUZw38FS-FXgFr5WDF3j7-baOKRB-l7XT9RHi8LbBEjjTFNw_5RDtvZSg-8NW9V9Y7c-T03gKWPCnBanI0njuKFjW0tJ77xxXLlsaueNIhhpvj1mJY43VRosrY7XnIsB6OJaVVtC9EMLvJdt4I94"/>
+</div>
+<p class="font-label-lg text-label-lg text-on-surface font-bold leading-tight">Luna</p>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">British Shorthair</span>
+<span class="mt-1.5 px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-[10px]">🐱 2 yrs</span>
+</div>
+<!-- Pet 3: Oliver / Joint -->
+<div class="relative bg-surface-container-lowest p-3 rounded-2xl shadow-[0_4px_12px_rgba(107,58,67,0.04)] flex flex-col items-center text-center cursor-pointer transition-transform active:scale-95 hover:bg-surface-container">
+<div class="w-14 h-14 rounded-full p-0.5 bg-tertiary-fixed mb-2 overflow-hidden">
+<img class="w-full h-full object-cover rounded-full" data-alt="Charming lop eared bunny rabbit named Oliver sitting softly on a warm peach textured blanket, clean bright natural indoor pet portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWClCgP29Hk8v0mls2ah_jGULJDGeVf91cKb0-l6EfI_eGYfsaYRHUEXGLvf12lz-OTFTL8c7EMfQNjl5gGP1F4QBu7DOyvqtPiZ72Qyrh2nB5pXvvWnY4p3vLARMor85ETkAQowdkoAWV6pKu-PgsP1RSsXKwsaO5rOU0UtdJQ5gsSqB9z4jLAzsBiCEMXkTJZKSjtC3WFjrvqonMfOnHApP4UoM_Qs1MmB0DNHUs"/>
+</div>
+<p class="font-label-lg text-label-lg text-on-surface font-bold leading-tight">Oliver</p>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Mini Lop</span>
+<span class="mt-1.5 px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-[10px]">🐾 1 yr</span>
+</div>
+</div>
+<!-- All Pets Quick Toggle -->
+<div class="mt-2.5 flex items-center justify-between px-3 py-2 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-tertiary">diversity_1</span>
+<span class="font-label-md text-label-md text-on-surface">Joint event for all 3 pets</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" type="checkbox" value=""/>
+<div class="w-9 h-5 bg-outline-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</section>
+<!-- Step 4: Date & Time (Google Calendar Polish) -->
+<section class="mb-6 bg-surface-container-lowest p-4 rounded-3xl shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08)]">
+<div class="flex items-center justify-between pb-3 border-b-0">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container text-[20px]">calendar_today</span>
+<span class="font-label-lg text-label-lg text-on-surface font-bold">Schedule Timeframe</span>
+</div>
+<!-- All Day Toggle -->
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">All-day</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input class="sr-only peer" id="all-day-toggle" type="checkbox"/>
+<div class="w-10 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-4 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</div>
+<!-- Date Time Flow -->
+<div class="space-y-2.5 pt-1">
+<!-- Starts Row -->
+<div class="flex items-center justify-between bg-surface-container-low p-2.5 rounded-2xl">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-[11px]">S</span>
+<span class="font-label-md text-label-md text-on-surface">Starts</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1 rounded-xl bg-surface-container-lowest shadow-sm font-label-md text-label-md text-on-surface flex items-center gap-1 active:scale-95" type="button">
+<span>Fri, Mar 20, 2026</span>
+</button>
+<button class="px-2.5 py-1 rounded-xl bg-surface-container-lowest shadow-sm font-label-md text-label-md text-primary font-bold active:scale-95" type="button">
+<span>10:30 AM</span>
+</button>
+</div>
+</div>
+<!-- Ends Row -->
+<div class="flex items-center justify-between bg-surface-container-low p-2.5 rounded-2xl">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-secondary-fixed flex items-center justify-center text-secondary font-bold text-[11px]">E</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Ends</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded-md bg-secondary-container/60 text-on-secondary-container font-label-sm text-[10px] font-bold">1h slot</span>
+<button class="px-2.5 py-1 rounded-xl bg-surface-container-lowest shadow-sm font-label-md text-label-md text-on-surface flex items-center gap-1 active:scale-95" type="button">
+<span>Fri, Mar 20, 2026</span>
+</button>
+<button class="px-2.5 py-1 rounded-xl bg-surface-container-lowest shadow-sm font-label-md text-label-md text-primary font-bold active:scale-95" type="button">
+<span>11:30 AM</span>
+</button>
+</div>
+</div>
+<!-- Repeat / Recurrence Dropdown -->
+<div class="flex items-center justify-between pt-1 px-1">
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">replay</span>
+<span>Recurrence</span>
+</div>
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container font-label-md text-label-md text-on-surface active:scale-95 transition-all" type="button">
+<span>Annually (Recommended for Rabies)</span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Step 5: Location & Service Provider -->
+<section class="mb-6 bg-surface-container-lowest p-4 rounded-3xl shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08)]">
+<div class="flex items-center justify-between mb-2.5">
+<label class="font-label-lg text-label-lg text-on-surface font-bold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary-container text-[20px]">location_on</span>
+<span>Clinic or Park Location</span>
+</label>
+<button class="font-label-sm text-label-sm text-primary font-bold flex items-center gap-0.5 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[14px]">map</span>
+<span>Browse Map</span>
+</button>
+</div>
+<!-- Location Pill Input -->
+<div class="relative flex items-center rounded-2xl bg-surface-container-low p-3 shadow-[inset_0_2px_4px_rgba(84,43,50,0.06)] mb-3">
+<div class="w-9 h-9 rounded-xl bg-primary-fixed flex items-center justify-center text-primary mr-2.5 flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">local_hospital</span>
+</div>
+<div class="min-w-0 flex-1">
+<p class="font-label-md text-label-md text-on-surface font-bold truncate">Dr. Aris Paw Clinic &amp; Wellness Center</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">742 Evergreen Terrace, Suite 4B • 1.2 miles away</p>
+</div>
+<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-label-sm font-label-sm ml-1 flex-shrink-0">
+<span class="material-symbols-outlined text-[12px]">verified</span>
+<span>Partner</span>
+</span>
+</div>
+<!-- Mini Map Teaser Preview -->
+<div class="w-full h-24 bg-cover bg-center rounded-2xl relative overflow-hidden shadow-sm flex items-end p-2.5" data-location="Dr. Aris Paw Clinic, 742 Evergreen Terrace" style="background-image: url('https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg')">
+<div class="w-full bg-surface/90 backdrop-blur-md px-3 py-1.5 rounded-xl flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary-container text-[16px]">navigation</span>
+<span class="font-label-sm text-label-sm text-on-surface font-bold">Directions: 8 mins drive</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-bold">Open Maps →</span>
+</div>
+</div>
+</section>
+<!-- Step 6: Reminders & Alerts -->
+<section class="mb-6 bg-surface-container-lowest p-4 rounded-3xl shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08)]">
+<div class="flex items-center justify-between mb-3">
+<label class="font-label-lg text-label-lg text-on-surface font-bold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary-container text-[20px]">notifications_active</span>
+<span>Notifications &amp; Reminders</span>
+</label>
+<span class="font-label-sm text-label-sm text-primary font-semibold">PawAlert™ Active</span>
+</div>
+<!-- Reminder Pill Chips -->
+<div class="grid grid-cols-2 gap-2 mb-3">
+<button class="h-10 px-3 rounded-full bg-surface-container font-label-md text-label-md text-on-surface flex items-center justify-between active:scale-95 transition-all" type="button">
+<span>10 mins before</span>
+<span class="material-symbols-outlined text-[16px] text-outline">schedule</span>
+</button>
+<!-- Active Reminder -->
+<button class="h-10 px-3 rounded-full bg-primary-container text-on-primary font-label-md text-label-md flex items-center justify-between shadow-[0_4px_12px_rgba(229,124,88,0.25)] active:scale-95 transition-all" type="button">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">alarm_on</span>
+<span>1 hour before</span>
+</span>
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<!-- Active Reminder 2 -->
+<button class="h-10 px-3 rounded-full bg-primary-container text-on-primary font-label-md text-label-md flex items-center justify-between shadow-[0_4px_12px_rgba(229,124,88,0.25)] active:scale-95 transition-all" type="button">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">event_upcoming</span>
+<span>1 day before</span>
+</span>
+<span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+<button class="h-10 px-3 rounded-full bg-surface-container font-label-md text-label-md text-on-surface flex items-center justify-center gap-1 active:scale-95 hover:bg-surface-container-high" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>Custom alert</span>
+</button>
+</div>
+<!-- Channels Push / SMS Notification -->
+<div class="flex items-center justify-between p-3 rounded-2xl bg-surface-container-low">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">sms</span>
+<div>
+<p class="font-label-md text-label-md text-on-surface font-semibold">SMS &amp; PawPal Smart Push</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Sends fast alerts to (555) 019-2834</p>
+</div>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-10 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-4 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</section>
+<!-- Step 7: Description & Health Attachments -->
+<section class="mb-6 bg-surface-container-lowest p-4 rounded-3xl shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08)]">
+<div class="flex items-center justify-between mb-2">
+<label class="font-label-lg text-label-lg text-on-surface font-bold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary-container text-[20px]">description</span>
+<span>Preparation Notes &amp; Checklists</span>
+</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Optional</span>
+</div>
+<!-- Textarea with pillowy inset -->
+<div class="rounded-2xl bg-surface-container-low p-3 shadow-[inset_0_2px_4px_rgba(84,43,50,0.06)] mb-3">
+<textarea class="w-full bg-transparent font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none resize-none" placeholder="Add instructions, fasting notes (e.g. Fast Milo 4 hrs before blood draw, pack yellow rabies passport)..." rows="3">Fast Milo 4 hours prior to blood test. Bring physical yellow vaccine booklet and favorite peanut butter lick mat to keep him calm!</textarea>
+</div>
+<!-- Attach Vet Passport or Document Button -->
+<div class="flex flex-col gap-2">
+<!-- Attached Item Chip -->
+<div class="flex items-center justify-between bg-surface-container p-2.5 rounded-2xl">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-8 h-8 rounded-xl bg-secondary-container text-on-secondary-container flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">badge</span>
+</span>
+<div class="truncate">
+<p class="font-label-md text-label-md text-on-surface font-bold truncate">Milo_Rabies_Cert_2025.pdf</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">420 KB • Verified Record</p>
+</div>
+</div>
+<button class="w-7 h-7 rounded-full text-error flex items-center justify-center hover:bg-error-container/40 active:scale-90" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+</div>
+<!-- Add New Attachment Pill Button -->
+<button class="w-full h-11 rounded-2xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-2 active:scale-98 transition-all" type="button">
+<span class="material-symbols-outlined text-primary-container text-[20px]">upload_file</span>
+<span>+ Attach Medical Record / Vaccine Card</span>
+</button>
+</div>
+</section>
+<!-- Step 8: Action CTAs at bottom -->
+<div class="flex flex-col gap-3 pt-2">
+<!-- Primary Big Pill Button -->
+<button class="w-full h-14 rounded-full bg-primary-container text-on-primary font-headline-sm text-headline-sm font-bold flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(229,124,88,0.38)] active:scale-95 transition-all hover:opacity-95" onclick="alert('🐾 Woohoo! Milo\'s Rabies Booster has been scheduled and sync\'d with your calendar!')" type="button">
+<span class="material-symbols-outlined text-[24px]">pets</span>
+<span>Add to Pet Schedule</span>
+</button>
+<!-- Secondary Draft / Cancel CTA -->
+<div class="flex items-center gap-2">
+<button class="flex-1 h-12 rounded-full bg-surface-container text-on-surface font-label-lg text-label-lg font-bold flex items-center justify-center hover:bg-surface-container-high active:scale-95 transition-all" type="button">
+        Save as Draft
+      </button>
+<button class="h-12 px-6 rounded-full bg-transparent text-secondary font-label-lg text-label-lg font-bold flex items-center justify-center hover:bg-surface-container-low active:scale-95 transition-all" onclick="history.back()" type="button">
+        Cancel
+      </button>
+</div>
+</div>
+</div></main></body></html>

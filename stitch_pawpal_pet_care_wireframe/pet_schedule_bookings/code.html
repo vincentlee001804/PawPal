@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700;1,6..12,400&amp;family=Quicksand:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#fff8f7;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"outline":"#89726b","error-container":"#ffdad6","on-secondary":"#ffffff","secondary":"#844f58","primary":"#9b4425","inverse-primary":"#ffb59d","tertiary-container":"#b19287","on-primary-fixed-variant":"#7c2d0f","on-secondary-fixed-variant":"#693841","tertiary-fixed-dim":"#e1bfb3","surface":"#fff8f7","on-error":"#ffffff","secondary-container":"#febac4","on-primary":"#ffffff","on-secondary-container":"#7b4750","surface-tint":"#9b4425","outline-variant":"#dcc1b9","secondary-fixed":"#ffd9de","background":"#fff8f7","on-primary-fixed":"#390c00","surface-bright":"#fff8f7","surface-container":"#ffe9ea","on-tertiary-container":"#412c23","on-tertiary-fixed":"#29170f","on-surface-variant":"#56423c","on-secondary-fixed":"#350e17","primary-container":"#e57c58","surface-dim":"#ffced4","on-tertiary":"#ffffff","error":"#ba1a1a","surface-variant":"#ffd9dd","on-surface":"#331017","on-tertiary-fixed-variant":"#594138","inverse-on-surface":"#ffeced","secondary-fixed-dim":"#f8b5bf","primary-fixed-dim":"#ffb59d","inverse-surface":"#4c242b","surface-container-lowest":"#ffffff","surface-container-low":"#fff0f1","surface-container-high":"#ffe1e4","on-primary-container":"#5e1900","tertiary":"#72594f","on-error-container":"#93000a","tertiary-fixed":"#fedbce","primary-fixed":"#ffdbd0","surface-container-highest":"#ffd9dd","on-background":"#331017"},"borderRadius":{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},"spacing":{"margin":"1.5rem","margin-mobile":"1.25rem","space-xl":"2rem","space-lg":"1.5rem","gutter":"1rem","space-md":"1rem","space-sm":"0.5rem","space-xs":"0.25rem","gutter-mobile":"0.75rem"},"fontFamily":{"headline-lg-mobile":["Quicksand"],"headline-md":["Quicksand"],"label-sm":["Nunito Sans"],"body-sm":["Nunito Sans"],"body-lg":["Nunito Sans"],"headline-xl":["Quicksand"],"headline-xl-mobile":["Quicksand"],"headline-lg":["Quicksand"],"body-md":["Nunito Sans"],"label-lg":["Nunito Sans"],"label-md":["Nunito Sans"],"headline-sm":["Quicksand"]},"fontSize":{"headline-lg-mobile":["22px",{"lineHeight":"30px","fontWeight":"700"}],"headline-md":["20px",{"lineHeight":"28px","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"18px","fontWeight":"400"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"headline-xl":["36px",{"lineHeight":"44px","fontWeight":"700"}],"headline-xl-mobile":["28px",{"lineHeight":"36px","fontWeight":"700"}],"headline-lg":["28px",{"lineHeight":"36px","fontWeight":"700"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"label-lg":["14px",{"lineHeight":"20px","fontWeight":"700"}],"label-md":["12px",{"lineHeight":"16px","fontWeight":"700"}],"headline-sm":["18px",{"lineHeight":"24px","fontWeight":"600"}]}}}};</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen selection:bg-secondary-container selection:text-on-secondary-container"><header class="fixed top-0 inset-x-0 z-50 bg-surface/80 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(107,58,67,0.04)]"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary shadow-[0_2px_6px_rgba(107,58,67,0.06)]"><span class="material-symbols-outlined text-[22px]">calendar_month</span></div><div class="flex flex-col"><span class="font-label-sm text-label-sm text-secondary font-bold tracking-wider uppercase">PawPal</span><h1 class="font-headline-sm text-headline-sm text-on-surface leading-none">Schedule</h1></div></div><div class="flex items-center gap-space-xs"><button aria-label="Calendar View" class="w-11 h-11 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low transition-colors"><span class="material-symbols-outlined text-[22px]">today</span></button><button aria-label="Add Appointment" class="w-11 h-11 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-[0_2px_8px_rgba(229,124,88,0.3)] hover:opacity-95 transition-opacity"><span class="material-symbols-outlined text-[22px]">add</span></button></div></div></header><main class="flex flex-col relative w-full px-margin-mobile pt-16 pb-28 bg-surface flex-grow"><div class="flex flex-col w-full gap-space-lg select-none">
+<!-- Top Month Switcher & View Toggle -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<button aria-label="Previous Month" class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center text-secondary active:scale-95 transition-all shadow-[0_2px_6px_rgba(107,58,67,0.05)]" id="prev-month-btn">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<div class="flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-lowest rounded-full shadow-[0_2px_8px_rgba(107,58,67,0.04)]">
+<span class="material-symbols-outlined text-primary text-[18px]">calendar_today</span>
+<span class="font-headline-sm text-headline-sm text-on-surface" id="current-month-label">March 2026</span>
+<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-[10px] font-bold">✨</span>
+</div>
+<button aria-label="Next Month" class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center text-secondary active:scale-95 transition-all shadow-[0_2px_6px_rgba(107,58,67,0.05)]" id="next-month-btn">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+<!-- Segmented View Mode Toggle -->
+<div class="inline-flex p-1 bg-surface-container-low rounded-full shadow-[inset_0_1px_3px_rgba(84,43,50,0.06)]">
+<button class="px-3 py-1 rounded-full text-on-primary bg-primary-container font-label-md text-label-md shadow-[0_2px_6px_rgba(229,124,88,0.25)] transition-all">Month</button>
+<button class="px-3 py-1 rounded-full text-on-surface-variant font-label-md text-label-md hover:text-on-surface transition-all">Week</button>
+<button class="px-3 py-1 rounded-full text-on-surface-variant font-label-md text-label-md hover:text-on-surface transition-all">Agenda</button>
+</div>
+</div>
+<!-- Pet Filter Pill Carousel -->
+<div class="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none" id="pet-filter-pills">
+<button class="filter-pill group flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary font-label-md text-label-md shadow-[0_4px_12px_rgba(229,124,88,0.3)] active:scale-95 transition-all flex-shrink-0" data-filter="all">
+<span class="material-symbols-outlined text-[16px]">pets</span>
+<span>All Pets (3)</span>
+</button>
+<button class="filter-pill group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-[0_2px_8px_rgba(107,58,67,0.05)] active:scale-95 transition-all flex-shrink-0" data-filter="milo">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<span>Milo (Dog 🐕)</span>
+</button>
+<button class="filter-pill group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-[0_2px_8px_rgba(107,58,67,0.05)] active:scale-95 transition-all flex-shrink-0" data-filter="luna">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span>Luna (Cat 🐱)</span>
+</button>
+<button class="filter-pill group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-[0_2px_8px_rgba(107,58,67,0.05)] active:scale-95 transition-all flex-shrink-0" data-filter="oliver">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
+<span>Oliver (Kitten 🐾)</span>
+</button>
+</div>
+</div>
+<!-- Pastel Illustrated Calendar Box -->
+<div class="relative bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08),0_2px_6px_0_rgba(107,58,67,0.04)] overflow-hidden">
+<!-- Cute Pet Peek Header Decor (Inspired by printable pastel calendar) -->
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-1.5 text-secondary">
+<span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+<span class="font-headline-sm text-headline-sm tracking-wide text-secondary">Happy Paws March</span>
+</div>
+<!-- Mini Mascot SVG peek -->
+<div class="flex items-center gap-1">
+<span class="text-xs px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm">3 Appointments</span>
+<svg class="w-7 h-7 text-primary-container drop-shadow-sm -mb-1 animate-pulse" fill="currentColor" viewbox="0 0 36 36">
+<path d="M18 10c-4.4 0-8 3.6-8 8 0 2.2.9 4.2 2.3 5.7.5.5.9 1.1.9 1.8v1.5c0 .6.4 1 1 1h7.6c.6 0 1-.4 1-1v-1.5c0-.7.4-1.3.9-1.8 1.4-1.5 2.3-3.5 2.3-5.7 0-4.4-3.6-8-8-8z"></path>
+<circle cx="12" cy="7" r="3.5"></circle>
+<circle cx="24" cy="7" r="3.5"></circle>
+<circle cx="7" cy="13" r="3"></circle>
+<circle cx="29" cy="13" r="3"></circle>
+</svg>
+</div>
+</div>
+<!-- Day Header -->
+<div class="grid grid-cols-7 text-center mb-1 bg-surface-container-low py-1.5 rounded-full font-label-sm text-label-sm text-secondary">
+<div>Mon</div>
+<div>Tue</div>
+<div>Wed</div>
+<div>Thu</div>
+<div>Fri</div>
+<div>Sat</div>
+<div>Sun</div>
+</div>
+<!-- Calendar 7x5 Days Grid -->
+<div class="grid grid-cols-7 gap-1 text-center font-body-sm text-body-sm" id="calendar-grid">
+<!-- Previous month days -->
+<div class="h-11 rounded-DEFAULT flex flex-col items-center justify-center text-outline-variant opacity-40">23</div>
+<div class="h-11 rounded-DEFAULT flex flex-col items-center justify-center text-outline-variant opacity-40">24</div>
+<div class="h-11 rounded-DEFAULT flex flex-col items-center justify-center text-outline-variant opacity-40">25</div>
+<div class="h-11 rounded-DEFAULT flex flex-col items-center justify-center text-outline-variant opacity-40">26</div>
+<div class="h-11 rounded-DEFAULT flex flex-col items-center justify-center text-outline-variant opacity-40">27</div>
+<div class="h-11 rounded-DEFAULT flex flex-col items-center justify-center text-outline-variant opacity-40">28</div>
+<div class="h-11 rounded-DEFAULT flex flex-col items-center justify-center text-outline-variant opacity-40">1</div>
+<!-- Current month days -->
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">2</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">3</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all relative">
+        4
+        <span class="w-1.5 h-1.5 rounded-full bg-secondary absolute bottom-1"></span>
+</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">5</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">6</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">7</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">8</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">9</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">10</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">11</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all relative">
+        12
+        <div class="flex gap-0.5 absolute bottom-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+</div>
+</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">13</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">14</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">15</button>
+<!-- Active Selected Date (20) -->
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">16</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">17</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">18</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">19</button>
+<!-- Day 20 Selected -->
+<button class="cal-day active-cal-day h-11 rounded-full bg-primary-container text-on-primary font-bold shadow-[0_4px_12px_rgba(229,124,88,0.35)] flex flex-col items-center justify-center relative scale-105">
+<span>20</span>
+<div class="flex items-center gap-0.5 absolute bottom-1">
+<span class="w-1.5 h-1.5 rounded-full bg-surface"></span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed"></span>
+</div>
+</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">21</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">22</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">23</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all relative">
+        24
+        <span class="w-1.5 h-1.5 rounded-full bg-primary-container absolute bottom-1"></span>
+</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">25</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">26</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">27</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">28</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">29</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">30</button>
+<button class="cal-day h-11 rounded-DEFAULT flex flex-col items-center justify-center text-on-surface hover:bg-surface-container-low transition-all">31</button>
+<div class="h-11 rounded-DEFAULT flex flex-col items-center justify-center text-outline-variant opacity-40">1</div>
+<div class="h-11 rounded-DEFAULT flex flex-col items-center justify-center text-outline-variant opacity-40">2</div>
+<div class="h-11 rounded-DEFAULT flex flex-col items-center justify-center text-outline-variant opacity-40">3</div>
+<div class="h-11 rounded-DEFAULT flex flex-col items-center justify-center text-outline-variant opacity-40">4</div>
+<div class="h-11 rounded-DEFAULT flex flex-col items-center justify-center text-outline-variant opacity-40">5</div>
+</div>
+<!-- Calendar Legend & Mini Print/Export helper inspired by image -->
+<div class="mt-space-sm pt-space-xs flex items-center justify-between bg-surface-container-low/70 px-3 py-2 rounded-DEFAULT">
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span>Vet/Health</span>
+</div>
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span>Grooming</span>
+</div>
+<div class="flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span>Agility/Park</span>
+</div>
+</div>
+<button aria-label="Print or Export schedule" class="flex items-center gap-1 text-primary font-label-sm text-label-sm hover:underline">
+<span class="material-symbols-outlined text-[14px]">download</span>
+<span>Export</span>
+</button>
+</div>
+</div>
+<!-- Floating Add / Quick Booking Banner Trigger -->
+<div class="flex items-center justify-between bg-surface-container-high rounded-lg p-space-md shadow-[0_4px_16px_rgba(107,58,67,0.06)]">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-[0_4px_10px_rgba(229,124,88,0.3)]">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+</div>
+<div class="flex flex-col truncate">
+<span class="font-headline-sm text-headline-sm text-on-surface leading-tight">Need a checkup or groom?</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Book vet visits, boarding, or park sessions</span>
+</div>
+</div>
+<button class="px-4 py-2.5 rounded-full bg-primary-container text-on-primary font-label-md text-label-md shadow-[0_4px_14px_rgba(229,124,88,0.35)] active:scale-95 transition-all flex-shrink-0" id="open-booking-modal-btn">
+      + Book
+    </button>
+</div>
+<!-- Booked Appointments & Services List for Selected Date -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-on-surface">Booked Appointments</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold">Friday, Mar 20</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary">3 Events</span>
+</div>
+<!-- Card 1: Milo • Vet Vaccination & Health Check -->
+<div class="appointment-card pet-milo bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08),0_2px_6px_0_rgba(107,58,67,0.04)] flex flex-col gap-space-sm transition-all">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0 bg-surface-container shadow-[0_2px_8px_rgba(107,58,67,0.08)]">
+<img class="w-full h-full object-cover" data-alt="Close-up portrait photo of a cheerful golden retriever dog with soft warm sunlight highlighting fluffy ears and friendly eyes on a creamy peach studio backdrop" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDaMEEpAUxFw2UvLre-ydythyq9gy_AXIXS2gAZnwhg3Vjn3eFvPzrsgqy150vKEaQZXOJWggRNcffYjOM2Qa1O9zGcXqJQaV-1xOwD1rP3t_vIKScjeYHrR8ib_3sdFfzHyeP6BaFyS_09wWwTHa4j__cinmfd8IK4nOAgdaGeCNA34GuQHZzo6vZPYH3WpNNnfMUqNbyswaBsQytFl5ZE2ukXqLfo8VYSyMuRh4rK"/>
+<span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-primary-container text-on-primary text-[9px] flex items-center justify-center font-bold">🐶</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Milo's Annual Vaccination</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-primary font-label-sm text-label-sm flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">vaccines</span>
+<span>Vaccine</span>
+</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Dr. Aris Paw Clinic &amp; Care • Annual Booster &amp; Check</p>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-secondary font-label-sm text-label-sm font-bold whitespace-nowrap">Confirmed</span>
+</div>
+<!-- Time, Location & Alert row -->
+<div class="flex items-center justify-between text-on-surface-variant text-body-sm pt-space-xs bg-surface-container-low/60 px-3 py-2 rounded-DEFAULT">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+<span class="font-semibold text-on-surface">10:30 AM – 11:30 AM</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">notifications_active</span>
+<span class="font-label-sm text-label-sm">Alert 1h before</span>
+</div>
+</div>
+<!-- Actions -->
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">directions</span>
+<span>Directions</span>
+</button>
+<button class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">clinical_notes</span>
+<span>Vet Notes</span>
+</button>
+</div>
+<button class="text-secondary font-label-md text-label-md hover:text-primary transition-colors">Reschedule</button>
+</div>
+</div>
+<!-- Card 2: Luna • Full Luxury Grooming -->
+<div class="appointment-card pet-luna bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08),0_2px_6px_0_rgba(107,58,67,0.04)] flex flex-col gap-space-sm transition-all">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0 bg-surface-container shadow-[0_2px_8px_rgba(107,58,67,0.08)]">
+<img class="w-full h-full object-cover" data-alt="Portrait photography of a pampered fluffy white Ragdoll cat with bright blue sapphire eyes wearing a cute pastel lavender ribbon collar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhYUnM3225gGv7cr7fVOdwMHqaIO7jep2Vzzpm4pFcy39FjXuyYegRILysCi596W7hWGK17__tFv0hNLS1agmzyHwk6niKJJ2IbDXQZC47c3T6pVXQJMt9iwLBauI89fXyuPYkkD4ydKmoyTMYbFzWnBFR8rOfu5ITLapPw7VvMXem8aX8hUW64qZZf4PYUZfBgFtyN6tgfHHh58XWkFgdI3a7NNBc9fUQxsVoELIx"/>
+<span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-secondary text-on-secondary text-[9px] flex items-center justify-center font-bold">🐱</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Luna's Luxury Spa &amp; Bath</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">bathtub</span>
+<span>Grooming</span>
+</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Fluffy Paws Salon • De-shedding, bath &amp; paw trim</p>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-secondary font-label-sm text-label-sm font-bold whitespace-nowrap">Confirmed</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant text-body-sm pt-space-xs bg-surface-container-low/60 px-3 py-2 rounded-DEFAULT">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+<span class="font-semibold text-on-surface">02:00 PM – 03:30 PM</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">notifications_active</span>
+<span class="font-label-sm text-label-sm">Alert 2h before</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">call</span>
+<span>Contact Salon</span>
+</button>
+<button class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">receipt_long</span>
+<span>Invoice</span>
+</button>
+</div>
+<button class="text-secondary font-label-md text-label-md hover:text-primary transition-colors">Reschedule</button>
+</div>
+</div>
+<!-- Card 3: Milo • Dog Park Group Agility -->
+<div class="appointment-card pet-milo bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08),0_2px_6px_0_rgba(107,58,67,0.04)] flex flex-col gap-space-sm transition-all">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0 bg-surface-container shadow-[0_2px_8px_rgba(107,58,67,0.08)]">
+<img class="w-full h-full object-cover" data-alt="Playful golden retriever running gleefully on lush green grass at a puppy playground with agility hurdles in warm afternoon golden hour light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBtX1P-a7OOdzWFzyQ39MHewZIwYzFLEHer52K1W97MYKJd9K1DMALf3mt7aFHM6NYUx3z9dPZI_h5tDryXKd5JER9b7AziEiAuNfyHt8t3e0m53BMLw5fX360oTvb2F1hyjFQjIOzwO51TMA3Cr5D8tTSf0pyjvjTTtLADCnHl8ycIi-hSW7sYdEwY-TvJE3h_ifSyNrkiRNwsvIbIrpk1xcYE48l-0vgwBuUxFzs0"/>
+<span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-tertiary text-on-tertiary text-[9px] flex items-center justify-center font-bold">🎾</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate">Central Bark Agility Group</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">sports_tennis</span>
+<span>Pet Park</span>
+</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Central Bark Outdoor Arena • Coach Liam</p>
+</div>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-low text-secondary font-label-sm text-label-sm font-bold whitespace-nowrap">Confirmed</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant text-body-sm pt-space-xs bg-surface-container-low/60 px-3 py-2 rounded-DEFAULT">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+<span class="font-semibold text-on-surface">04:30 PM – 05:30 PM</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">group</span>
+<span class="font-label-sm text-label-sm">6 Dogs Joined</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">pin_drop</span>
+<span>Gate 3 Meeting</span>
+</button>
+</div>
+<button class="text-secondary font-label-md text-label-md hover:text-primary transition-colors">Reschedule</button>
+</div>
+</div>
+</div>
+<!-- Interactive Add Event / Book Appointment Quick-Sheet Modal (Hidden by default, toggled via JS) -->
+<div class="fixed inset-0 z-50 flex items-end justify-center bg-inverse-surface/40 backdrop-blur-sm transition-opacity duration-300 hidden opacity-0" id="booking-modal">
+<div class="w-full max-w-md bg-surface-container-lowest rounded-t-xl p-space-lg shadow-[0_-8px_32px_rgba(107,58,67,0.18)] max-h-[751px] overflow-y-auto flex flex-col gap-space-md">
+<!-- Drag handle & modal title -->
+<div class="flex flex-col items-center gap-2">
+<div class="w-12 h-1.5 rounded-full bg-outline-variant/60"></div>
+<div class="flex items-center justify-between w-full">
+<div class="flex items-center gap-2">
+<span class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-sm">🐾</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Book Pet Appointment</h2>
+</div>
+<button aria-label="Close modal" class="w-8 h-8 rounded-full bg-surface-container-low text-on-surface-variant flex items-center justify-center hover:bg-surface-container transition-colors" id="close-booking-modal-btn">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</div>
+<!-- Service Category Pills -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-bold">Select Service Category</label>
+<div class="flex flex-wrap gap-2">
+<button class="category-chip px-3 py-1.5 rounded-full bg-primary-container text-on-primary font-label-md text-label-md shadow-[0_2px_8px_rgba(229,124,88,0.25)] flex items-center gap-1.5">
+<span>💉</span>
+<span>Vaccination</span>
+</button>
+<button class="category-chip px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5">
+<span>✂️</span>
+<span>Grooming</span>
+</button>
+<button class="category-chip px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5">
+<span>🩺</span>
+<span>Vet Checkup</span>
+</button>
+<button class="category-chip px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5">
+<span>🌳</span>
+<span>Pet Park</span>
+</button>
+<button class="category-chip px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5">
+<span>🏨</span>
+<span>Boarding</span>
+</button>
+</div>
+</div>
+<!-- Pet Selector -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-bold">Choose Furry Friend</label>
+<div class="grid grid-cols-3 gap-2">
+<div class="flex items-center gap-2 p-2 rounded-DEFAULT bg-surface-container-low text-primary border-none cursor-pointer">
+<span class="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-xs">🐶</span>
+<span class="font-label-md text-label-md font-bold text-on-surface truncate">Milo</span>
+</div>
+<div class="flex items-center gap-2 p-2 rounded-DEFAULT bg-surface-container-lowest text-on-surface-variant cursor-pointer">
+<span class="w-6 h-6 rounded-full bg-secondary text-on-secondary flex items-center justify-center text-xs">🐱</span>
+<span class="font-label-md text-label-md text-on-surface truncate">Luna</span>
+</div>
+<div class="flex items-center gap-2 p-2 rounded-DEFAULT bg-surface-container-lowest text-on-surface-variant cursor-pointer">
+<span class="w-6 h-6 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center text-xs">🐾</span>
+<span class="font-label-md text-label-md text-on-surface truncate">Oliver</span>
+</div>
+</div>
+</div>
+<!-- Date & Time Selector Inset -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-bold">Date</label>
+<div class="h-11 px-3 rounded-full bg-surface-container-low flex items-center gap-2 text-on-surface font-body-sm text-body-sm shadow-[inset_0_2px_4px_rgba(84,43,50,0.04)]">
+<span class="material-symbols-outlined text-[16px] text-primary">calendar_month</span>
+<span>Mar 20, 2026</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-bold">Time</label>
+<div class="h-11 px-3 rounded-full bg-surface-container-low flex items-center gap-2 text-on-surface font-body-sm text-body-sm shadow-[inset_0_2px_4px_rgba(84,43,50,0.04)]">
+<span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+<span>11:00 AM</span>
+</div>
+</div>
+</div>
+<!-- Provider / Clinic Input -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-bold">Clinic or Care Provider</label>
+<div class="h-11 px-3.5 rounded-full bg-surface-container-low flex items-center gap-2 shadow-[inset_0_2px_4px_rgba(84,43,50,0.04)]">
+<span class="material-symbols-outlined text-[18px] text-secondary">local_hospital</span>
+<input class="bg-transparent border-none outline-none w-full text-on-surface font-body-sm text-body-sm" placeholder="e.g. Dr. Aris Paw Clinic" type="text" value="Dr. Aris Paw Clinic"/>
+</div>
+</div>
+<!-- Reminder Toggle & Note -->
+<div class="flex items-center justify-between p-3 rounded-DEFAULT bg-surface-container-low/70">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-primary">notifications</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Reminder Alert</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">1 hour prior to appointment</span>
+</div>
+</div>
+<div class="w-10 h-6 bg-primary-container rounded-full flex items-center justify-end p-0.5 cursor-pointer">
+<div class="w-5 h-5 rounded-full bg-surface shadow-sm"></div>
+</div>
+</div>
+<!-- Action Confirmation Button -->
+<button class="w-full h-12 rounded-full bg-primary-container text-on-primary font-headline-sm text-headline-sm shadow-[0_8px_20px_0_rgba(229,124,88,0.28)] active:scale-98 transition-all flex items-center justify-center gap-2 mt-1" id="confirm-booking-btn">
+<span>Confirm Appointment Booking</span>
+<span>🐾</span>
+</button>
+</div>
+</div>
+</div>
+<script>
+  // Simple Pet Filter Pill Interaction
+  const filterPills = document.querySelectorAll('#pet-filter-pills .filter-pill');
+  const appointmentCards = document.querySelectorAll('.appointment-card');
+
+  filterPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      filterPills.forEach(p => {
+        p.classList.remove('bg-primary-container', 'text-on-primary', 'shadow-[0_4px_12px_rgba(229,124,88,0.3)]');
+        p.classList.add('bg-surface-container-lowest', 'text-on-surface');
+      });
+      pill.classList.remove('bg-surface-container-lowest', 'text-on-surface');
+      pill.classList.add('bg-primary-container', 'text-on-primary', 'shadow-[0_4px_12px_rgba(229,124,88,0.3)]');
+
+      const filter = pill.getAttribute('data-filter');
+      appointmentCards.forEach(card => {
+        if (filter === 'all' || card.classList.contains('pet-' + filter)) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    });
+  });
+
+  // Calendar Day Selection Micro-interaction
+  const dayButtons = document.querySelectorAll('.cal-day');
+  dayButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      dayButtons.forEach(b => {
+        b.classList.remove('active-cal-day', 'bg-primary-container', 'text-on-primary', 'font-bold', 'shadow-[0_4px_12px_rgba(229,124,88,0.35)]', 'scale-105');
+        b.classList.add('text-on-surface');
+      });
+      btn.classList.add('active-cal-day', 'bg-primary-container', 'text-on-primary', 'font-bold', 'shadow-[0_4px_12px_rgba(229,124,88,0.35)]', 'scale-105');
+    });
+  });
+
+  // Modal Open / Close Logic
+  const modal = document.getElementById('booking-modal');
+  const openModalBtn = document.getElementById('open-booking-modal-btn');
+  const closeModalBtn = document.getElementById('close-booking-modal-btn');
+  const confirmBtn = document.getElementById('confirm-booking-btn');
+
+  function openModal() {
+    modal.classList.remove('hidden');
+    setTimeout(() => {
+      modal.classList.remove('opacity-0');
+    }, 10);
+  }
+
+  function closeModal() {
+    modal.classList.add('opacity-0');
+    setTimeout(() => {
+      modal.classList.add('hidden');
+    }, 250);
+  }
+
+  if (openModalBtn) openModalBtn.addEventListener('click', openModal);
+  if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+  if (confirmBtn) {
+    confirmBtn.addEventListener('click', () => {
+      confirmBtn.innerHTML = '<span>Booked with love! ✨</span>';
+      setTimeout(() => {
+        closeModal();
+        confirmBtn.innerHTML = '<span>Confirm Appointment Booking</span><span>🐾</span>';
+      }, 700);
+    });
+  }
+
+  // Category Chip Toggle
+  const categoryChips = document.querySelectorAll('.category-chip');
+  categoryChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      categoryChips.forEach(c => {
+        c.classList.remove('bg-primary-container', 'text-on-primary', 'shadow-[0_2px_8px_rgba(229,124,88,0.25)]');
+        c.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+      });
+      chip.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+      chip.classList.add('bg-primary-container', 'text-on-primary', 'shadow-[0_2px_8px_rgba(229,124,88,0.25)]');
+    });
+  });
+</script></main><div class="fixed bottom-0 inset-x-0 z-50 pointer-events-none pb-safe"><div class="px-margin-mobile pb-3 pt-1"><nav class="pointer-events-auto bg-surface-container-lowest/95 backdrop-blur-xl rounded-full shadow-[0_8px_24px_-4px_rgba(107,58,67,0.12),0_2px_6px_0_rgba(107,58,67,0.06)] p-1.5 flex items-center justify-between" data-active-classes="bg-primary-container text-on-primary font-bold shadow-[0_4px_14px_rgba(229,124,88,0.35)]"><a class="flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-full min-h-[48px] text-on-surface-variant hover:text-on-surface transition-all duration-150" data-path="home" href="#"><span class="material-symbols-outlined text-[20px]">pets</span><span class="font-label-sm text-label-sm mt-0.5">Home</span></a><a aria-current="page" class="flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-full min-h-[48px] transition-all duration-150 bg-primary-container text-on-primary font-bold shadow-[0_4px_14px_rgba(229,124,88,0.35)]" data-path="schedule" href="#"><span class="material-symbols-outlined text-[20px]">calendar_month</span><span class="font-label-sm text-label-sm mt-0.5">Schedule</span></a><a class="flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-full min-h-[48px] text-on-surface-variant hover:text-on-surface transition-all duration-150" data-path="service" href="#"><span class="material-symbols-outlined text-[20px]">medical_services</span><span class="font-label-sm text-label-sm mt-0.5">Service</span></a><a class="flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-full min-h-[48px] text-on-surface-variant hover:text-on-surface transition-all duration-150" data-path="profile" href="#"><span class="material-symbols-outlined text-[20px]">face_4</span><span class="font-label-sm text-label-sm mt-0.5">Profile</span></a></nav></div></div></body></html>

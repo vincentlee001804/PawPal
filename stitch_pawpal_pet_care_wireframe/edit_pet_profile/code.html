@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&amp;family=Quicksand:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;min-height:100vh;}body{overscroll-behavior-y:none;background-color:#fff8f7;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "on-secondary-fixed-variant": "#693841", "secondary-fixed": "#ffd9de", "tertiary-fixed-dim": "#e1bfb3", "on-primary": "#ffffff", "on-secondary-container": "#7b4750", "surface-bright": "#fff8f7", "secondary-container": "#febac4", "secondary-fixed-dim": "#f8b5bf", "on-error": "#ffffff", "on-primary-fixed": "#390c00", "tertiary-fixed": "#fedbce", "primary-fixed-dim": "#ffb59d", "on-error-container": "#93000a", "on-tertiary-fixed": "#29170f", "on-primary-container": "#5e1900", "surface-tint": "#9b4425", "secondary": "#844f58", "on-surface": "#331017", "outline-variant": "#dcc1b9", "inverse-primary": "#ffb59d", "inverse-surface": "#4c242b", "primary": "#9b4425", "background": "#fff8f7", "on-tertiary-container": "#412c23", "on-secondary-fixed": "#350e17", "on-secondary": "#ffffff", "surface-container-high": "#ffe1e4", "on-background": "#331017", "tertiary": "#72594f", "tertiary-container": "#b19287", "surface-dim": "#ffced4", "surface-container-low": "#fff0f1", "on-tertiary-fixed-variant": "#594138", "error-container": "#ffdad6", "primary-fixed": "#ffdbd0", "surface-variant": "#ffd9dd", "surface-container-lowest": "#ffffff", "on-primary-fixed-variant": "#7c2d0f", "error": "#ba1a1a", "outline": "#89726b", "surface-container-highest": "#ffd9dd", "on-tertiary": "#ffffff", "on-surface-variant": "#56423c", "surface-container": "#ffe9ea", "inverse-on-surface": "#ffeced", "surface": "#fff8f7", "primary-container": "#e57c58" }, borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, spacing: { "space-xs": "0.25rem", "margin-mobile": "1.25rem", "space-sm": "0.5rem", "margin": "1.5rem", "gutter": "1rem", "gutter-mobile": "0.75rem", "space-xl": "2rem", "space-md": "1rem", "space-lg": "1.5rem" }, fontFamily: { "body-lg": ["Nunito Sans"], "label-lg": ["Nunito Sans"], "label-md": ["Nunito Sans"], "body-sm": ["Nunito Sans"], "headline-xl-mobile": ["Quicksand"], "headline-lg-mobile": ["Quicksand"], "label-sm": ["Nunito Sans"], "headline-xl": ["Quicksand"], "headline-sm": ["Quicksand"], "body-md": ["Nunito Sans"], "headline-md": ["Quicksand"], "headline-lg": ["Quicksand"] }, fontSize: { "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }], "label-lg": ["14px", { lineHeight: "20px", fontWeight: "700" }], "label-md": ["12px", { lineHeight: "16px", fontWeight: "700" }], "body-sm": ["12px", { lineHeight: "18px", fontWeight: "400" }], "headline-xl-mobile": ["28px", { lineHeight: "36px", fontWeight: "700" }], "headline-lg-mobile": ["22px", { lineHeight: "30px", fontWeight: "700" }], "label-sm": ["11px", { lineHeight: "14px", fontWeight: "600" }], "headline-xl": ["36px", { lineHeight: "44px", fontWeight: "700" }], "headline-sm": ["18px", { lineHeight: "24px", fontWeight: "600" }], "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }], "headline-md": ["20px", { lineHeight: "28px", fontWeight: "600" }], "headline-lg": ["28px", { lineHeight: "36px", fontWeight: "700" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(107,58,67,0.04)]"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-xs"><button aria-label="Go back" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back_ios_new</span></button><h1 class="font-headline-md text-headline-md text-on-surface">Edit Pet Profile</h1></div><div class="flex items-center"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface"><div class="flex flex-col w-full pb-28">
+<!-- Interactive Top Action Status Alert (hidden initially) -->
+<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 transform -translate-y-12 opacity-0 pointer-events-none flex items-center gap-space-sm bg-inverse-surface text-inverse-on-surface px-space-md py-space-sm rounded-full shadow-lg" id="saveToast">
+<span class="material-symbols-outlined text-[18px] text-primary-fixed-dim" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-md text-label-md">Profile updated with love!</span>
+</div>
+<!-- Decorative Warm Ambient Top Gradient -->
+<div class="w-full px-margin-mobile pt-space-md pb-space-lg flex flex-col items-center">
+<!-- Pet Avatar Area with Playful Frame -->
+<div class="relative flex flex-col items-center group">
+<!-- Outer Soft Glow Aura -->
+<div class="absolute -inset-2 rounded-full bg-gradient-to-tr from-secondary-container/40 via-primary-container/20 to-surface-tint/10 blur-md pointer-events-none"></div>
+<!-- Avatar Wrapper -->
+<div class="relative w-36 h-36 rounded-full p-1.5 bg-surface-container-lowest shadow-[0_8px_24px_-4px_rgba(107,58,67,0.12)]">
+<img class="w-full h-full object-cover rounded-full bg-surface-container" data-alt="Close-up tender portrait of an adorable smiling red-and-white Border Collie and Golden mix dog named Amber, warm sunlit living room background with soft peach accents, cinematic warm tone, joyful friendly expression, studio quality pet photography" id="petAvatarPreview" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBe7QaSWdMf64cM2QBhxeYr-BU2MMwNU0QhilbzSBBCpyeZX63vu3l_QCaqYbo0RVm6q1wPld0HjNb1L1bXlyGQPz3fVxOl8CfQtXIr0ZyqmO0wCL4ZjqC3HPwhaTcKr481O5SIL3aCmBMmb29Ns5qabDOzdezYuLJTAUioBkuGfRHIwHRXozKAgoEoEtPzVDni5gE24P0tLpAymIuVfSDDuShURnKuAikwWXBGmRDk"/>
+<!-- Whimsical Paw Stamp Accent -->
+<div class="absolute -top-1 -right-1 w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">pets</span>
+</div>
+<!-- Camera Pill Action Trigger -->
+<button aria-label="Change photo" class="absolute -bottom-2 inset-x-0 mx-auto w-max px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary flex items-center gap-1.5 shadow-[0_4px_12px_rgba(229,124,88,0.35)] active:scale-95 transition-all" id="openPhotoModalBtn" type="button">
+<span class="material-symbols-outlined text-[16px]">photo_camera</span>
+<span class="font-label-sm text-label-sm tracking-wide">Change Photo</span>
+</button>
+</div>
+<!-- Helper Caption -->
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-4 text-center">Tap to update Amber's cutie shot</p>
+</div>
+</div>
+<!-- Main Edit Form Section -->
+<div class="px-margin-mobile flex flex-col gap-space-lg">
+<!-- Basic Info Card -->
+<div class="w-full bg-surface-container-lowest rounded-lg p-space-lg shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08),0_2px_6px_0_rgba(107,58,67,0.04)] flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">badge</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Pet Identity</h2>
+</div>
+<span class="font-label-sm text-label-sm text-primary bg-primary-fixed/40 px-2.5 py-0.5 rounded-full">Amber #0482</span>
+</div>
+<!-- Field: Pet Name -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1" for="petNameInput">
+          Pet Name <span class="text-primary">*</span>
+</label>
+<div class="relative flex items-center w-full h-[52px] bg-surface-container-low rounded-full px-4 shadow-[inset_0_2px_4px_rgba(84,43,50,0.05)] focus-within:ring-2 focus-within:ring-primary-container transition-all">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] mr-2">sound_detection_dog_barking</span>
+<input class="flex-1 bg-transparent border-0 outline-none font-headline-sm text-on-surface placeholder:text-outline" id="petNameInput" placeholder="Enter pet name" type="text" value="Amber"/>
+<button aria-label="Clear pet name" class="w-7 h-7 rounded-full bg-surface-container-highest text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors" id="clearNameBtn" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+<!-- Field: Variety / Species STRICT (Dog, Cat, Other) -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant">
+          Species / Variety <span class="text-primary">*</span>
+</label>
+<div aria-label="Pet Species" class="grid grid-cols-3 gap-space-sm" role="radiogroup">
+<!-- Dog Chip (Selected) -->
+<button class="species-chip flex items-center justify-center gap-1.5 h-12 rounded-full font-label-lg text-label-lg transition-all active:scale-95 bg-primary-container text-on-primary shadow-[0_4px_12px_rgba(229,124,88,0.25)]" data-species="Dog" type="button">
+<span class="w-2 h-2 rounded-full bg-on-primary"></span>
+<span>Dog</span>
+</button>
+<!-- Cat Chip -->
+<button class="species-chip flex items-center justify-center gap-1.5 h-12 rounded-full font-label-lg text-label-lg transition-all active:scale-95 bg-surface-container text-on-surface-variant hover:bg-surface-container-high" data-species="Cat" type="button">
+<span>Cat</span>
+</button>
+<!-- Other Chip -->
+<button class="species-chip flex items-center justify-center gap-1.5 h-12 rounded-full font-label-lg text-label-lg transition-all active:scale-95 bg-surface-container text-on-surface-variant hover:bg-surface-container-high" data-species="Other" type="button">
+<span>Other</span>
+</button>
+</div>
+</div>
+<!-- Field: Pet Breed -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant" for="petBreedInput">Breed</label>
+<div class="relative flex items-center w-full h-[52px] bg-surface-container-low rounded-full px-4 shadow-[inset_0_2px_4px_rgba(84,43,50,0.05)] focus-within:ring-2 focus-within:ring-primary-container transition-all">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] mr-2">category</span>
+<input class="flex-1 bg-transparent border-0 outline-none font-body-lg text-body-lg text-on-surface placeholder:text-outline" id="petBreedInput" placeholder="e.g. Golden Retriever" type="text" value="Golden Retriever"/>
+</div>
+</div>
+<!-- Field: Gender -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant">Gender</label>
+<div aria-label="Gender" class="grid grid-cols-2 gap-space-sm" role="radiogroup">
+<button class="gender-btn flex items-center justify-center gap-2 h-12 rounded-full font-label-lg text-label-lg transition-all active:scale-95 bg-secondary text-on-secondary shadow-sm" data-gender="Male" type="button">
+<span class="material-symbols-outlined text-[18px]">male</span>
+<span>Male</span>
+</button>
+<button class="gender-btn flex items-center justify-center gap-2 h-12 rounded-full font-label-lg text-label-lg transition-all active:scale-95 bg-surface-container text-on-surface-variant hover:bg-surface-container-high" data-gender="Female" type="button">
+<span class="material-symbols-outlined text-[18px]">female</span>
+<span>Female</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Health & Physical Details Card -->
+<div class="w-full bg-surface-container-lowest rounded-lg p-space-lg shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08),0_2px_6px_0_rgba(107,58,67,0.04)] flex flex-col gap-space-md">
+<div class="flex items-center gap-space-xs pb-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">monitor_heart</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Growth &amp; Health</h2>
+</div>
+<!-- Date of Birth & Auto Age Sync -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-sm">
+<!-- DOB Input -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant" for="dobInput">Date of Birth</label>
+<div class="relative flex items-center w-full h-[52px] bg-surface-container-low rounded-full px-4 shadow-[inset_0_2px_4px_rgba(84,43,50,0.05)] focus-within:ring-2 focus-within:ring-primary-container transition-all">
+<span class="material-symbols-outlined text-primary text-[20px] mr-2">calendar_today</span>
+<input class="flex-1 bg-transparent border-0 outline-none font-body-lg text-body-lg text-on-surface" id="dobInput" placeholder="DD/MM/YYYY" type="text" value="21/02/2022"/>
+<button aria-label="Open calendar" class="text-on-surface-variant hover:text-primary" type="button">
+<span class="material-symbols-outlined text-[20px]">edit_calendar</span>
+</button>
+</div>
+</div>
+<!-- Calculated Age Display Tile -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant flex items-center justify-between">
+<span>Age</span>
+<span class="text-[10px] uppercase font-label-sm text-primary tracking-wider">Auto-Synced</span>
+</label>
+<div class="flex items-center justify-between w-full h-[52px] bg-surface-container rounded-full px-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">cake</span>
+<span class="font-headline-sm text-headline-sm text-on-surface" id="syncedAgeDisplay">2 Years</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">24 mos</span>
+</div>
+</div>
+</div>
+<!-- Weight with KG/LBS Segment -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant" for="weightInput">Weight</label>
+<div class="flex items-center gap-space-sm">
+<div class="relative flex items-center flex-1 h-[52px] bg-surface-container-low rounded-full px-4 shadow-[inset_0_2px_4px_rgba(84,43,50,0.05)] focus-within:ring-2 focus-within:ring-primary-container transition-all">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] mr-2">scale</span>
+<input class="w-full bg-transparent border-0 outline-none font-headline-sm text-on-surface" id="weightInput" step="0.1" type="number" value="2.5"/>
+</div>
+<!-- Unit Selector Switch -->
+<div class="h-[52px] bg-surface-container-low p-1 rounded-full flex items-center shadow-[inset_0_2px_4px_rgba(84,43,50,0.05)]">
+<button class="weight-unit px-4 py-2 rounded-full font-label-md text-label-md bg-secondary text-on-secondary transition-all" id="unitKg" type="button">KG</button>
+<button class="weight-unit px-4 py-2 rounded-full font-label-md text-label-md text-on-surface-variant transition-all hover:text-on-surface" id="unitLbs" type="button">LBS</button>
+</div>
+</div>
+</div>
+<!-- Medical & Care Notes Field -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1" for="careNotesInput">
+          Medical &amp; Care Notes
+        </label>
+<div class="w-full bg-surface-container-low rounded-2xl p-3.5 shadow-[inset_0_2px_4px_rgba(84,43,50,0.05)] focus-within:ring-2 focus-within:ring-primary-container transition-all">
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] mt-0.5">favorite</span>
+<textarea class="w-full bg-transparent border-0 outline-none font-body-md text-body-md text-on-surface resize-none placeholder:text-outline" id="careNotesInput" placeholder="Allergies, food routines, personality notes..." rows="3">Loves belly rubs, allergic to beef treats</textarea>
+</div>
+</div>
+<div class="flex justify-between items-center px-1">
+<span class="font-label-sm text-label-sm text-tertiary">Visible to groomers &amp; sitters</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="charCounter">41/200</span>
+</div>
+</div>
+</div>
+<!-- Danger Zone Card -->
+<div class="w-full bg-surface-container-low/70 rounded-lg p-space-md flex flex-col gap-space-sm">
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider px-1">Profile Ownership</span>
+<div class="flex flex-col gap-2">
+<button class="w-full h-12 px-4 rounded-full bg-surface-container-lowest hover:bg-surface-container text-on-surface flex items-center justify-between transition-colors shadow-sm" onclick="alert('Ownership transfer link initiated for Amber.')" type="button">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-tertiary text-[20px]">swap_horiz</span>
+<span class="font-label-lg text-label-lg">Transfer Pet Ownership</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</button>
+<button class="w-full h-12 px-4 rounded-full bg-surface-container-lowest hover:bg-error-container/30 text-error flex items-center justify-between transition-colors shadow-sm" onclick="confirm('Are you sure you want to remove Amber\'s profile? This action cannot be undone.')" type="button">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-error text-[20px]">delete_outline</span>
+<span class="font-label-lg text-label-lg">Remove Pet Profile</span>
+</div>
+<span class="material-symbols-outlined text-error/60 text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Floating Sticky Bottom CTA Bar -->
+<div class="fixed bottom-0 inset-x-0 p-margin-mobile bg-surface/90 backdrop-blur-md z-40">
+<button class="w-full h-[52px] rounded-full bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg tracking-wide shadow-[0_8px_20px_0_rgba(229,124,88,0.28)] active:scale-[0.98] transition-all flex items-center justify-center gap-2" id="saveChangesBtn" type="button">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">pets</span>
+<span>Save Changes</span>
+</button>
+</div>
+<!-- Change Photo Bottom Sheet Modal -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200 flex flex-col justify-end" id="photoModal">
+<div class="w-full bg-surface-container-lowest rounded-t-xl p-space-lg shadow-2xl transform translate-y-full transition-transform duration-300 flex flex-col gap-space-md" id="photoModalSheet">
+<!-- Sheet Handle -->
+<div class="w-12 h-1.5 bg-surface-variant rounded-full mx-auto -mt-1"></div>
+<div class="flex items-center justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Update Photo</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Choose how you'd like to update Amber's picture</p>
+</div>
+<button aria-label="Close dialog" class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant" id="closePhotoModalBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-space-sm pt-2">
+<button class="w-full h-14 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface flex items-center px-5 gap-3.5 transition-colors" id="actionTakeCam" type="button">
+<div class="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">photo_camera</span>
+</div>
+<div class="flex flex-col text-left">
+<span class="font-label-lg text-label-lg">Take Photo</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Open camera and capture a candid moment</span>
+</div>
+</button>
+<button class="w-full h-14 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface flex items-center px-5 gap-3.5 transition-colors" id="actionUploadGallery" type="button">
+<div class="w-9 h-9 rounded-full bg-secondary text-on-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">photo_library</span>
+</div>
+<div class="flex flex-col text-left">
+<span class="font-label-lg text-label-lg">Upload from Gallery</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Pick your favorite portrait from library</span>
+</div>
+</button>
+</div>
+<button class="w-full h-12 rounded-full font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container transition-colors mt-1" id="cancelPhotoModalBtn" type="button">
+        Cancel
+      </button>
+</div>
+</div>
+</div>
+<script>
+  (function initEditPetProfile() {
+    // Elements
+    const nameInput = document.getElementById('petNameInput');
+    const clearBtn = document.getElementById('clearNameBtn');
+    const speciesChips = document.querySelectorAll('.species-chip');
+    const genderBtns = document.querySelectorAll('.gender-btn');
+    const unitKg = document.getElementById('unitKg');
+    const unitLbs = document.getElementById('unitLbs');
+    const notesInput = document.getElementById('careNotesInput');
+    const charCounter = document.getElementById('charCounter');
+    const saveBtn = document.getElementById('saveChangesBtn');
+    const toast = document.getElementById('saveToast');
+    
+    // Modal elements
+    const openModalBtn = document.getElementById('openPhotoModalBtn');
+    const closeModalBtn = document.getElementById('closePhotoModalBtn');
+    const cancelModalBtn = document.getElementById('cancelPhotoModalBtn');
+    const photoModal = document.getElementById('photoModal');
+    const modalSheet = document.getElementById('photoModalSheet');
+    const actionCam = document.getElementById('actionTakeCam');
+    const actionGallery = document.getElementById('actionUploadGallery');
+
+    // 1. Clear Name Button behavior
+    if (clearBtn && nameInput) {
+      clearBtn.addEventListener('click', () => {
+        nameInput.value = '';
+        nameInput.focus();
+      });
+    }
+
+    // 2. Species Switcher (Dog, Cat, Other only)
+    speciesChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        speciesChips.forEach(c => {
+          c.className = 'species-chip flex items-center justify-center gap-1.5 h-12 rounded-full font-label-lg text-label-lg transition-all active:scale-95 bg-surface-container text-on-surface-variant hover:bg-surface-container-high';
+          const dot = c.querySelector('.rounded-full');
+          if (dot) dot.remove();
+        });
+        chip.className = 'species-chip flex items-center justify-center gap-1.5 h-12 rounded-full font-label-lg text-label-lg transition-all active:scale-95 bg-primary-container text-on-primary shadow-[0_4px_12px_rgba(229,124,88,0.25)]';
+        const dot = document.createElement('span');
+        dot.className = 'w-2 h-2 rounded-full bg-on-primary';
+        chip.prepend(dot);
+      });
+    });
+
+    // 3. Gender Switcher
+    genderBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        genderBtns.forEach(b => {
+          b.className = 'gender-btn flex items-center justify-center gap-2 h-12 rounded-full font-label-lg text-label-lg transition-all active:scale-95 bg-surface-container text-on-surface-variant hover:bg-surface-container-high';
+        });
+        btn.className = 'gender-btn flex items-center justify-center gap-2 h-12 rounded-full font-label-lg text-label-lg transition-all active:scale-95 bg-secondary text-on-secondary shadow-sm';
+      });
+    });
+
+    // 4. Weight Unit Switcher
+    if (unitKg && unitLbs) {
+      unitKg.addEventListener('click', () => {
+        unitKg.className = 'weight-unit px-4 py-2 rounded-full font-label-md text-label-md bg-secondary text-on-secondary transition-all';
+        unitLbs.className = 'weight-unit px-4 py-2 rounded-full font-label-md text-label-md text-on-surface-variant transition-all hover:text-on-surface';
+      });
+      unitLbs.addEventListener('click', () => {
+        unitLbs.className = 'weight-unit px-4 py-2 rounded-full font-label-md text-label-md bg-secondary text-on-secondary transition-all';
+        unitKg.className = 'weight-unit px-4 py-2 rounded-full font-label-md text-label-md text-on-surface-variant transition-all hover:text-on-surface';
+      });
+    }
+
+    // 5. Notes Character Counter
+    if (notesInput && charCounter) {
+      notesInput.addEventListener('input', () => {
+        charCounter.textContent = `${notesInput.value.length}/200`;
+      });
+    }
+
+    // 6. Photo Sheet Modal Toggles
+    const openSheet = () => {
+      photoModal.classList.remove('pointer-events-none', 'opacity-0');
+      photoModal.classList.add('opacity-100');
+      modalSheet.classList.remove('translate-y-full');
+      modalSheet.classList.add('translate-y-0');
+    };
+
+    const closeSheet = () => {
+      modalSheet.classList.remove('translate-y-0');
+      modalSheet.classList.add('translate-y-full');
+      photoModal.classList.remove('opacity-100');
+      photoModal.classList.add('opacity-0', 'pointer-events-none');
+    };
+
+    if (openModalBtn) openModalBtn.addEventListener('click', openSheet);
+    if (closeModalBtn) closeModalBtn.addEventListener('click', closeSheet);
+    if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeSheet);
+    if (photoModal) {
+      photoModal.addEventListener('click', (e) => {
+        if (e.target === photoModal) closeSheet();
+      });
+    }
+
+    [actionCam, actionGallery].forEach(btn => {
+      if (btn) {
+        btn.addEventListener('click', () => {
+          closeSheet();
+          showToast('Photo source updated!');
+        });
+      }
+    });
+
+    // 7. Save Toast Micro-interaction
+    function showToast(msg = 'Amber\'s profile saved!') {
+      if (!toast) return;
+      const textSpan = toast.querySelector('span:last-child');
+      if (textSpan) textSpan.textContent = msg;
+      toast.classList.remove('-translate-y-12', 'opacity-0', 'pointer-events-none');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('-translate-y-12', 'opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        showToast('Profile updated with love!');
+      });
+    }
+  })();
+</script></main></body></html>

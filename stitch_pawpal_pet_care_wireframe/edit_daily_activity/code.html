@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700;1,6..12,400&amp;family=Quicksand:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#fff8f7;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"outline":"#89726b","error-container":"#ffdad6","on-secondary":"#ffffff","secondary":"#844f58","primary":"#9b4425","inverse-primary":"#ffb59d","tertiary-container":"#b19287","on-primary-fixed-variant":"#7c2d0f","on-secondary-fixed-variant":"#693841","tertiary-fixed-dim":"#e1bfb3","surface":"#fff8f7","on-error":"#ffffff","secondary-container":"#febac4","on-primary":"#ffffff","on-secondary-container":"#7b4750","surface-tint":"#9b4425","outline-variant":"#dcc1b9","secondary-fixed":"#ffd9de","background":"#fff8f7","on-primary-fixed":"#390c00","surface-bright":"#fff8f7","surface-container":"#ffe9ea","on-tertiary-container":"#412c23","on-tertiary-fixed":"#29170f","on-surface-variant":"#56423c","on-secondary-fixed":"#350e17","primary-container":"#e57c58","surface-dim":"#ffced4","on-tertiary":"#ffffff","error":"#ba1a1a","surface-variant":"#ffd9dd","on-surface":"#331017","on-tertiary-fixed-variant":"#594138","inverse-on-surface":"#ffeced","secondary-fixed-dim":"#f8b5bf","primary-fixed-dim":"#ffb59d","inverse-surface":"#4c242b","surface-container-lowest":"#ffffff","surface-container-low":"#fff0f1","surface-container-high":"#ffe1e4","on-primary-container":"#5e1900","tertiary":"#72594f","on-error-container":"#93000a","tertiary-fixed":"#fedbce","primary-fixed":"#ffdbd0","surface-container-highest":"#ffd9dd","on-background":"#331017"},"borderRadius":{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},"spacing":{"margin":"1.5rem","margin-mobile":"1.25rem","space-xl":"2rem","space-lg":"1.5rem","gutter":"1rem","space-md":"1rem","space-sm":"0.5rem","space-xs":"0.25rem","gutter-mobile":"0.75rem"},"fontFamily":{"headline-lg-mobile":["Quicksand"],"headline-md":["Quicksand"],"label-sm":["Nunito Sans"],"body-sm":["Nunito Sans"],"body-lg":["Nunito Sans"],"headline-xl":["Quicksand"],"headline-xl-mobile":["Quicksand"],"headline-lg":["Quicksand"],"body-md":["Nunito Sans"],"label-lg":["Nunito Sans"],"label-md":["Nunito Sans"],"headline-sm":["Quicksand"]},"fontSize":{"headline-lg-mobile":["22px",{"lineHeight":"30px","fontWeight":"700"}],"headline-md":["20px",{"lineHeight":"28px","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"18px","fontWeight":"400"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"headline-xl":["36px",{"lineHeight":"44px","fontWeight":"700"}],"headline-xl-mobile":["28px",{"lineHeight":"36px","fontWeight":"700"}],"headline-lg":["28px",{"lineHeight":"36px","fontWeight":"700"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"label-lg":["14px",{"lineHeight":"20px","fontWeight":"700"}],"label-md":["12px",{"lineHeight":"16px","fontWeight":"700"}],"headline-sm":["18px",{"lineHeight":"24px","fontWeight":"600"}]}}}};</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen selection:bg-secondary-container selection:text-on-secondary-container"><header class="fixed top-0 inset-x-0 z-50 bg-surface/80 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(107,58,67,0.04)]"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-xs"><button aria-label="Go back" class="w-11 h-11 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-low transition-colors" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back_ios_new</span></button><h1 class="font-headline-sm text-headline-sm text-on-surface font-bold">Add Pet Profile</h1></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-[0_2px_6px_rgba(155,68,37,0.2)]"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="flex flex-col relative w-full px-margin-mobile pt-16 pb-safe bg-surface flex-grow"><div class="flex flex-col w-full pb-8">
+<!-- Pet Profile Header Banner -->
+<div class="relative bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08),0_2px_6px_0_rgba(107,58,67,0.04)] mb-space-md overflow-hidden">
+<div class="absolute -right-4 -bottom-4 w-24 h-24 bg-surface-container rounded-full opacity-60 pointer-events-none"></div>
+<div class="relative z-10 flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="relative w-12 h-12 rounded-full overflow-hidden bg-secondary-fixed flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Close up warm tender portrait of a happy smiling golden retriever puppy with warm golden lighting, soft focus pastel blush background, high key photography, cute pet parent vibe" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRapLnLzFIJLCu_zZ4Gs-eZa0lLqzRMJxJJzK1tt0wbS7aQp6lFP_mVsV-0H3vc2lES09lOZBZ1ulpNWxCwXTySskyiSfoOc6_EGIxr7MOvozwXIJs8yGf09lL30hdZVtD0WyccDwMicuunaCuIHmPj1xLzNdFL-hgxV9KwpPI5jAhpR2yT7FsyA4OmFY0rnjWZGB0Lqo5IAJ8mlDNkPVHQ4Vh6vBe_iaUOqXqua0C"/>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm text-on-surface">Milo</span>
+<span class="bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm inline-flex items-center gap-1">
+              Golden Retriever 🐕
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[14px] text-primary">calendar_today</span>
+            Fri, 16 Mar 2026
+          </p>
+</div>
+</div>
+<button aria-label="Switch Pet or Date" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-surface-variant transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">edit_calendar</span>
+</button>
+</div>
+</div>
+<!-- Quick Action & Filter Tabs -->
+<div class="flex flex-col gap-space-sm mb-space-md">
+<div class="flex items-center justify-between gap-space-sm">
+<button class="flex-1 h-[52px] bg-primary-container text-on-primary rounded-full px-space-md flex items-center justify-center gap-2 shadow-[0_8px_20px_0_rgba(229,124,88,0.28)] active:scale-[0.98] transition-transform" onclick="document.getElementById('quick-add-drawer').scrollIntoView({behavior: 'smooth'})" type="button">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">pets</span>
+<span class="font-label-lg text-label-lg">+ Add New Task</span>
+</button>
+<button aria-label="Reorder tasks" class="w-[52px] h-[52px] rounded-full bg-surface-container flex items-center justify-center text-on-surface hover:bg-surface-variant transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]">swap_vert</span>
+</button>
+</div>
+<!-- Filter Pills -->
+<div class="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none">
+<button class="filter-tab px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-primary text-on-primary flex items-center gap-1.5 shadow-sm whitespace-nowrap" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-on-primary"></span>
+        All Tasks (5)
+      </button>
+<button class="filter-tab px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container whitespace-nowrap transition-colors" type="button">
+        Morning (3)
+      </button>
+<button class="filter-tab px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container whitespace-nowrap transition-colors" type="button">
+        Afternoon (1)
+      </button>
+<button class="filter-tab px-3.5 py-1.5 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container whitespace-nowrap transition-colors" type="button">
+        Evening (1)
+      </button>
+</div>
+</div>
+<!-- Manage Existing Task List -->
+<div class="flex flex-col gap-space-sm mb-space-lg" id="task-list-container">
+<div class="flex items-center justify-between px-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-1.5">
+        Today's Schedule
+        <span class="w-2 h-2 rounded-full bg-primary-container inline-block"></span>
+</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Hold &amp; drag to reorder</span>
+</div>
+<!-- Task Item 1: Feeding -->
+<div class="task-card bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(107,58,67,0.06),0_2px_6px_0_rgba(107,58,67,0.03)] flex flex-col gap-space-sm transition-all">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex items-start gap-space-xs flex-1 min-w-0">
+<button aria-label="Toggle Complete" class="w-6 h-6 rounded-md bg-primary-container text-on-primary flex items-center justify-center mt-0.5 flex-shrink-0 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">check</span>
+</button>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface truncate">Morning Feeding &amp; Supplements</span>
+<div class="flex items-center gap-2 mt-1 flex-wrap">
+<span class="bg-surface-container text-on-secondary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm inline-flex items-center gap-1">
+                Feeding 🥣
+              </span>
+<span class="bg-surface-container-low text-primary px-2 py-0.5 rounded-full font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">schedule</span>
+                09:00 AM - 09:30 AM
+              </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant flex-shrink-0">
+<button aria-label="Edit Task" class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-tertiary">edit</span>
+</button>
+<button aria-label="Delete Task" class="w-8 h-8 rounded-full hover:bg-error-container text-error flex items-center justify-center transition-colors" onclick="promptDelete('Morning Feeding &amp; Supplements')" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+<span class="material-symbols-outlined text-outline cursor-grab text-[20px] ml-0.5">drag_indicator</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-low rounded-full h-1.5 overflow-hidden">
+<div class="bg-primary-container h-full rounded-full w-full"></div>
+</div>
+</div>
+<!-- Task Item 2: Grooming -->
+<div class="task-card bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(107,58,67,0.06),0_2px_6px_0_rgba(107,58,67,0.03)] flex flex-col gap-space-sm transition-all">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex items-start gap-space-xs flex-1 min-w-0">
+<button aria-label="Toggle Complete" class="w-6 h-6 rounded-md bg-surface-container-high flex items-center justify-center mt-0.5 flex-shrink-0" type="button">
+<!-- unchecked -->
+</button>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface truncate">Warm Bath &amp; Fur Brushing</span>
+<div class="flex items-center gap-2 mt-1 flex-wrap">
+<span class="bg-surface-container text-on-secondary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm inline-flex items-center gap-1">
+                Grooming 🛁
+              </span>
+<span class="bg-surface-container-low text-primary px-2 py-0.5 rounded-full font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">schedule</span>
+                10:00 AM - 10:45 AM
+              </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant flex-shrink-0">
+<button aria-label="Edit Task" class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-tertiary">edit</span>
+</button>
+<button aria-label="Delete Task" class="w-8 h-8 rounded-full hover:bg-error-container text-error flex items-center justify-center transition-colors" onclick="promptDelete('Warm Bath &amp; Fur Brushing')" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+<span class="material-symbols-outlined text-outline cursor-grab text-[20px] ml-0.5">drag_indicator</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-low rounded-full h-1.5 overflow-hidden">
+<div class="bg-primary-container h-full rounded-full w-0"></div>
+</div>
+</div>
+<!-- Task Item 3: Walk & Agility -->
+<div class="task-card bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(107,58,67,0.06),0_2px_6px_0_rgba(107,58,67,0.03)] flex flex-col gap-space-sm transition-all">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex items-start gap-space-xs flex-1 min-w-0">
+<button aria-label="Toggle Complete" class="w-6 h-6 rounded-md bg-surface-container-high flex items-center justify-center mt-0.5 flex-shrink-0" type="button">
+</button>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface truncate">Park Walk &amp; Agility Play</span>
+<div class="flex items-center gap-2 mt-1 flex-wrap">
+<span class="bg-surface-container text-on-secondary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm inline-flex items-center gap-1">
+                Exercise 🦮
+              </span>
+<span class="bg-surface-container-low text-primary px-2 py-0.5 rounded-full font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">schedule</span>
+                11:00 AM - 12:00 PM
+              </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant flex-shrink-0">
+<button aria-label="Edit Task" class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-tertiary">edit</span>
+</button>
+<button aria-label="Delete Task" class="w-8 h-8 rounded-full hover:bg-error-container text-error flex items-center justify-center transition-colors" onclick="promptDelete('Park Walk &amp; Agility Play')" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+<span class="material-symbols-outlined text-outline cursor-grab text-[20px] ml-0.5">drag_indicator</span>
+</div>
+</div>
+<div class="w-full bg-surface-container-low rounded-full h-1.5 overflow-hidden">
+<div class="bg-primary-container h-full rounded-full w-0"></div>
+</div>
+</div>
+<!-- Task Item 4: Meds -->
+<div class="task-card bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(107,58,67,0.06),0_2px_6px_0_rgba(107,58,67,0.03)] flex flex-col gap-space-sm transition-all">
+<div class="flex items-start justify-between gap-space-xs">
+<div class="flex items-start gap-space-xs flex-1 min-w-0">
+<button aria-label="Toggle Complete" class="w-6 h-6 rounded-md bg-surface-container-high flex items-center justify-center mt-0.5 flex-shrink-0" type="button">
+</button>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface truncate">Ear Cleaning &amp; Meds</span>
+<div class="flex items-center gap-2 mt-1 flex-wrap">
+<span class="bg-surface-container text-on-secondary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm inline-flex items-center gap-1">
+                Meds 💊
+              </span>
+<span class="bg-surface-container-low text-primary px-2 py-0.5 rounded-full font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">schedule</span>
+                02:30 PM - 02:45 PM
+              </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant flex-shrink-0">
+<button aria-label="Edit Task" class="w-8 h-8 rounded-full hover:bg-surface-container flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px] text-tertiary">edit</span>
+</button>
+<button aria-label="Delete Task" class="w-8 h-8 rounded-full hover:bg-error-container text-error flex items-center justify-center transition-colors" onclick="promptDelete('Ear Cleaning &amp; Meds')" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<div class="w-full bg-surface-container-low rounded-full h-1.5 overflow-hidden">
+<div class="bg-primary-container h-full rounded-full w-0"></div>
+</div>
+</div>
+</div>
+<!-- Quick Add Activity Drawer / Form Container -->
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08),0_2px_6px_0_rgba(107,58,67,0.04)] mb-space-lg flex flex-col gap-space-md relative overflow-hidden" id="quick-add-drawer">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">add_task</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Quick Add Activity</h3>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full">New</span>
+</div>
+<!-- Activity Type Selector Chips -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant">Activity Type</label>
+<div class="grid grid-cols-3 gap-2">
+<button class="category-chip h-11 rounded-full bg-primary-container text-on-primary font-label-md text-label-md flex items-center justify-center gap-1.5 shadow-sm transition-transform active:scale-95" type="button">
+<span>🥣</span> Feeding
+        </button>
+<button class="category-chip h-11 rounded-full bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 transition-transform active:scale-95" type="button">
+<span>🦮</span> Walk
+        </button>
+<button class="category-chip h-11 rounded-full bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 transition-transform active:scale-95" type="button">
+<span>🛁</span> Bath
+        </button>
+<button class="category-chip h-11 rounded-full bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 transition-transform active:scale-95" type="button">
+<span>💊</span> Meds
+        </button>
+<button class="category-chip h-11 rounded-full bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 transition-transform active:scale-95" type="button">
+<span>🎾</span> Play
+        </button>
+<button class="category-chip h-11 rounded-full bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-1.5 transition-transform active:scale-95" type="button">
+<span>✂️</span> Groom
+        </button>
+</div>
+</div>
+<!-- Time Inputs -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant" for="start-time">Start Time</label>
+<div class="relative flex items-center">
+<input class="w-full h-[52px] rounded-full bg-surface-container-low px-4 text-on-surface font-body-md text-body-md shadow-[inset_0_2px_4px_rgba(84,43,50,0.06)] focus:outline-none" id="start-time" type="text" value="04:00 PM"/>
+<span class="material-symbols-outlined absolute right-3 text-tertiary pointer-events-none text-[18px]">schedule</span>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant" for="end-time">End Time</label>
+<div class="relative flex items-center">
+<input class="w-full h-[52px] rounded-full bg-surface-container-low px-4 text-on-surface font-body-md text-body-md shadow-[inset_0_2px_4px_rgba(84,43,50,0.06)] focus:outline-none" id="end-time" type="text" value="04:45 PM"/>
+<span class="material-symbols-outlined absolute right-3 text-tertiary pointer-events-none text-[18px]">timelapse</span>
+</div>
+</div>
+</div>
+<!-- Notes / Reminders text box -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant" for="task-notes">Notes &amp; Reminders</label>
+<div class="relative">
+<textarea class="w-full rounded-2xl bg-surface-container-low p-3.5 text-on-surface font-body-md text-body-md shadow-[inset_0_2px_4px_rgba(84,43,50,0.06)] focus:outline-none resize-none" id="task-notes" placeholder="e.g. Give dental chew after walk or 2 spoons salmon oil" rows="2"></textarea>
+<span class="material-symbols-outlined absolute right-3 bottom-3 text-tertiary pointer-events-none text-[18px]">edit_note</span>
+</div>
+</div>
+<!-- Notification Alert Toggle -->
+<div class="flex items-center justify-between p-space-sm bg-surface-container-low rounded-2xl">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">notifications_active</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Paw Notification</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Alert 15 mins before start</span>
+</div>
+</div>
+<button aria-pressed="true" class="w-12 h-7 bg-primary-container rounded-full p-1 flex items-center transition-colors relative" id="notification-toggle" onclick="toggleSwitch(this)" type="button">
+<div class="w-5 h-5 bg-white rounded-full shadow-md transform translate-x-5 transition-transform flex items-center justify-center">
+<span class="material-symbols-outlined text-[11px] text-primary" style="font-variation-settings: 'FILL' 1;">pets</span>
+</div>
+</button>
+</div>
+</div>
+<!-- Bottom Visual Delight: Milo's Daily Energy Spark -->
+<div class="bg-surface-container rounded-lg p-space-md mb-space-lg flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary shadow-sm">
+<span class="material-symbols-outlined text-[22px]">favorite</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Daily Care Score</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">4 of 5 healthy rituals planned</p>
+</div>
+</div>
+<span class="font-headline-lg-mobile text-headline-lg-mobile text-primary font-bold">85%</span>
+</div>
+<!-- Sticky Bottom Actions -->
+<div class="sticky bottom-0 z-40 bg-surface/90 backdrop-blur-md pt-2 pb-safe -mx-margin-mobile px-margin-mobile flex items-center gap-space-sm">
+<button class="w-1/3 h-[52px] rounded-full bg-surface-container text-on-surface font-label-lg text-label-lg active:scale-95 transition-transform flex items-center justify-center" onclick="history.back()" type="button">
+      Cancel
+    </button>
+<button class="w-2/3 h-[52px] rounded-full bg-primary text-on-primary font-label-lg text-label-lg shadow-[0_8px_20px_0_rgba(155,68,37,0.28)] active:scale-98 transition-transform flex items-center justify-center gap-2" onclick="showSavedFeedback()" type="button">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">done_all</span>
+      Save Schedule
+    </button>
+</div>
+<!-- Confirmation Toast / Dialog Modal Container -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm hidden items-center justify-center px-6" id="delete-modal">
+<div class="bg-surface-container-lowest rounded-lg p-space-lg max-w-sm w-full shadow-2xl flex flex-col gap-space-md">
+<div class="w-12 h-12 rounded-full bg-error-container text-error flex items-center justify-center mx-auto">
+<span class="material-symbols-outlined text-[26px]">delete_forever</span>
+</div>
+<div class="text-center">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Delete Activity?</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1" id="delete-modal-text">Are you sure you want to remove this scheduled routine for Milo?</p>
+</div>
+<div class="flex items-center gap-2 mt-2">
+<button class="flex-1 h-12 rounded-full bg-surface-container text-on-surface font-label-lg text-label-lg" onclick="closeDeleteModal()" type="button">
+          Keep It
+        </button>
+<button class="flex-1 h-12 rounded-full bg-error text-on-error font-label-lg text-label-lg shadow-sm" onclick="confirmDelete()" type="button">
+          Delete
+        </button>
+</div>
+</div>
+</div>
+<div class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-secondary text-on-secondary px-5 py-3 rounded-full font-label-md text-label-md flex items-center gap-2 shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50" id="save-toast">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+    Milo's routine updated successfully!
+  </div>
+</div>
+<script>
+  let taskToDelete = null;
+
+  function promptDelete(taskName) {
+    taskToDelete = taskName;
+    const modal = document.getElementById('delete-modal');
+    const modalText = document.getElementById('delete-modal-text');
+    if (modal && modalText) {
+      modalText.textContent = `Are you sure you want to remove "${taskName}" from Milo's schedule?`;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+  }
+
+  function closeDeleteModal() {
+    const modal = document.getElementById('delete-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    taskToDelete = null;
+  }
+
+  function confirmDelete() {
+    closeDeleteModal();
+    const toast = document.getElementById('save-toast');
+    if (toast) {
+      toast.innerHTML = '<span class="material-symbols-outlined text-[18px]">delete</span> Routine removed';
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2000);
+    }
+  }
+
+  function toggleSwitch(btn) {
+    const isPressed = btn.getAttribute('aria-pressed') === 'true';
+    const thumb = btn.querySelector('div');
+    if (isPressed) {
+      btn.setAttribute('aria-pressed', 'false');
+      btn.classList.remove('bg-primary-container');
+      btn.classList.add('bg-outline-variant');
+      thumb.classList.remove('translate-x-5');
+      thumb.classList.add('translate-x-0');
+    } else {
+      btn.setAttribute('aria-pressed', 'true');
+      btn.classList.add('bg-primary-container');
+      btn.classList.remove('bg-outline-variant');
+      thumb.classList.add('translate-x-5');
+      thumb.classList.remove('translate-x-0');
+    }
+  }
+
+  function showSavedFeedback() {
+    const toast = document.getElementById('save-toast');
+    if (toast) {
+      toast.innerHTML = '<span class="material-symbols-outlined text-[18px]">check_circle</span> Milo\'s schedule saved! 🐾';
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2500);
+    }
+  }
+
+  // Category chip selector
+  document.querySelectorAll('.category-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.category-chip').forEach(c => {
+        c.classList.remove('bg-primary-container', 'text-on-primary');
+        c.classList.add('bg-surface-container', 'text-on-surface');
+      });
+      chip.classList.add('bg-primary-container', 'text-on-primary');
+      chip.classList.remove('bg-surface-container', 'text-on-surface');
+    });
+  });
+
+  // Filter tabs
+  document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab').forEach(t => {
+        t.classList.remove('bg-primary', 'text-on-primary');
+        t.classList.add('bg-surface-container-lowest', 'text-on-surface-variant');
+        const dot = t.querySelector('span');
+        if (dot) dot.remove();
+      });
+      tab.classList.add('bg-primary', 'text-on-primary');
+      tab.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant');
+      const dot = document.createElement('span');
+      dot.className = 'w-1.5 h-1.5 rounded-full bg-on-primary';
+      tab.prepend(dot);
+    });
+  });
+</script></main></body></html>
