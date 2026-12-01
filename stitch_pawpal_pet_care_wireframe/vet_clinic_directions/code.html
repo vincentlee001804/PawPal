@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700;1,6..12,400&amp;family=Quicksand:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "surface-bright": "#fff8f7", "surface-container-low": "#fff0f1", "on-tertiary-container": "#412c23", "primary-container": "#e57c58", "background": "#fff8f7", "on-tertiary-fixed-variant": "#594138", "surface-container": "#ffe9ea", "on-surface-variant": "#56423c", "outline-variant": "#dcc1b9", "inverse-surface": "#4c242b", "on-primary-container": "#5e1900", "secondary-fixed-dim": "#f8b5bf", "on-secondary": "#ffffff", "on-secondary-container": "#7b4750", "outline": "#89726b", "tertiary-fixed-dim": "#e1bfb3", "surface-container-high": "#ffe1e4", "inverse-primary": "#ffb59d", "on-tertiary-fixed": "#29170f", "on-secondary-fixed": "#350e17", "secondary": "#844f58", "error-container": "#ffdad6", "surface-container-lowest": "#ffffff", "surface": "#fff8f7", "on-error": "#ffffff", "inverse-on-surface": "#ffeced", "error": "#ba1a1a", "primary": "#9b4425", "secondary-container": "#febac4", "surface-dim": "#ffced4", "on-primary": "#ffffff", "surface-tint": "#9b4425", "primary-fixed": "#ffdbd0", "on-surface": "#331017", "on-error-container": "#93000a", "on-primary-fixed": "#390c00", "tertiary-fixed": "#fedbce", "on-secondary-fixed-variant": "#693841", "on-primary-fixed-variant": "#7c2d0f", "primary-fixed-dim": "#ffb59d", "surface-variant": "#ffd9dd", "on-tertiary": "#ffffff", "on-background": "#331017", "tertiary-container": "#b19287", "surface-container-highest": "#ffd9dd", "secondary-fixed": "#ffd9de", "tertiary": "#72594f" }, borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, spacing: { "space-sm": "0.5rem", "space-xl": "2rem", "space-xs": "0.25rem", "space-lg": "1.5rem", "margin": "1.5rem", "space-md": "1rem", "gutter-mobile": "0.75rem", "margin-mobile": "1.25rem", "gutter": "1rem" }, fontFamily: { "headline-xl": ["Quicksand"], "label-md": ["Nunito Sans"], "headline-xl-mobile": ["Quicksand"], "headline-lg": ["Quicksand"], "body-lg": ["Nunito Sans"], "body-sm": ["Nunito Sans"], "headline-md": ["Quicksand"], "label-sm": ["Nunito Sans"], "headline-sm": ["Quicksand"], "headline-lg-mobile": ["Quicksand"], "label-lg": ["Nunito Sans"], "body-md": ["Nunito Sans"] }, fontSize: { "headline-xl": ["36px", { "lineHeight": "44px", "fontWeight": "700" }], "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "700" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "700" }], "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }], "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }], "headline-lg-mobile": ["22px", { "lineHeight": "30px", "fontWeight": "700" }], "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "700" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="Go back" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all" onclick="history.back()"><span class="material-symbols-outlined text-[22px]">arrow_back_ios_new</span></button><h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Service Details</h1></div><div class="flex items-center gap-space-sm"><button aria-label="Share or options" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all"><span class="material-symbols-outlined text-[22px]">share</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-safe bg-surface"><div class="flex flex-col w-full relative">
+<!-- Route Mode Selector Sticky Pill Bar -->
+<div class="px-margin-mobile pt-space-xs pb-space-sm bg-surface/95 backdrop-blur-md z-20">
+<div class="flex items-center gap-space-xs overflow-x-auto no-scrollbar py-1">
+<!-- Drive Mode (Selected Active) -->
+<button class="mode-tab flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-primary-container text-on-primary shadow-sm active:scale-95 transition-all" id="mode-drive" onclick="selectMode('drive')">
+<span class="material-symbols-outlined text-[18px]">directions_car</span>
+<span class="font-label-lg text-label-lg font-bold">Drive • 4 min</span>
+<span class="font-body-sm text-body-sm opacity-90">(0.8 km)</span>
+</button>
+<!-- Walk with Pet Mode -->
+<button class="mode-tab flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container active:scale-95 transition-all" id="mode-walk" onclick="selectMode('walk')">
+<span class="material-symbols-outlined text-[18px] text-primary">pets</span>
+<span class="font-label-lg text-label-lg font-semibold">Walk with Pet • 12 min</span>
+</button>
+<!-- Transit Mode -->
+<button class="mode-tab flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-surface-container-low text-on-surface hover:bg-surface-container active:scale-95 transition-all" id="mode-transit" onclick="selectMode('transit')">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">directions_bus</span>
+<span class="font-label-lg text-label-lg font-semibold">Transit • 9 min</span>
+</button>
+</div>
+</div>
+<!-- Pet Friendly Safety Callout Banner -->
+<div class="px-margin-mobile pb-space-sm">
+<div class="bg-surface-container-high text-on-secondary-container px-3.5 py-2 rounded-2xl flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-6 h-6 rounded-full bg-secondary-container flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">pets</span>
+</span>
+<p class="font-body-sm text-body-sm truncate">
+<strong class="font-label-md text-label-md text-primary">Pet Path:</strong> Shaded walking route open via Green Park
+        </p>
+</div>
+<button class="text-primary hover:text-on-primary-container flex-shrink-0 text-[11px] font-label-sm font-bold pl-2" onclick="alert('Viewing green shade route: 80% park tree canopy!')">View</button>
+</div>
+</div>
+<!-- Interactive Map Canvas Container -->
+<div class="relative w-full h-[360px] overflow-hidden bg-surface-container-low">
+<!-- Stylized Illustrated Road & Neighborhood Canvas -->
+<svg class="w-full h-full absolute inset-0" fill="none" viewbox="0 0 400 360" xmlns="http://www.w3.org/2000/svg">
+<!-- Background / Open land -->
+<rect fill="#FFF0F1" height="360" width="400"></rect>
+<!-- Green Park Area (Pet friendly park zone) -->
+<path d="M190 20 C240 25, 290 50, 310 110 C325 150, 280 190, 240 180 C200 170, 185 130, 180 80 Z" fill="#FFE1E4" fill-opacity="0.8"></path>
+<!-- Soft Park Trees -->
+<circle cx="230" cy="70" fill="#F8B5BF" fill-opacity="0.5" r="16"></circle>
+<circle cx="260" cy="95" fill="#F8B5BF" fill-opacity="0.6" r="22"></circle>
+<circle cx="215" cy="115" fill="#F8B5BF" fill-opacity="0.5" r="14"></circle>
+<text fill="#844F58" font-family="Quicksand" font-size="10" font-weight="700" text-anchor="middle" x="238" y="138">Green Park 🌳</text>
+<!-- Secondary Street Geometry -->
+<path d="M-10 120 L420 120" stroke="#FFE9EA" stroke-linecap="round" stroke-width="20"></path>
+<path d="M-10 270 L420 270" stroke="#FFE9EA" stroke-linecap="round" stroke-width="24"></path>
+<path d="M110 -10 L110 380" stroke="#FFE9EA" stroke-linecap="round" stroke-width="24"></path>
+<path d="M310 -10 L310 380" stroke="#FFE9EA" stroke-linecap="round" stroke-width="18"></path>
+<!-- Primary Route Avenues (Oak St to Maple Blvd) -->
+<!-- Oak Street (Start street horizontal) -->
+<path d="M40 220 L270 220" stroke="#FFFFFF" stroke-linecap="round" stroke-width="22"></path>
+<text fill="#89726B" font-family="Nunito Sans" font-size="9" font-weight="600" letter-spacing="1" x="130" y="225">OAK STREET</text>
+<!-- Maple Boulevard (Vertical turn towards clinic) -->
+<path d="M260 220 L260 50" stroke="#FFFFFF" stroke-linecap="round" stroke-width="22"></path>
+<text fill="#89726B" font-family="Nunito Sans" font-size="9" font-weight="600" letter-spacing="1" transform="rotate(90 272 160)" x="272" y="160">MAPLE BLVD</text>
+<!-- Clinic Approach Road -->
+<path d="M260 65 L350 65" stroke="#FFFFFF" stroke-linecap="round" stroke-width="20"></path>
+<!-- Active GPS Nav Route Highlight (Terracotta Warm Glow) -->
+<!-- Outer soft stroke for pillowy line -->
+<path d="M70 220 L260 220 L260 65 L335 65" stroke="#FEBAC4" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"></path>
+<!-- Core Navigation Solid Line -->
+<path d="M70 220 L260 220 L260 65 L335 65" id="route-path" stroke="#E57C58" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"></path>
+<!-- Directional turn pulse dots -->
+<circle cx="260" cy="220" fill="#9B4425" r="5"></circle>
+<circle cx="260" cy="140" fill="#FFFFFF" r="3.5"></circle>
+<circle cx="260" cy="100" fill="#FFFFFF" r="3.5"></circle>
+<!-- Walking Route Alternative (Dotted path through park) -->
+<path d="M70 220 L160 170 L230 110 L280 85 L335 65" opacity="0.45" stroke="#72594F" stroke-dasharray="4 6" stroke-linecap="round" stroke-width="3"></path>
+</svg>
+<!-- Map Floating Controls (Compass & Re-center) -->
+<div class="absolute right-margin-mobile top-3 flex flex-col gap-2 z-10">
+<button aria-label="Compass heading" class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-md flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95 transition-all" onclick="recenterMap()">
+<span class="material-symbols-outlined text-[20px] text-primary" style="transform: rotate(-35deg);">explore</span>
+</button>
+<button aria-label="Recenter location" class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-md flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95 transition-all" onclick="recenterMap()">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">my_location</span>
+</button>
+<button aria-label="Layer sound alerts" class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-md flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95 transition-all" id="sound-btn" onclick="toggleMute()">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant" id="sound-icon">volume_up</span>
+</button>
+</div>
+<!-- START MARKER: You & Milo (Oak Street) -->
+<div class="absolute left-[38px] top-[182px] flex flex-col items-center z-10">
+<!-- Info Chip -->
+<div class="bg-surface-container-lowest/95 backdrop-blur-sm px-2.5 py-1 rounded-full shadow-md flex items-center gap-1.5 mb-1">
+<span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
+<span class="font-label-sm text-label-sm text-on-surface font-bold">You &amp; Milo 🐾</span>
+</div>
+<!-- Marker Pin with Milo Thumbnail -->
+<div class="relative w-11 h-11 rounded-full bg-primary-container p-0.5 shadow-lg flex items-center justify-center">
+<img class="w-9 h-9 rounded-full object-cover" data-alt="Adorable golden retriever puppy sitting happily wearing a light orange bandana outdoors with soft warm sun lighting and cute studio photography look" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBP3XpNMeRYhSJh8guUB4ucqawlM3BV8_4FXw1ZzUaJEhtVtAoOfkpPkeaI4hN6Zm-IYArc35i5y88-tmdHfDGtBiHHFXKou2utZitwcIs2v2T9HCrhQX4Hc_Oco9DWnZjniOAyupDu4gXe1XZcwiVEIbAIGNVrtpJchCshz1nWLLHytswGc3O9MdSHAGXBfU_FVap3QEPj_I93innBzHwXv3A3O1MVgVG4escWu3Ou"/>
+<div class="absolute -bottom-1 -right-1 w-4 h-4 bg-primary text-on-primary rounded-full flex items-center justify-center text-[10px] font-bold">
+<span class="material-symbols-outlined text-[10px]">near_me</span>
+</div>
+</div>
+<div class="w-3 h-1.5 bg-primary/20 rounded-full blur-[1px] mt-0.5"></div>
+</div>
+<!-- ETA floating bubble over the turn -->
+<div class="absolute left-[200px] top-[175px] bg-primary text-on-primary px-2.5 py-1 rounded-full shadow-md flex items-center gap-1 z-10">
+<span class="material-symbols-outlined text-[14px]">turn_right</span>
+<span class="font-label-sm text-label-sm font-bold">In 150m</span>
+</div>
+<!-- DESTINATION MARKER: Dr. Aris Paw Clinic & Care -->
+<div class="absolute right-[22px] top-[30px] flex flex-col items-center z-10">
+<!-- Clinic Label Pill -->
+<div class="bg-primary-container text-on-primary px-2.5 py-1 rounded-full shadow-lg flex items-center gap-1 mb-1">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">local_hospital</span>
+<span class="font-label-sm text-label-sm font-bold tracking-tight">Dr. Aris Paw Clinic</span>
+</div>
+<!-- Hospital Pin Avatar -->
+<div class="w-12 h-12 rounded-2xl bg-surface-container-lowest shadow-xl p-1 flex items-center justify-center border-2 border-primary-container relative">
+<img class="w-full h-full rounded-xl object-cover" data-alt="Charming modern boutique veterinary hospital clinic storefront with wooden warm door, flower boxes, and a glowing neon paw logo under warm evening light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCyh0vHRnt5n8Xm1aD1lYl-a6KoJUB9jt_sjK-TiMFRxXTjl4hbH_Qk7mYXFmk9GbyuXoHf6kBUEa5c_5KjBhkY2CcTiEXAYiRciGi1nYASRTIqsEYrIufoeuOHGUrWy25qgV95KVbXP8oiX7rktEbPM26VC9TNWEtQYIM9-N00Bvvz9i5peRpY5X0X41UxlbVWiT9wQ7HuhhKw6gsz08m4b3yO1q3wo8nl0rYpX--_"/>
+<div class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-primary text-on-primary rounded-full flex items-center justify-center shadow">
+<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+</div>
+<div class="w-4 h-2 bg-on-surface/20 rounded-full blur-[2px] mt-1"></div>
+</div>
+</div>
+<!-- Turn-by-Turn Navigation Bottom Section -->
+<div class="relative -mt-6 z-20 px-margin-mobile flex flex-col gap-space-md pb-6">
+<!-- Big Upcoming Turn Prompt Banner -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-md shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08)] flex items-center justify-between">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-13 h-13 min-w-[48px] h-[48px] rounded-2xl bg-primary-container text-on-primary flex items-center justify-center shadow-md">
+<span class="material-symbols-outlined text-[30px]">turn_right</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Next Turn in 150m</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Oak St &amp; Maple</span>
+</div>
+<p class="font-headline-sm text-headline-sm text-on-surface font-bold truncate">Turn right onto Maple Blvd</p>
+</div>
+</div>
+<div class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center text-primary-container flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]">volume_up</span>
+</div>
+</div>
+<!-- Clinic Quick Summary & Arrival Amenities Card -->
+<div class="bg-surface-container-lowest rounded-lg p-space-lg shadow-[0_8px_24px_-4px_rgba(107,58,67,0.08)] flex flex-col gap-space-md">
+<!-- Title & Live Arrival ETA -->
+<div class="flex items-start justify-between gap-3">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 mb-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">
+              🐾 Verified Vet
+            </span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-secondary font-label-sm text-label-sm font-semibold">
+              Open until 7:30 PM
+            </span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight truncate">Dr. Aris Paw Clinic &amp; Care</h2>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[16px] text-outline">location_on</span>
+            742 Evergreen Terrace, Suite 4B
+          </p>
+</div>
+<!-- Live Clock Pill -->
+<div class="bg-surface-container-low px-3 py-2 rounded-2xl flex flex-col items-center flex-shrink-0 text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">ETA</span>
+<span class="font-headline-sm text-headline-sm text-primary font-bold">10:24</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">4 min left</span>
+</div>
+</div>
+<!-- Specialized Pet Clinic Amenities / Parking / Separate Entrance Badges -->
+<div class="grid grid-cols-1 gap-2 pt-1">
+<div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-surface-container-low text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-primary flex-shrink-0">local_parking</span>
+<span class="font-body-sm text-body-sm font-semibold truncate">Free Dedicated Pet Patient Parking in rear (Bay 1-8)</span>
+</div>
+<div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-surface-container-low text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-secondary flex-shrink-0">sound_detection_dog_barking</span>
+<span class="font-body-sm text-body-sm font-semibold truncate">Cat Quiet Waiting Zone &amp; Separate Dog Entrance</span>
+</div>
+</div>
+<!-- Primary Action: Start GPS Navigation -->
+<button class="w-full h-[52px] rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2.5 shadow-[0_8px_20px_0_rgba(229,124,88,0.28)] hover:bg-primary active:scale-[0.98] transition-all" id="start-nav-btn" onclick="startNavigation()">
+<span class="material-symbols-outlined text-[22px]">navigation</span>
+<span>Start Turn-by-Turn GPS Navigation</span>
+</button>
+<!-- Secondary Quick Action Buttons -->
+<div class="grid grid-cols-2 gap-space-sm pt-0.5">
+<!-- Call Ahead button -->
+<button class="h-11 rounded-full bg-surface-container-low text-secondary font-label-md text-label-md flex items-center justify-center gap-1.5 hover:bg-surface-container active:scale-95 transition-all" onclick="callClinic()">
+<span class="material-symbols-outlined text-[18px] text-primary">phone_in_talk</span>
+<span>Call Ahead</span>
+</button>
+<!-- Share ETA button -->
+<button class="h-11 rounded-full bg-surface-container-low text-secondary font-label-md text-label-md flex items-center justify-center gap-1.5 hover:bg-surface-container active:scale-95 transition-all" onclick="shareETA()">
+<span class="material-symbols-outlined text-[18px] text-primary">share_location</span>
+<span>Share ETA</span>
+</button>
+</div>
+</div>
+<!-- Emergency Reminder Footer Note -->
+<div class="flex items-center justify-center gap-2 text-center px-4 pb-2">
+<span class="material-symbols-outlined text-[16px] text-primary">medical_services</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+        Staff has been notified of your estimated arrival time with Milo.
+      </p>
+</div>
+</div>
+</div>
+<script>
+  function selectMode(mode) {
+    const tabs = document.querySelectorAll('.mode-tab');
+    tabs.forEach(tab => {
+      tab.classList.remove('bg-primary-container', 'text-on-primary');
+      tab.classList.add('bg-surface-container-low', 'text-on-surface');
+    });
+
+    const activeTab = document.getElementById('mode-' + mode);
+    if (activeTab) {
+      activeTab.classList.remove('bg-surface-container-low', 'text-on-surface');
+      activeTab.classList.add('bg-primary-container', 'text-on-primary');
+    }
+
+    const routePath = document.getElementById('route-path');
+    if (routePath) {
+      if (mode === 'walk') {
+        routePath.setAttribute('stroke-dasharray', '8 6');
+      } else {
+        routePath.removeAttribute('stroke-dasharray');
+      }
+    }
+  }
+
+  let isMuted = false;
+  function toggleMute() {
+    isMuted = !isMuted;
+    const icon = document.getElementById('sound-icon');
+    if (icon) {
+      icon.textContent = isMuted ? 'volume_off' : 'volume_up';
+    }
+  }
+
+  function recenterMap() {
+    const btn = event.currentTarget;
+    btn.classList.add('scale-90');
+    setTimeout(() => btn.classList.remove('scale-90'), 150);
+  }
+
+  function startNavigation() {
+    const btn = document.getElementById('start-nav-btn');
+    btn.innerHTML = `
+      <span class="material-symbols-outlined text-[20px] animate-spin">sync</span>
+      <span>Starting Live Pet GPS...</span>
+    `;
+    setTimeout(() => {
+      btn.innerHTML = `
+        <span class="material-symbols-outlined text-[22px]">navigation</span>
+        <span>Navigating (Turn right 150m)</span>
+      `;
+      btn.classList.replace('bg-primary-container', 'bg-primary');
+    }, 700);
+  }
+
+  function callClinic() {
+    window.location.href = "tel:5550192834";
+  }
+
+  function shareETA() {
+    if (navigator.share) {
+      navigator.share({
+        title: 'Milo & Me on the way to Dr. Aris Paw Clinic',
+        text: 'En route! ETA is 10:24 AM (4 mins away). Track our journey together on PawPal.',
+        url: window.location.href,
+      }).catch(() => {});
+    } else {
+      alert('ETA copied to clipboard: "Arriving at Dr. Aris Paw Clinic around 10:24 AM (4 mins)!"');
+    }
+  }
+</script></main></body></html>
