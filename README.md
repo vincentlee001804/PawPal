@@ -21,7 +21,15 @@ PawPal helps pet owners manage pet profiles, care schedules, appointment and vac
 - `AGENTS.md` — guidance for AI agents and contributors (stack, hard rules, conventions)
 - `docs/GitHub_Team_Workflow.md` — how the team branches, pushes, and merges
 
-The authoritative SRS and project concept documents are maintained in the team's shared Google Drive, not in this repo.
+## Project documents (live — always check these before planning or building)
+
+These are the **current, editable** versions. Do not export or copy them into the repo — if a doc seems stale, open the link; the Google Doc wins.
+
+- **Software Requirement Specifications (SRS, authoritative)** — [link](PASTE_SRS_LINK_HERE) — fixed stack, FR-XXX / NFR-XXX requirements, MVP scope. Where any doc disagrees, the SRS wins.
+- **Project Concept & Planning Summary** — [link](https://docs.google.com/document/d/1F1fhjBVSFBGgjtLCCCVOLBaTorxRdQ68VoDtAsZHklw/edit?usp=sharing) — concept, MOV, stakeholder and risk rationale, Gantt chart.
+- Assignment brief (lecturer): *MAD Group Assignment 2026* — in the team Google Drive.
+
+When creating GitHub Issues or writing commit messages, reference the requirement IDs (FR-XXX-NN) from the SRS so work stays traceable.
 
 ## Team workflow
 
