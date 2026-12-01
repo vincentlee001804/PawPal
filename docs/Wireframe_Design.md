@@ -1,5 +1,3 @@
-# Wireframe Design Document — TEMPLATE
-
 # PawPal Wireframe Design
 
 **Author:** Piong Jia Jin
@@ -75,7 +73,7 @@ groups (adjust as you see fit):
 | Schedule | pet_schedule_bookings, add_new_schedule_event | Browse monthly and weekly scheduled events filtered by pet; review appointments; tap the "+" action to schedule new events with category-first selection (Vaccination, Grooming, Vet Visit, Entertainment), date/time slots, reminders, and file attachments. |
 | Explore (nearby services) | nearby_pet_services, pet_services_nearby_clinics, vet_clinic_directions | Discover local pet facilities using keyword search, category filters (Vet, Grooming, Boarding, Park), and proximity radius; toggle between interactive map view and curated list; inspect clinic details and preview turn-by-turn route directions. |
 
-Design Decisions Behind Key Flows
+### Design Decisions Behind Key Flows
 Home Timeline: A vertical timeline layout is used on the home screen because daily pet routines are strictly chronological; parents need to glance at what is done and what is immediately next.
 Calendar with Category Dots: The schedule view provides a monthly bird's-eye view marked with color-coded category dots so pet parents can quickly spot health versus grooming commitments without tapping into each day.
 Dual Map & Card Explorer: The Explore flow couples an interactive visual map with expandable result cards so users can evaluate both geographic proximity and service amenities simultaneously.
@@ -93,4 +91,4 @@ Push Notification Infrastructure: Notification copy in the wireframes is constra
 
 ## 6. Consistency with the build
 
-The design language specified here is directly implemented in the Flutter application as documented in docs/STYLE.md. Color tokens are defined as static constants in the app theme (PawPalColors), typography maps directly to Google Fonts Quicksand and NunitoSans, and the persistent navigation architecture maps to an indexed 4-tab BottomNavigationBar (Home, Schedule, Service, Profile) maintaining parity across all core workflows.
+The design language specified here is directly implemented in the Flutter application as documented in docs/STYLE.md. Color tokens are defined as static constants in the app theme (AppColors), typography maps directly to Google Fonts Quicksand and NunitoSans, and the persistent navigation architecture maps to an indexed 4-tab BottomNavigationBar (Home, Schedule, Service, Profile) maintaining parity across all core workflows.
