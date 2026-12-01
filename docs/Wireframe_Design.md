@@ -1,21 +1,10 @@
 # Wireframe Design Document — TEMPLATE
 
-> **This is a fill-in template, not the final document.** Rename this file to
-> `docs/Wireframe_Design.md` and replace every `[ ... ]` placeholder with your
-> own writing. Write in your own words — the lecturer reads this to assess
-> *your* contribution. You may look at `stitch_pawpal_pet_care_wireframe/warm_pet_care_companion/DESIGN.md`
-> (Stitch's raw token export) and `docs/STYLE.md` for facts, but do not copy
-> their sentences.
->
-> Delete this blockquote before submitting the PR.
-
----
-
 # PawPal Wireframe Design
 
-**Author:** [your full name]
-**Date:** [date]
-**Scope:** [e.g. UI/UX wireframe for the PawPal mobile app (MVP)]
+**Author:** [Piong Jia Jin]
+**Date:** [1 December 2026]
+**Scope:** [UI/UX wireframe for the PawPal mobile app (MVP)]
 
 ## 1. Design goal and target user
 
