@@ -25,8 +25,10 @@ PawPal helps pet owners manage pet profiles, care schedules, appointment and vac
 
 These are the **current, editable** versions. Do not export or copy them into the repo — if a doc seems stale, open the link; the Google Doc wins.
 
-- **Software Requirement Specifications (SRS, authoritative)** — [link](PASTE_SRS_LINK_HERE) — fixed stack, FR-XXX / NFR-XXX requirements, MVP scope. Where any doc disagrees, the SRS wins.
-- **Project Concept & Planning Summary** — [link](https://docs.google.com/document/d/1F1fhjBVSFBGgjtLCCCVOLBaTorxRdQ68VoDtAsZHklw/edit?usp=sharing) — concept, MOV, stakeholder and risk rationale, Gantt chart.
+- **Project documents (Google Doc — one file, multiple tabs):** [link](https://docs.google.com/document/d/1F1fhjBVSFBGgjtLCCCVOLBaTorxRdQ68VoDtAsZHklw/edit?usp=sharing)
+  - *Software Requirements & T…* tab — **the SRS (authoritative)**: fixed stack, FR-XXX / NFR-XXX requirements, MVP scope. Where any doc disagrees, the SRS wins.
+  - *Final_20_Nov* tab — Project Concept & Planning Summary: concept, MOV, stakeholder and risk rationale, Gantt chart.
+  - *ITPM Report* / *MAD Report* tabs — assignment reports.
 - Assignment brief (lecturer): *MAD Group Assignment 2026* — in the team Google Drive.
 
 When creating GitHub Issues or writing commit messages, reference the requirement IDs (FR-XXX-NN) from the SRS so work stays traceable.
