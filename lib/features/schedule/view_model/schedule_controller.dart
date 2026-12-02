@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pawpal/features/schedule/data/notification_history_repository.dart';
+import 'package:pawpal/features/schedule/data/reminder_scheduler.dart';
 import 'package:pawpal/features/schedule/data/schedule_repository.dart';
 import 'package:pawpal/features/schedule/domain/care_activity.dart';
 import 'package:pawpal/features/schedule/domain/occurrence_engine.dart';
@@ -70,6 +72,11 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
   Future<void> refresh() async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(_load);
+    // Best-effort history sync (FR-NOT-05); never blocks the UI.
+    try {
+      await ref.read(notificationHistoryProvider).syncFromOccurrences();
+      ref.invalidate(notificationHistoryListProvider);
+    } catch (_) {}
   }
 
   void selectDay(DateTime day) => state = state.whenData(
@@ -147,6 +154,11 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
       return e.toString().replaceFirst('Exception: ', '').replaceFirst(
           'StateError: ', '');
     }
+    // Keep local reminders in sync with what just changed (FR-NOT-02).
+    // Best-effort: notification failures must not block the schedule UI.
+    try {
+      await ref.read(reminderSchedulerProvider).resyncAll();
+    } catch (_) {}
     await refresh();
     return null;
   }

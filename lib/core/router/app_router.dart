@@ -13,6 +13,7 @@ import 'package:pawpal/features/explore/presentation/explore_screen.dart';
 import 'package:pawpal/features/home/presentation/home_screen.dart';
 import 'package:pawpal/features/profile/presentation/profile_screen.dart';
 import 'package:pawpal/features/schedule/presentation/add_activity_screen.dart';
+import 'package:pawpal/features/schedule/presentation/notification_history_screen.dart';
 import 'package:pawpal/features/schedule/presentation/schedule_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -23,7 +24,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// signed-in users away from auth routes. In dev mode (no --dart-define) the
 /// gate is open so the app and tests run without a backend.
 abstract final class AppRouter {
-  static final _rootNavigatorKey = GlobalKey<NavigatorState>();
+  static final rootNavigatorKey = GlobalKey<NavigatorState>();
   static final _authRefresh = _AuthRefresh();
 
   static final _authRoutes = [
@@ -34,7 +35,7 @@ abstract final class AppRouter {
   ];
 
   static final GoRouter router = GoRouter(
-    navigatorKey: _rootNavigatorKey,
+    navigatorKey: rootNavigatorKey,
     refreshListenable: _authRefresh,
     initialLocation: HomeScreen.path,
     redirect: (context, state) {
@@ -66,6 +67,10 @@ abstract final class AppRouter {
         path: AddActivityScreen.path,
         builder: (context, state) =>
             AddActivityScreen(args: state.extra as EditActivityArgs?),
+      ),
+      GoRoute(
+        path: NotificationHistoryScreen.path,
+        builder: (context, state) => const NotificationHistoryScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -107,6 +112,10 @@ abstract final class AppRouter {
       ),
     ],
   );
+
+  /// Used by the notification service to land inside the app (FR-NOT-09).
+  static void openSchedule(BuildContext context) =>
+      GoRouter.of(context).go(ScheduleScreen.path);
 }
 
 /// Bridges the Supabase auth stream into go_router's [refreshListenable].
