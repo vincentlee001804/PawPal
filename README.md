@@ -36,3 +36,31 @@ When creating GitHub Issues or writing commit messages, reference the requiremen
 ## Team workflow
 
 All changes go through a branch → pull request → squash merge by the maintainer. Direct pushes to `main` are blocked. See `docs/GitHub_Team_Workflow.md` for the full guide.
+
+## Run the app
+
+Without keys, the app runs in **dev mode** (no auth gate, no backend) — fine for UI work:
+
+```bash
+flutter pub get
+flutter run
+```
+
+With the backend (auth gate active, FR-AUTH):
+
+```bash
+flutter run --dart-define=SUPABASE_URL=https://<project-ref>.supabase.co \
+            --dart-define=SUPABASE_ANON_KEY=<anon-key>
+```
+
+Get the values from the team Supabase project (Dashboard → Project Settings → API).
+**Never** commit them or use the service-role key (NFR-SEC-03).
+
+### Google Sign-In (FR-AUTH-02)
+
+1. Dashboard → Authentication → Providers → enable **Google** (needs a Google Cloud
+   OAuth client ID + secret).
+2. Add your app's **SHA-1 fingerprint** (Dashboard → Authentication → Settings,
+   or `cd android && ./gradlew signingReport` for the debug fingerprint).
+3. The OAuth callback scheme `io.supabase.pawpal` is already wired in
+   `android/app/src/main/AndroidManifest.xml` and `lib/core/config/app_config.dart`.

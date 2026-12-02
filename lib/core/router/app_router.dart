@@ -1,19 +1,64 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pawpal/core/config/app_config.dart';
+import 'package:pawpal/features/auth/presentation/password_recovery_screen.dart';
+import 'package:pawpal/features/auth/presentation/sign_in_screen.dart';
+import 'package:pawpal/features/auth/presentation/sign_up_screen.dart';
+import 'package:pawpal/features/auth/presentation/welcome_screen.dart';
 import 'package:pawpal/features/explore/presentation/explore_screen.dart';
 import 'package:pawpal/features/home/presentation/home_screen.dart';
 import 'package:pawpal/features/profile/presentation/profile_screen.dart';
 import 'package:pawpal/features/schedule/presentation/schedule_screen.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// App routing. Tab destinations live in a [StatefulShellRoute] so each tab
-/// keeps its own navigation stack — Home / Schedule / Service / Profile.
+/// App routing. Auth routes are top-level; tab destinations live in a
+/// [StatefulShellRoute] (FR-DASH-02: Home / Scheduler / Services / Profile).
+///
+/// The session gate (FR-AUTH-04) redirects signed-out users to /welcome and
+/// signed-in users away from auth routes. In dev mode (no --dart-define) the
+/// gate is open so the app and tests run without a backend.
 abstract final class AppRouter {
   static final _rootNavigatorKey = GlobalKey<NavigatorState>();
+  static final _authRefresh = _AuthRefresh();
+
+  static final _authRoutes = [
+    WelcomeScreen.path,
+    SignInScreen.path,
+    SignUpScreen.path,
+    PasswordRecoveryScreen.path,
+  ];
 
   static final GoRouter router = GoRouter(
     navigatorKey: _rootNavigatorKey,
+    refreshListenable: _authRefresh,
     initialLocation: HomeScreen.path,
+    redirect: (context, state) {
+      if (!AppConfig.hasSupabase) return null; // dev mode
+      final signedIn = _authRefresh.currentSession != null;
+      final onAuthRoute = _authRoutes.contains(state.matchedLocation);
+      if (!signedIn && !onAuthRoute) return WelcomeScreen.path;
+      if (signedIn && onAuthRoute) return HomeScreen.path;
+      return null;
+    },
     routes: [
+      GoRoute(
+        path: WelcomeScreen.path,
+        builder: (context, state) => const WelcomeScreen(),
+      ),
+      GoRoute(
+        path: SignInScreen.path,
+        builder: (context, state) => const SignInScreen(),
+      ),
+      GoRoute(
+        path: SignUpScreen.path,
+        builder: (context, state) => const SignUpScreen(),
+      ),
+      GoRoute(
+        path: PasswordRecoveryScreen.path,
+        builder: (context, state) => const PasswordRecoveryScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             PawPalShell(navigationShell: navigationShell),
@@ -56,7 +101,32 @@ abstract final class AppRouter {
   );
 }
 
-/// Scaffold with the four-tab bottom navigation (docs/STYLE.md §5).
+/// Bridges the Supabase auth stream into go_router's [refreshListenable].
+class _AuthRefresh extends ChangeNotifier {
+  _AuthRefresh() {
+    if (AppConfig.hasSupabase) {
+      final auth = Supabase.instance.client.auth;
+      _session = auth.currentSession;
+      _sub = auth.onAuthStateChange.listen((event) {
+        _session = event.session;
+        notifyListeners();
+      });
+    }
+  }
+
+  Session? _session;
+  Session? get currentSession => _session;
+  StreamSubscription<AuthState>? _sub;
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+}
+
+/// Scaffold with the four-tab bottom navigation (docs/STYLE.md §5,
+/// labels per FR-DASH-02).
 class PawPalShell extends StatelessWidget {
   const PawPalShell({super.key, required this.navigationShell});
 
@@ -73,10 +143,22 @@ class PawPalShell extends StatelessWidget {
           initialLocation: index == navigationShell.currentIndex,
         ),
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), activeIcon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.calendar_month_outlined), activeIcon: Icon(Icons.calendar_month), label: 'Schedule'),
-          BottomNavigationBarItem(icon: Icon(Icons.pets_outlined), activeIcon: Icon(Icons.pets), label: 'Service'),
-          BottomNavigationBarItem(icon: Icon(Icons.person_outline), activeIcon: Icon(Icons.person), label: 'Profile'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.home_outlined),
+              activeIcon: Icon(Icons.home),
+              label: 'Home'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.calendar_month_outlined),
+              activeIcon: Icon(Icons.calendar_month),
+              label: 'Scheduler'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.pets_outlined),
+              activeIcon: Icon(Icons.pets),
+              label: 'Services'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline),
+              activeIcon: Icon(Icons.person),
+              label: 'Profile'),
         ],
       ),
     );
