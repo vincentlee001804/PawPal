@@ -1,12 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/core/config/app_config.dart';
+import 'package:pawpal/core/supabase_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
-/// Null in dev mode (no --dart-define), otherwise the shared client.
-final supabaseClientProvider = Provider<SupabaseClient?>((ref) {
-  if (!AppConfig.hasSupabase) return null;
-  return Supabase.instance.client;
-});
 
 /// Repository over Supabase Auth (FR-AUTH-01..04, FR-AUTH-11).
 /// Google Sign-In is FR-AUTH-02; email is the account identifier (FR-AUTH-05).
