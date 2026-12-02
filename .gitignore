@@ -128,3 +128,6 @@ app.*.symbols
 
 # Application project: commit the lockfile so all members resolve identical versions
 !pubspec.lock
+
+# Local secrets — never commit (team workflow rule 2)
+.env
