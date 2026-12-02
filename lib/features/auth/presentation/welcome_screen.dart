@@ -1,0 +1,146 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/features/auth/presentation/password_recovery_screen.dart';
+import 'package:pawpal/features/auth/presentation/sign_in_screen.dart';
+import 'package:pawpal/features/auth/presentation/sign_up_screen.dart';
+
+/// Onboarding landing (wireframe: welcome_to_pawpal).
+class WelcomeScreen extends StatelessWidget {
+  const WelcomeScreen({super.key});
+
+  static const path = '/welcome';
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            children: [
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  const _BrandMark(),
+                  const SizedBox(width: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('PawPal', style: theme.textTheme.headlineMedium),
+                      Text('WELLNESS & CARE',
+                          style: theme.textTheme.labelSmall
+                              ?.copyWith(color: AppColors.outline)),
+                    ],
+                  ),
+                  const Spacer(),
+                  Icon(Icons.favorite_border,
+                      color: theme.colorScheme.primary, size: 20),
+                  const SizedBox(width: 4),
+                  Text('100% Loving',
+                      style: theme.textTheme.labelMedium
+                          ?.copyWith(color: AppColors.secondary)),
+                ],
+              ),
+              const Spacer(),
+              Container(
+                width: 220,
+                height: 220,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.surfacePeach,
+                  border: Border.all(color: AppColors.tertiary, width: 14),
+                ),
+                child: const Center(
+                  child: CircleAvatar(
+                    radius: 72,
+                    backgroundColor: AppColors.primary,
+                    child: Icon(Icons.pets, size: 72, color: Colors.white),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 32),
+              Text('Happy Tails & Paws',
+                  style: theme.textTheme.headlineLarge,
+                  textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              Text(
+                'All-in-one gentle health, feeding & daily tracking '
+                'for your beloved dogs & cats.',
+                style: theme.textTheme.bodyLarge
+                    ?.copyWith(color: AppColors.outline),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: const [
+                  _FeatureChip(icon: Icons.vaccines, label: 'Vaccine & Med Alerts'),
+                  _FeatureChip(icon: Icons.directions_walk, label: 'Daily Walks & Meals'),
+                  _FeatureChip(icon: Icons.monitor_weight_outlined, label: 'Weight & Vet Logs'),
+                ],
+              ),
+              const Spacer(),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () => context.go(SignUpScreen.path),
+                  icon: const Icon(Icons.pets),
+                  label: const Text('Get Started Free'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => context.go(SignInScreen.path),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.tertiary,
+                    foregroundColor: AppColors.secondary,
+                  ),
+                  child: const Text('I already have an account'),
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => context.go(PasswordRecoveryScreen.path),
+                child: const Text('Forgot password?'),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BrandMark extends StatelessWidget {
+  const _BrandMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return const CircleAvatar(
+      backgroundColor: AppColors.secondary,
+      child: Icon(Icons.pets, color: Colors.white),
+    );
+  }
+}
+
+class _FeatureChip extends StatelessWidget {
+  const _FeatureChip({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Chip(
+      avatar: Icon(icon, size: 16, color: AppColors.secondary),
+      label: Text(label),
+    );
+  }
+}
