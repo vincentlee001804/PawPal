@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/features/auth/presentation/sign_in_screen.dart';
 import 'package:pawpal/features/auth/view_model/auth_controller.dart';
 
@@ -145,6 +146,32 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Text('Sign up'),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    const Expanded(child: Divider()),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text('or continue with',
+                          style: theme.textTheme.bodySmall),
+                    ),
+                    const Expanded(child: Divider()),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: authState.isLoading
+                      ? null
+                      : () => ref
+                          .read(authControllerProvider.notifier)
+                          .signInWithGoogle(),
+                  icon: const Icon(Icons.g_mobiledata, size: 28),
+                  label: const Text('Google'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.onSurface,
+                    side: const BorderSide(color: AppColors.tertiary),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 TextButton(
