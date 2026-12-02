@@ -93,7 +93,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: () => context.go(PasswordRecoveryScreen.path),
+                    onPressed: () => context.push(PasswordRecoveryScreen.path),
                     child: const Text('Forgot password?'),
                   ),
                 ),
@@ -139,7 +139,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ),
                 const SizedBox(height: 16),
                 TextButton(
-                  onPressed: () => context.go(SignUpScreen.path),
+                  onPressed: () => context.push(SignUpScreen.path),
                   child: const Text("Don't have an account? Sign up"),
                 ),
               ],

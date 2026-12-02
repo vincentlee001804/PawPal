@@ -87,7 +87,7 @@ class WelcomeScreen extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed: () => context.go(SignUpScreen.path),
+                  onPressed: () => context.push(SignUpScreen.path),
                   icon: const Icon(Icons.pets),
                   label: const Text('Get Started Free'),
                 ),
@@ -96,7 +96,7 @@ class WelcomeScreen extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: () => context.go(SignInScreen.path),
+                  onPressed: () => context.push(SignInScreen.path),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.tertiary,
                     foregroundColor: AppColors.secondary,
@@ -106,7 +106,7 @@ class WelcomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               TextButton(
-                onPressed: () => context.go(PasswordRecoveryScreen.path),
+                onPressed: () => context.push(PasswordRecoveryScreen.path),
                 child: const Text('Forgot password?'),
               ),
               const SizedBox(height: 8),
