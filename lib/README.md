@@ -29,3 +29,19 @@ lib/
 - Scope: check AGENTS.md hard rules before adding a screen. Ratings, booking,
   push wording, Google Maps are out of MVP no matter how easy they look.
 - Requirement traceability: reference FR/NFR IDs in comments and commit messages.
+
+## Offline reads (FR-OFF-01..08, SRS §9.1)
+
+Repositories own the online/offline decision — never the Views:
+
+1. Check `isOfflineProvider` / catch network errors.
+2. Online → fetch from Supabase, then `offlineCacheProvider.put(...)` per entity.
+3. Offline → read unexpired cache only; UI shows `OfflineBanner` and blocks
+   create/edit/delete with a clear message (offline is read-only, FR-OFF-02).
+4. When connectivity returns, refresh the relevant entities (FR-OFF-05);
+   pull-to-refresh does the same on demand.
+5. Pass the signed-in user's id as `accountId` — never a hardcoded value
+   (account-scoped cache, FR-OFF-07). On account deletion call
+   `clearAccount(userId)` (FR-OFF-08).
+6. Cache hits may be marked stale (`CachedItem.isStale` / aged but unexpired)
+   — visually distinguish them per FR-DASH-06.
