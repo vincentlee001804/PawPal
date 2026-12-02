@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/features/schedule/domain/care_activity.dart';
+
+/// Type icon + display label (FR-SCH-01/02).
+class ActivityTypeStyle {
+  const ActivityTypeStyle._();
+
+  static IconData icon(CareActivityType type) => switch (type) {
+        CareActivityType.feeding => Icons.set_meal,
+        CareActivityType.groomingBathing => Icons.shower,
+        CareActivityType.medication => Icons.medication,
+        CareActivityType.exerciseWalking => Icons.directions_walk,
+        CareActivityType.generalCare => Icons.spa,
+        CareActivityType.custom => Icons.edit_note,
+      };
+
+  static String label(CareActivityType type, {String? customType}) =>
+      type == CareActivityType.custom
+          ? (customType?.isNotEmpty == true ? customType! : 'Custom')
+          : switch (type) {
+              CareActivityType.feeding => 'Feeding',
+              CareActivityType.groomingBathing => 'Grooming / Bath',
+              CareActivityType.medication => 'Medication',
+              CareActivityType.exerciseWalking => 'Walk / Exercise',
+              CareActivityType.generalCare => 'General Care',
+              CareActivityType.custom => 'Custom',
+            };
+}
+
+/// Status pill semantics per docs/STYLE.md §5 (status cues not colour alone —
+/// FR-SCH-06 labels are always shown).
+class StatusPill extends StatelessWidget {
+  const StatusPill({super.key, required this.status});
+
+  final OccurrenceStatus status;
+
+  static String label(OccurrenceStatus status) => switch (status) {
+        OccurrenceStatus.pending => 'Upcoming',
+        OccurrenceStatus.completed => 'Done',
+        OccurrenceStatus.missed => 'Missed',
+        OccurrenceStatus.skipped => 'Skipped',
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg) = switch (status) {
+      OccurrenceStatus.pending => (AppColors.tertiary, AppColors.secondary),
+      OccurrenceStatus.completed => (const Color(0xFFE3EFE3), AppColors.success),
+      OccurrenceStatus.missed => (AppColors.errorContainer, AppColors.error),
+      OccurrenceStatus.skipped => (const Color(0xFFFBF0DC), AppColors.warning),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(9999),
+      ),
+      child: Text(
+        label(status),
+        style: Theme.of(context)
+            .textTheme
+            .labelSmall
+            ?.copyWith(color: fg, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}
+
+/// One due instance in the day list: time, title, type, status.
+class OccurrenceTile extends StatelessWidget {
+  const OccurrenceTile({
+    super.key,
+    required this.occurrence,
+    required this.activity,
+    required this.onTap,
+  });
+
+  final CareOccurrence occurrence;
+  final CareActivity activity;
+  final VoidCallback onTap;
+
+  static String _timeLabel(DateTime d) {
+    final h = d.hour.toString().padLeft(2, '0');
+    final m = d.minute.toString().padLeft(2, '0');
+    return '$h:$m';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final subtitle = activity.type == CareActivityType.medication &&
+            activity.medicationName?.isNotEmpty == true
+        ? 'Med: ${activity.medicationName}'
+        : ActivityTypeStyle.label(activity.type,
+            customType: activity.customType);
+
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+      child: ListTile(
+        onTap: onTap,
+        leading: CircleAvatar(
+          backgroundColor: AppColors.surfacePeach,
+          child: Icon(ActivityTypeStyle.icon(activity.type),
+              color: AppColors.secondary, size: 20),
+        ),
+        title: Text(activity.title, style: theme.textTheme.titleSmall),
+        subtitle: Text('$_timeLabel · $subtitle',
+            style: theme.textTheme.bodySmall),
+        trailing: StatusPill(status: occurrence.status),
+      ),
+    );
+  }
+}

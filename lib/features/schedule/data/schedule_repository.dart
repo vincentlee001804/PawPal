@@ -17,21 +17,25 @@ final scheduleRepositoryProvider =
 class ScheduleRepository {
   ScheduleRepository(this._ref);
 
-  final Ref _ref;
+  /// Test seam: a repository with no Riverpod access; tests override all
+  /// methods so [_ref] is never touched.
+  ScheduleRepository.dummy() : _ref = null;
+
+  final Ref? _ref;
 
   static const _activityCacheType = 'care_activities';
 
   SupabaseClient get _client {
-    final client = _ref.read(supabaseClientProvider);
+    final client = _ref!.read(supabaseClientProvider);
     if (client == null) {
       throw StateError('Backend not configured (missing --dart-define).');
     }
     return client;
   }
 
-  OfflineCacheService get _cache => _ref.read(offlineCacheProvider);
+  OfflineCacheService get _cache => _ref!.read(offlineCacheProvider);
 
-  bool get _offline => _ref.read(isOfflineProvider);
+  bool get _offline => _ref!.read(isOfflineProvider);
 
   String get _accountId {
     final id = _client.auth.currentUser?.id;
