@@ -12,6 +12,7 @@ import 'package:pawpal/features/auth/presentation/welcome_screen.dart';
 import 'package:pawpal/features/explore/presentation/explore_screen.dart';
 import 'package:pawpal/features/home/presentation/home_screen.dart';
 import 'package:pawpal/features/profile/presentation/profile_screen.dart';
+import 'package:pawpal/features/schedule/presentation/add_activity_screen.dart';
 import 'package:pawpal/features/schedule/presentation/schedule_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -60,6 +61,11 @@ abstract final class AppRouter {
       GoRoute(
         path: PasswordRecoveryScreen.path,
         builder: (context, state) => const PasswordRecoveryScreen(),
+      ),
+      GoRoute(
+        path: AddActivityScreen.path,
+        builder: (context, state) =>
+            AddActivityScreen(args: state.extra as EditActivityArgs?),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

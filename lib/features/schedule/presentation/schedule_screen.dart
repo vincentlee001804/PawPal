@@ -1,17 +1,265 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/features/schedule/data/pets_repository.dart';
+import 'package:pawpal/features/schedule/domain/care_activity.dart';
+import 'package:pawpal/features/schedule/domain/recurrence_scope_planner.dart';
+import 'package:pawpal/features/schedule/presentation/add_activity_screen.dart';
+import 'package:pawpal/features/schedule/presentation/widgets/month_calendar.dart';
+import 'package:pawpal/features/schedule/presentation/widgets/occurrence_tile.dart';
+import 'package:pawpal/features/schedule/presentation/widgets/scope_dialog.dart';
+import 'package:pawpal/features/schedule/view_model/schedule_controller.dart';
 
-/// Placeholder for the Schedule tab (calendar, bookings, reminders).
-/// Owner: whoever takes the schedule feature area.
-class ScheduleScreen extends StatelessWidget {
+/// The Scheduler tab (FR-DASH-02): month calendar + selected day's care
+/// activities with status tracking (FR-SCH-06/10).
+class ScheduleScreen extends ConsumerStatefulWidget {
   const ScheduleScreen({super.key});
 
   static const path = '/schedule';
 
   @override
+  ConsumerState<ScheduleScreen> createState() => _ScheduleScreenState();
+}
+
+class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
+  DateTime _displayMonth = DateTime(DateTime.now().year, DateTime.now().month);
+  String? _petFilterId;
+
+  void _showError(String? message) {
+    if (message == null || !mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _onTileTap(DayEntry entry) async {
+    final controller = ref.read(scheduleControllerProvider.notifier);
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32))),
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            for (final (label, value) in [
+              ('Mark Completed', 'completed'),
+              ('Mark Missed', 'missed'),
+              ('Mark Skipped', 'skipped'),
+            ])
+              ListTile(
+                leading: const Icon(Icons.check_circle_outline),
+                title: Text(label),
+                onTap: () => Navigator.pop(context, value),
+              ),
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.edit_outlined),
+              title: const Text('Edit activity'),
+              onTap: () => Navigator.pop(context, 'edit'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline, color: AppColors.error),
+              title: const Text('Delete',
+                  style: TextStyle(color: AppColors.error)),
+              onTap: () => Navigator.pop(context, 'delete'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (action == null || !mounted) return;
+
+    switch (action) {
+      case 'completed':
+        _showError(await controller.markStatus(
+            occurrence: entry.occurrence,
+            status: OccurrenceStatus.completed));
+      case 'missed':
+        _showError(await controller.markStatus(
+            occurrence: entry.occurrence, status: OccurrenceStatus.missed));
+      case 'skipped':
+        _showError(await controller.markStatus(
+            occurrence: entry.occurrence, status: OccurrenceStatus.skipped));
+      case 'edit':
+        if (mounted) {
+          await context.push(AddActivityScreen.path,
+              extra: EditActivityArgs(activity: entry.activity));
+        }
+      case 'delete':
+        await _confirmDelete(entry);
+    }
+  }
+
+  Future<void> _confirmDelete(DayEntry entry) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.surfaceCard,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
+        title: Text('Delete "${entry.activity.title}"?',
+            style: Theme.of(context).textTheme.headlineSmall),
+        content: const Text(
+            'This cannot be undone. For recurring activities you can choose '
+            'which occurrences to remove.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final controller = ref.read(scheduleControllerProvider.notifier);
+    final activity = entry.activity;
+    EditScope scope = EditScope.allOccurrences;
+    if (activity.recurrence != Recurrence.none) {
+      final chosen =
+          await showScopeDialog(context, action: 'Delete');
+      if (chosen == null || !mounted) return;
+      scope = chosen;
+    }
+    _showError(await controller.delete(
+      activity: activity,
+      scope: scope,
+      pivotDueAt: entry.occurrence.dueAt,
+    ));
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final asyncState = ref.watch(scheduleControllerProvider);
+    final pets = ref.watch(petsProvider).value ?? const [];
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Schedule')),
-      body: const Center(child: Text('Schedule — bookings & reminders (coming soon)')),
+      appBar: AppBar(title: const Text('Scheduler')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => context.push(AddActivityScreen.path),
+        child: const Icon(Icons.add),
+      ),
+      body: RefreshIndicator(
+        onRefresh: () => ref.read(scheduleControllerProvider.notifier).refresh(),
+        child: asyncState.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(child: Text('Could not load schedule: $e')),
+          data: (state) {
+            final marked = {
+              for (final o in state.occurrences)
+                MonthCalendar.dayKey(o.dueAt),
+            };
+            final entries =
+                state.entriesFor(state.selectedDay, petId: _petFilterId);
+
+            return ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [
+                MonthCalendar(
+                  month: _displayMonth,
+                  selectedDay: state.selectedDay,
+                  markedDayKeys: marked,
+                  onSelectDay: (day) {
+                    ref
+                        .read(scheduleControllerProvider.notifier)
+                        .selectDay(day);
+                    setState(() =>
+                        _displayMonth = DateTime(day.year, day.month));
+                  },
+                  onChangeMonth: (m) => setState(() => _displayMonth = m),
+                ),
+                if (pets.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                    child: SizedBox(
+                      height: 40,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          _PetChip(
+                            label: 'All Pets',
+                            selected: _petFilterId == null,
+                            onTap: () => setState(() => _petFilterId = null),
+                          ),
+                          for (final pet in pets)
+                            _PetChip(
+                              label: pet.name,
+                              selected: _petFilterId == pet.id,
+                              onTap: () => setState(
+                                  () => _petFilterId = pet.id),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 4),
+                  child: Text(_dayTitle(state.selectedDay),
+                      style: theme.textTheme.headlineSmall),
+                ),
+                if (entries.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Text(
+                      'No care activities this day.\nTap + to schedule one for '
+                      'your furry friend.',
+                      style: theme.textTheme.bodyLarge
+                          ?.copyWith(color: AppColors.outline),
+                      textAlign: TextAlign.center,
+                    ),
+                  )
+                else
+                  for (final entry in entries)
+                    OccurrenceTile(
+                      occurrence: entry.occurrence,
+                      activity: entry.activity,
+                      onTap: () => _onTileTap(entry),
+                    ),
+                const SizedBox(height: 96),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  static String _dayTitle(DateTime d) {
+    const names = [
+      'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday',
+      'Saturday', 'Sunday',
+    ];
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December',
+    ];
+    return '${names[d.weekday - 1]}, ${d.day} ${months[d.month - 1]}';
+  }
+}
+
+class _PetChip extends StatelessWidget {
+  const _PetChip(
+      {required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        onSelected: (_) => onTap(),
+      ),
     );
   }
 }
