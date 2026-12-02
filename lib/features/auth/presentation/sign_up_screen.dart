@@ -175,7 +175,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 ),
                 const SizedBox(height: 16),
                 TextButton(
-                  onPressed: () => context.go(SignInScreen.path),
+                  onPressed: () => context.push(SignInScreen.path),
                   child: const Text('Already have an account? Sign In'),
                 ),
               ],
