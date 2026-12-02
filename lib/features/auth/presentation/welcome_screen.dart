@@ -16,7 +16,7 @@ class WelcomeScreen extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             children: [
@@ -43,10 +43,10 @@ class WelcomeScreen extends StatelessWidget {
                           ?.copyWith(color: AppColors.secondary)),
                 ],
               ),
-              const Spacer(),
+              const SizedBox(height: 24),
               Container(
-                width: 220,
-                height: 220,
+                width: 200,
+                height: 200,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: AppColors.surfacePeach,
@@ -83,7 +83,7 @@ class WelcomeScreen extends StatelessWidget {
                   _FeatureChip(icon: Icons.monitor_weight_outlined, label: 'Weight & Vet Logs'),
                 ],
               ),
-              const Spacer(),
+              const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
