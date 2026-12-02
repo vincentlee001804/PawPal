@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pawpal/core/config/app_config.dart';
+import 'package:pawpal/core/offline/offline_banner.dart';
 import 'package:pawpal/features/auth/presentation/password_recovery_screen.dart';
 import 'package:pawpal/features/auth/presentation/sign_in_screen.dart';
 import 'package:pawpal/features/auth/presentation/sign_up_screen.dart';
@@ -126,16 +128,21 @@ class _AuthRefresh extends ChangeNotifier {
 }
 
 /// Scaffold with the four-tab bottom navigation (docs/STYLE.md §5,
-/// labels per FR-DASH-02).
-class PawPalShell extends StatelessWidget {
+/// labels per FR-DASH-02) and the offline indicator (FR-DASH-05).
+class PawPalShell extends ConsumerWidget {
   const PawPalShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      body: navigationShell,
+      body: Column(
+        children: [
+          const OfflineBanner(),
+          Expanded(child: navigationShell),
+        ],
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: navigationShell.currentIndex,
         onTap: (index) => navigationShell.goBranch(
