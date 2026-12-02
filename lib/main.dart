@@ -2,10 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/app.dart';
 import 'package:pawpal/core/config/app_config.dart';
+import 'package:pawpal/core/notifications/notification_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Local notifications need no backend (FR-NOT-01); never block startup on
+  // this (NFR-PERF-01 cold-launch target).
+  try {
+    await NotificationService.init();
+  } catch (e) {
+    debugPrint('PawPal: notification init failed: $e');
+  }
 
   // FR-AUTH-01..04: Supabase Auth backs registration, login, sessions.
   // Skipped when --dart-define values are absent so the app (and tests) run

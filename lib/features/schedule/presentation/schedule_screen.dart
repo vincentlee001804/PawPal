@@ -6,9 +6,11 @@ import 'package:pawpal/features/schedule/data/pets_repository.dart';
 import 'package:pawpal/features/schedule/domain/care_activity.dart';
 import 'package:pawpal/features/schedule/domain/recurrence_scope_planner.dart';
 import 'package:pawpal/features/schedule/presentation/add_activity_screen.dart';
+import 'package:pawpal/features/schedule/presentation/notification_history_screen.dart';
 import 'package:pawpal/features/schedule/presentation/widgets/month_calendar.dart';
 import 'package:pawpal/features/schedule/presentation/widgets/occurrence_tile.dart';
 import 'package:pawpal/features/schedule/presentation/widgets/scope_dialog.dart';
+import 'package:pawpal/features/schedule/data/reminder_scheduler.dart';
 import 'package:pawpal/features/schedule/view_model/schedule_controller.dart';
 
 /// The Scheduler tab (FR-DASH-02): month calendar + selected day's care
@@ -140,7 +142,10 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
     final pets = ref.watch(petsProvider).value ?? const [];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Scheduler')),
+      appBar: AppBar(
+        title: const Text('Scheduler'),
+        actions: const [_ReminderToggle(), _HistoryButton()],
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.push(AddActivityScreen.path),
         child: const Icon(Icons.add),
@@ -240,6 +245,45 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
       'July', 'August', 'September', 'October', 'November', 'December',
     ];
     return '${names[d.weekday - 1]}, ${d.day} ${months[d.month - 1]}';
+  }
+}
+
+class _ReminderToggle extends ConsumerWidget {
+  const _ReminderToggle();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final enabled = ref.watch(remindersEnabledProvider).value ?? true;
+    return IconButton(
+      tooltip: enabled ? 'Reminders on (tap to disable)' : 'Reminders off',
+      icon: Icon(enabled
+          ? Icons.notifications_active_outlined
+          : Icons.notifications_off_outlined),
+      onPressed: () async {
+        await ref
+            .read(remindersEnabledProvider.notifier)
+            .setEnabled(!enabled);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(enabled
+                  ? 'Reminders disabled (FR-NOT-03)'
+                  : 'Reminders enabled')));
+        }
+      },
+    );
+  }
+}
+
+class _HistoryButton extends StatelessWidget {
+  const _HistoryButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: 'Notification history',
+      icon: const Icon(Icons.history),
+      onPressed: () => context.push(NotificationHistoryScreen.path),
+    );
   }
 }
 

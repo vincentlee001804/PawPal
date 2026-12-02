@@ -1,0 +1,94 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pawpal/core/notifications/notification_service.dart';
+import 'package:pawpal/core/supabase_provider.dart';
+import 'package:pawpal/features/schedule/data/pets_repository.dart';
+import 'package:pawpal/features/schedule/data/reminder_spec_builder.dart';
+import 'package:pawpal/features/schedule/data/schedule_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// User-level switch for daily-care reminders (FR-NOT-03). Stored locally so
+/// it works offline; when re-enabled the next resync reschedules everything.
+final remindersEnabledProvider =
+    AsyncNotifierProvider<RemindersEnabledController, bool>(
+        RemindersEnabledController.new);
+
+class RemindersEnabledController extends AsyncNotifier<bool> {
+  @override
+  Future<bool> build() async {
+    final prefs = await SharedPreferencesAsync().getBool(_key);
+    return prefs ?? true; // reminders on by default
+  }
+
+  static const _key = 'reminders_enabled';
+
+  Future<void> setEnabled(bool enabled) async {
+    final prefs = SharedPreferencesAsync();
+    await prefs.setBool(_key, enabled);
+    state = AsyncData(enabled);
+    if (enabled) {
+      await ref.read(reminderSchedulerProvider).resyncAll();
+    } else {
+      await NotificationService.cancelAll();
+    }
+  }
+}
+
+/// Orchestrates local notifications for all care activities. Idempotent:
+/// every mutation resyncs, so state always converges (no sticky duplicates).
+final reminderSchedulerProvider = Provider<ReminderScheduler>((ref) {
+  // Rebuild when the setting flips so callers see current behaviour via read.
+  ref.watch(remindersEnabledProvider);
+  return ReminderScheduler(ref);
+});
+
+class ReminderScheduler {
+  ReminderScheduler(this._ref);
+
+  final Ref _ref;
+
+  bool get _enabled => _ref.read(remindersEnabledProvider).value ?? true;
+
+  bool get _active => _enabled && _ref.read(supabaseClientProvider) != null;
+
+  Future<void> _scheduleSpecs(List<ReminderSpec> specs) async {
+    final exact = await NotificationService.canScheduleExact();
+    for (final spec in specs) {
+      await NotificationService.schedule(spec, exact: exact);
+    }
+  }
+
+  /// Rebuilds the notification schedule from the current activities and
+  /// occurrences. Cancels everything first so removed/edited occurrences
+  /// never linger.
+  Future<void> resyncAll() async {
+    if (!_active) return;
+    final repo = _ref.read(scheduleRepositoryProvider);
+    final now = DateTime.now();
+    final window = _windowAround(now);
+    final activities = await repo.fetchActivities();
+    final occurrences =
+        await repo.fetchOccurrences(from: window.$1, to: window.$2);
+    final petNames = {
+      for (final p in await _ref.read(petsRepositoryProvider).fetchPets())
+        p.id: p.name,
+    };
+
+    await NotificationService.cancelAll();
+    for (final activity in activities) {
+      final specs = ReminderSpecBuilder.build(
+        activity: activity,
+        occurrences: occurrences,
+        petName: petNames[activity.petId] ?? 'Your pet',
+        now: now,
+      );
+      await _scheduleSpecs(specs);
+    }
+  }
+
+  (DateTime, DateTime) _windowAround(DateTime now) => (
+        DateTime(now.year, now.month, now.day)
+            .subtract(const Duration(days: 1)),
+        DateTime(now.year, now.month, now.day)
+            .add(const Duration(days: 60, hours: 23, minutes: 59)),
+      );
+}
