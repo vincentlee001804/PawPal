@@ -23,9 +23,9 @@ PawPal helps pet owners manage pet profiles, care schedules, appointment and vac
 
 ## Project documents (live — always check these before planning or building)
 
-These are the **current, editable** versions. Do not export or copy them into the repo — if a doc seems stale, open the link; the Google Doc wins.
+These are the **current, editable** versions. Do not export or copy them into the repo — if a doc seems stale, open the Google Doc in the team Drive; the Google Doc wins.
 
-- **Project documents (Google Doc — one file, multiple tabs):** [link](https://docs.google.com/document/d/1F1fhjBVSFBGgjtLCCCVOLBaTorxRdQ68VoDtAsZHklw/edit?usp=sharing)
+- **Project documents (Google Doc — one file, multiple tabs, in the team Google Drive):**
   - *Software Requirements & T…* tab — **the SRS (authoritative)**: fixed stack, FR-XXX / NFR-XXX requirements, MVP scope. Where any doc disagrees, the SRS wins.
   - *Final_20_Nov* tab — Project Concept & Planning Summary: concept, MOV, stakeholder and risk rationale, Gantt chart.
   - *ITPM Report* / *MAD Report* tabs — assignment reports.
