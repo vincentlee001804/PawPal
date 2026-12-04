@@ -105,7 +105,7 @@ class OccurrenceTile extends StatelessWidget {
               color: AppColors.secondary, size: 20),
         ),
         title: Text(activity.title, style: theme.textTheme.titleSmall),
-        subtitle: Text('$_timeLabel · $subtitle',
+        subtitle: Text('${_timeLabel(occurrence.dueAt)} · $subtitle',
             style: theme.textTheme.bodySmall),
         trailing: StatusPill(status: occurrence.status),
       ),
