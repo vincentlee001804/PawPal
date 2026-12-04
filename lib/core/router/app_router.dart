@@ -9,9 +9,13 @@ import 'package:pawpal/features/auth/presentation/password_recovery_screen.dart'
 import 'package:pawpal/features/auth/presentation/sign_in_screen.dart';
 import 'package:pawpal/features/auth/presentation/sign_up_screen.dart';
 import 'package:pawpal/features/auth/presentation/welcome_screen.dart';
+import 'package:pawpal/features/records/domain/record_models.dart';
 import 'package:pawpal/features/explore/presentation/explore_screen.dart';
 import 'package:pawpal/features/home/presentation/home_screen.dart';
 import 'package:pawpal/features/profile/presentation/profile_screen.dart';
+import 'package:pawpal/features/records/presentation/appointment_form_screen.dart';
+import 'package:pawpal/features/records/presentation/records_screen.dart';
+import 'package:pawpal/features/records/presentation/vaccination_form_screen.dart';
 import 'package:pawpal/features/schedule/presentation/add_activity_screen.dart';
 import 'package:pawpal/features/schedule/presentation/notification_history_screen.dart';
 import 'package:pawpal/features/schedule/presentation/schedule_screen.dart';
@@ -71,6 +75,20 @@ abstract final class AppRouter {
       GoRoute(
         path: NotificationHistoryScreen.path,
         builder: (context, state) => const NotificationHistoryScreen(),
+      ),
+      GoRoute(
+        path: RecordsScreen.path,
+        builder: (context, state) => const RecordsScreen(),
+      ),
+      GoRoute(
+        path: AppointmentFormScreen.path,
+        builder: (context, state) =>
+            AppointmentFormScreen(appointment: state.extra as Appointment?),
+      ),
+      GoRoute(
+        path: VaccinationFormScreen.path,
+        builder: (context, state) =>
+            VaccinationFormScreen(record: state.extra as VaccinationRecord?),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
