@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/core/notifications/notification_service.dart';
 import 'package:pawpal/core/supabase_provider.dart';
+import 'package:pawpal/features/records/data/record_reminder_spec_builder.dart';
+import 'package:pawpal/features/records/data/records_repository.dart';
 import 'package:pawpal/features/schedule/data/pets_repository.dart';
 import 'package:pawpal/features/schedule/data/reminder_spec_builder.dart';
 import 'package:pawpal/features/schedule/data/schedule_repository.dart';
@@ -59,19 +61,22 @@ class ReminderScheduler {
 
   /// Rebuilds the notification schedule from the current activities and
   /// occurrences. Cancels everything first so removed/edited occurrences
-  /// never linger.
+  /// never linger. Covers care activities plus appointment and vaccination
+  /// reminders (FR-REC-06/09/10 — edits and deletes of records are picked up
+  /// by the same idempotent rebuild).
   Future<void> resyncAll() async {
     if (!_active) return;
     final repo = _ref.read(scheduleRepositoryProvider);
+    final recordsRepo = _ref.read(recordsRepositoryProvider);
     final now = DateTime.now();
     final window = _windowAround(now);
     final activities = await repo.fetchActivities();
     final occurrences =
         await repo.fetchOccurrences(from: window.$1, to: window.$2);
-    final petNames = {
-      for (final p in await _ref.read(petsRepositoryProvider).fetchPets())
-        p.id: p.name,
-    };
+    final pets = await _ref.read(petsRepositoryProvider).fetchPets();
+    final petNames = {for (final p in pets) p.id: p.name};
+    final appointments = await recordsRepo.fetchAppointments();
+    final vaccinations = await recordsRepo.fetchVaccinations();
 
     await NotificationService.cancelAll();
     for (final activity in activities) {
@@ -83,6 +88,10 @@ class ReminderScheduler {
       );
       await _scheduleSpecs(specs);
     }
+    await _scheduleSpecs(RecordReminderSpecBuilder.buildAppointmentSpecs(
+        appointments: appointments, petNames: petNames, now: now));
+    await _scheduleSpecs(RecordReminderSpecBuilder.buildVaccineSpecs(
+        records: vaccinations, petNames: petNames, now: now));
   }
 
   (DateTime, DateTime) _windowAround(DateTime now) => (
