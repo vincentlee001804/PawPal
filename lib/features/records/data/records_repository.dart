@@ -52,6 +52,25 @@ class RecordsRepository {
         .toList();
   }
 
+  /// All appointments with [appointmentDate] inside [from]..[to], oldest
+  /// first — feeds the Scheduler's calendar window, where pagination would
+  /// hide days (FR-REC-02 surfaced in FR-SCH UI).
+  Future<List<Appointment>> fetchAppointmentsBetween({
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    final rows = await _client
+        .from('appointments')
+        .select()
+        .eq('owner_id', _accountId)
+        .gte('appointment_date', from.toIso8601String().substring(0, 10))
+        .lte('appointment_date', to.toIso8601String().substring(0, 10))
+        .order('appointment_date', ascending: true);
+    return (rows as List<dynamic>)
+        .map((r) => Appointment.fromJson(r as Map<String, dynamic>))
+        .toList();
+  }
+
   Future<Appointment> createAppointment({
     required String petId,
     required String clinicName,

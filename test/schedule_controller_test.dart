@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pawpal/features/records/data/records_repository.dart';
+import 'package:pawpal/features/records/domain/record_models.dart';
 import 'package:pawpal/features/schedule/data/schedule_repository.dart';
 import 'package:pawpal/features/schedule/domain/care_activity.dart';
 import 'package:pawpal/features/schedule/domain/recurrence_scope_planner.dart';
@@ -68,13 +70,29 @@ class FakeScheduleRepository extends ScheduleRepository {
   Future<void> clearLocalCache() async {}
 }
 
+class FakeRecordsRepository extends RecordsRepository {
+  FakeRecordsRepository() : super(null);
+
+  final appointments = <Appointment>[];
+
+  @override
+  Future<List<Appointment>> fetchAppointmentsBetween({
+    required DateTime from,
+    required DateTime to,
+  }) async =>
+      appointments;
+}
+
 void main() {
   late FakeScheduleRepository fake;
+  late FakeRecordsRepository fakeRecords;
 
   ProviderContainer makeContainer() {
     fake = FakeScheduleRepository();
+    fakeRecords = FakeRecordsRepository();
     return ProviderContainer(overrides: [
       scheduleRepositoryProvider.overrideWithValue(fake),
+      recordsRepositoryProvider.overrideWithValue(fakeRecords),
     ]);
   }
 
@@ -111,6 +129,57 @@ void main() {
     expect(entries, hasLength(1));
     expect(entries.single.activity.title, 'Feeding');
     expect(entries.single.occurrence.dueAt, DateTime(2026, 12, 2, 8));
+  });
+
+  test('loads window appointments into state (FR-REC-02 in Scheduler UI)',
+      () async {
+    final container = makeContainer();
+    addTearDown(container.dispose);
+    fakeRecords.appointments.add(Appointment(
+      id: 'a1',
+      ownerId: 'u1',
+      petId: 'p1',
+      clinicName: 'Paw Clinic',
+      appointmentDate: DateTime(2026, 12, 2),
+      appointmentTime: '14:30',
+      status: AppointmentStatus.upcoming,
+    ));
+
+    final state = await container.read(scheduleControllerProvider.future);
+    expect(state.appointments, hasLength(1));
+
+    final forDay = state.appointmentsFor(DateTime(2026, 12, 2));
+    expect(forDay.single.clinicName, 'Paw Clinic');
+    expect(state.appointmentsFor(DateTime(2026, 12, 3)), isEmpty);
+    expect(state.appointmentsFor(DateTime(2026, 12, 2), petId: 'other'),
+        isEmpty);
+  });
+
+  test('appointmentsFor sorts by booked time, time-less anchors at 09:00',
+      () async {
+    final container = makeContainer();
+    addTearDown(container.dispose);
+    Appointment appt(String id, String? time) => Appointment(
+          id: id,
+          ownerId: 'u1',
+          petId: 'p1',
+          clinicName: id,
+          appointmentDate: DateTime(2026, 12, 2),
+          appointmentTime: time,
+          status: AppointmentStatus.upcoming,
+        );
+    fakeRecords.appointments.addAll([
+      appt('late', '16:00'),
+      appt('no-time', null), // anchors at 09:00
+      appt('early', '08:15'),
+    ]);
+
+    final state = await container.read(scheduleControllerProvider.future);
+    final ordered = state
+        .appointmentsFor(DateTime(2026, 12, 2))
+        .map((a) => a.id)
+        .toList();
+    expect(ordered, ['early', 'no-time', 'late']);
   });
 
   test('create delegates to the repository and refreshes', () async {
@@ -175,6 +244,7 @@ void main() {
     final throwing = _ThrowingRepository();
     final container = ProviderContainer(overrides: [
       scheduleRepositoryProvider.overrideWithValue(throwing),
+      recordsRepositoryProvider.overrideWithValue(FakeRecordsRepository()),
     ]);
     addTearDown(container.dispose);
     final notifier = container.read(scheduleControllerProvider.notifier);

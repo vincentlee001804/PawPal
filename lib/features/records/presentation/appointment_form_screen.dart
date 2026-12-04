@@ -8,7 +8,8 @@ import 'package:pawpal/features/records/view_model/records_controller.dart';
 import 'package:pawpal/features/schedule/data/pets_repository.dart';
 
 /// Add/edit an appointment (FR-REC-01..03). FR-REC-11: no contact number,
-/// no extra notes on this form.
+/// no extra notes on this form. Reached from the Scheduler tab, which
+/// surfaces appointments alongside care activities.
 class AppointmentFormScreen extends ConsumerStatefulWidget {
   const AppointmentFormScreen({super.key, this.appointment});
 

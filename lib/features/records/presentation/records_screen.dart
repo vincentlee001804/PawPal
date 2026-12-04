@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/features/records/domain/record_models.dart';
-import 'package:pawpal/features/records/presentation/appointment_form_screen.dart';
 import 'package:pawpal/features/records/presentation/vaccination_form_screen.dart';
 import 'package:pawpal/features/records/view_model/records_controller.dart';
 import 'package:pawpal/features/schedule/data/pets_repository.dart';
 
-/// Medical records: appointments + vaccinations (FR-REC-01..11).
-/// Entry point until #12 wires the in-profile button.
+/// Vaccination records (FR-REC-07..10). Appointments live in the Scheduler
+/// tab instead (FR-REC-01..05 surfaced there); this screen is the medical
+/// history log reached from the Profile tab.
 class RecordsScreen extends ConsumerStatefulWidget {
   const RecordsScreen({super.key});
 
@@ -20,7 +20,6 @@ class RecordsScreen extends ConsumerStatefulWidget {
 }
 
 class _RecordsScreenState extends ConsumerState<RecordsScreen> {
-  int _tab = 0; // 0 = appointments, 1 = vaccinations
   String? _petFilterId;
 
   @override
@@ -30,10 +29,9 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
     final pets = ref.watch(petsProvider).value ?? const [];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Medical Records')),
+      appBar: AppBar(title: const Text('Vaccination Records')),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push(
-            _tab == 0 ? AppointmentFormScreen.path : VaccinationFormScreen.path),
+        onPressed: () => context.push(VaccinationFormScreen.path),
         child: const Icon(Icons.add),
       ),
       body: RefreshIndicator(
@@ -44,17 +42,6 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
           data: (records) => ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                child: SegmentedButton<int>(
-                  segments: const [
-                    ButtonSegment(value: 0, label: Text('Appointments')),
-                    ButtonSegment(value: 1, label: Text('Vaccinations')),
-                  ],
-                  selected: {_tab},
-                  onSelectionChanged: (s) => setState(() => _tab = s.first),
-                ),
-              ),
               if (pets.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
@@ -87,51 +74,13 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
                   ),
                 ),
               const SizedBox(height: 8),
-              if (_tab == 0)
-                ..._appointmentList(records.appointments, theme)
-              else
-                ..._vaccinationList(records.vaccinations, theme),
+              ..._vaccinationList(records.vaccinations, theme),
               const SizedBox(height: 96),
             ],
           ),
         ),
       ),
     );
-  }
-
-  List<Widget> _appointmentList(
-      List<Appointment> appointments, ThemeData theme) {
-    final filtered = _petFilterId == null
-        ? appointments
-        : appointments.where((a) => a.petId == _petFilterId).toList();
-    if (filtered.isEmpty) return [_empty(theme, 'No appointments yet.')];
-    return [
-      for (final a in filtered)
-        Card(
-          margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-          child: ListTile(
-            leading: const CircleAvatar(
-              backgroundColor: AppColors.surfacePeach,
-              child: Icon(Icons.medical_services_outlined,
-                  color: AppColors.secondary, size: 20),
-            ),
-            title: Text(a.clinicName, style: theme.textTheme.titleSmall),
-            subtitle: Text(
-              '${a.appointmentDate.day}/${a.appointmentDate.month}/${a.appointmentDate.year}'
-              '${a.appointmentTime != null ? ' · ${a.appointmentTime}' : ''}'
-              '${a.purpose != null ? '\n${a.purpose}' : ''}',
-              style: theme.textTheme.bodySmall,
-            ),
-            isThreeLine: a.purpose != null,
-            trailing: _AppointmentStatusPill(status: a.status),
-            onTap: () => context.push(AppointmentFormScreen.path,
-                extra: a),
-          ),
-        ),
-      _loadMore(theme, () => ref
-          .read(recordsControllerProvider.notifier)
-          .loadMoreAppointments()),
-    ];
   }
 
   List<Widget> _vaccinationList(
@@ -194,37 +143,4 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
       );
 
   static String _dateLabel(DateTime d) => '${d.day}/${d.month}/${d.year}';
-}
-
-class _AppointmentStatusPill extends StatelessWidget {
-  const _AppointmentStatusPill({required this.status});
-  final AppointmentStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final (bg, fg) = switch (status) {
-      AppointmentStatus.upcoming => (AppColors.tertiary, AppColors.secondary),
-      AppointmentStatus.confirmed => (const Color(0xFFE3EFE3), AppColors.success),
-      AppointmentStatus.completed => (const Color(0xFFE3EFE3), AppColors.success),
-      AppointmentStatus.cancelled => (AppColors.errorContainer, AppColors.error),
-      AppointmentStatus.missed => (const Color(0xFFFBF0DC), AppColors.warning),
-    };
-    final label = switch (status) {
-      AppointmentStatus.upcoming => 'Upcoming',
-      AppointmentStatus.confirmed => 'Confirmed',
-      AppointmentStatus.completed => 'Completed',
-      AppointmentStatus.cancelled => 'Cancelled',
-      AppointmentStatus.missed => 'Missed',
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-          color: bg, borderRadius: BorderRadius.circular(9999)),
-      child: Text(label,
-          style: Theme.of(context)
-              .textTheme
-              .labelSmall
-              ?.copyWith(color: fg, fontWeight: FontWeight.w700)),
-    );
-  }
 }

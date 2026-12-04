@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/features/records/data/records_repository.dart';
 import 'package:pawpal/features/records/domain/record_models.dart';
 import 'package:pawpal/features/schedule/data/reminder_scheduler.dart';
+import 'package:pawpal/features/schedule/view_model/schedule_controller.dart';
 
 /// State for the records screen: both lists, newest first (FR-REC-04/08).
 class RecordsState {
@@ -72,7 +73,7 @@ class RecordsController extends AsyncNotifier<RecordsState> {
     String? appointmentTime,
     String? purpose,
   }) =>
-      _guard(() => _repo.createAppointment(
+      _guardAppointment(() => _repo.createAppointment(
             petId: petId,
             clinicName: clinicName,
             appointmentDate: appointmentDate,
@@ -81,10 +82,18 @@ class RecordsController extends AsyncNotifier<RecordsState> {
           ));
 
   Future<String?> updateAppointment(Appointment appointment) =>
-      _guard(() => _repo.updateAppointment(appointment));
+      _guardAppointment(() => _repo.updateAppointment(appointment));
 
   Future<String?> deleteAppointment(String id) =>
-      _guard(() => _repo.deleteAppointment(id));
+      _guardAppointment(() => _repo.deleteAppointment(id));
+
+  /// Appointment mutations also refresh the Scheduler, which surfaces
+  /// appointments in its day list (FR-REC-02 in the FR-SCH UI).
+  Future<String?> _guardAppointment(Future<dynamic> Function() action) async {
+    final error = await _guard(action);
+    if (error == null) ref.invalidate(scheduleControllerProvider);
+    return error;
+  }
 
   Future<String?> createVaccination(VaccinationRecord record) =>
       _guard(() => _repo.createVaccination(record));

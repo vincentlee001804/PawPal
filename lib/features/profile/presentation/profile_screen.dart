@@ -37,11 +37,11 @@ class ProfileScreen extends ConsumerWidget {
             child: ListTile(
               leading: const CircleAvatar(
                 backgroundColor: AppColors.surfacePeach,
-                child: Icon(Icons.medical_services_outlined,
+                child: Icon(Icons.vaccines,
                     color: AppColors.secondary),
               ),
-              title: const Text('Medical Records'),
-              subtitle: const Text('Appointments & vaccinations'),
+              title: const Text('Vaccination Records'),
+              subtitle: const Text('Vaccine history & next-due reminders'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(RecordsScreen.path),
             ),
