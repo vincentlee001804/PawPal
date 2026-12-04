@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/features/records/presentation/appointment_form_screen.dart';
 import 'package:pawpal/features/schedule/data/pets_repository.dart';
 import 'package:pawpal/features/schedule/domain/care_activity.dart';
 import 'package:pawpal/features/schedule/domain/recurrence_scope_planner.dart';
 import 'package:pawpal/features/schedule/presentation/add_activity_screen.dart';
 import 'package:pawpal/features/schedule/presentation/notification_history_screen.dart';
+import 'package:pawpal/features/schedule/presentation/widgets/appointment_tile.dart';
 import 'package:pawpal/features/schedule/presentation/widgets/month_calendar.dart';
 import 'package:pawpal/features/schedule/presentation/widgets/occurrence_tile.dart';
 import 'package:pawpal/features/schedule/presentation/widgets/scope_dialog.dart';
@@ -14,7 +16,8 @@ import 'package:pawpal/features/schedule/data/reminder_scheduler.dart';
 import 'package:pawpal/features/schedule/view_model/schedule_controller.dart';
 
 /// The Scheduler tab (FR-DASH-02): month calendar + selected day's care
-/// activities with status tracking (FR-SCH-06/10).
+/// activities with status tracking (FR-SCH-06/10), with vet appointments
+/// (FR-REC-02) surfaced alongside them.
 class ScheduleScreen extends ConsumerStatefulWidget {
   const ScheduleScreen({super.key});
 
@@ -135,6 +138,41 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
     ));
   }
 
+  Future<void> _onAdd() async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32))),
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            ListTile(
+              leading: const Icon(Icons.spa_outlined),
+              title: const Text('Care activity'),
+              subtitle: const Text('Feeding, grooming, medication…'),
+              onTap: () => Navigator.pop(context, 'activity'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.medical_services_outlined),
+              title: const Text('Vet appointment'),
+              subtitle: const Text('Clinic visit with date, time and purpose'),
+              onTap: () => Navigator.pop(context, 'appointment'),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    if (choice == 'activity') {
+      await context.push(AddActivityScreen.path);
+    } else {
+      await context.push(AppointmentFormScreen.path);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -147,7 +185,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
         actions: const [_ReminderToggle(), _HistoryButton()],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push(AddActivityScreen.path),
+        onPressed: _onAdd,
         child: const Icon(Icons.add),
       ),
       body: RefreshIndicator(
@@ -159,9 +197,33 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
             final marked = {
               for (final o in state.occurrences)
                 MonthCalendar.dayKey(o.dueAt),
+              for (final a in state.appointments)
+                MonthCalendar.dayKey(a.appointmentDate),
             };
             final entries =
                 state.entriesFor(state.selectedDay, petId: _petFilterId);
+            final appointments = state.appointmentsFor(state.selectedDay,
+                petId: _petFilterId);
+            final dayItems = <({DateTime at, Widget tile})>[
+              for (final entry in entries)
+                (
+                  at: entry.occurrence.dueAt,
+                  tile: OccurrenceTile(
+                    occurrence: entry.occurrence,
+                    activity: entry.activity,
+                    onTap: () => _onTileTap(entry),
+                  ),
+                ),
+              for (final a in appointments)
+                (
+                  at: a.reminderAnchor,
+                  tile: AppointmentTile(
+                    appointment: a,
+                    onTap: () =>
+                        context.push(AppointmentFormScreen.path, extra: a),
+                  ),
+                ),
+            ]..sort((x, y) => x.at.compareTo(y.at));
 
             return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -208,24 +270,19 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                   child: Text(_dayTitle(state.selectedDay),
                       style: theme.textTheme.headlineSmall),
                 ),
-                if (entries.isEmpty)
+                if (dayItems.isEmpty)
                   Padding(
                     padding: const EdgeInsets.all(32),
                     child: Text(
-                      'No care activities this day.\nTap + to schedule one for '
-                      'your furry friend.',
+                      'Nothing scheduled this day.\nTap + to add a care '
+                      'activity or vet appointment for your furry friend.',
                       style: theme.textTheme.bodyLarge
                           ?.copyWith(color: AppColors.outline),
                       textAlign: TextAlign.center,
                     ),
                   )
                 else
-                  for (final entry in entries)
-                    OccurrenceTile(
-                      occurrence: entry.occurrence,
-                      activity: entry.activity,
-                      onTap: () => _onTileTap(entry),
-                    ),
+                  for (final item in dayItems) item.tile,
                 const SizedBox(height: 96),
               ],
             );

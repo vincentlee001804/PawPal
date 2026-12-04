@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pawpal/features/records/data/records_repository.dart';
+import 'package:pawpal/features/records/domain/record_models.dart';
 import 'package:pawpal/features/schedule/data/notification_history_repository.dart';
 import 'package:pawpal/features/schedule/data/reminder_scheduler.dart';
 import 'package:pawpal/features/schedule/data/schedule_repository.dart';
@@ -20,11 +22,16 @@ class ScheduleState {
     required this.selectedDay,
     required this.activities,
     required this.occurrences,
+    this.appointments = const [],
   });
 
   final DateTime selectedDay;
   final List<CareActivity> activities;
   final List<CareOccurrence> occurrences;
+
+  /// Vet appointments inside the loaded window (FR-REC-02 surfaced in the
+  /// Scheduler UI; stored and edited via the records feature).
+  final List<Appointment> appointments;
 
   /// Occurrences due on [day], ascending, joined with their activity.
   List<DayEntry> entriesFor(DateTime day, {String? petId}) {
@@ -44,6 +51,17 @@ class ScheduleState {
         .toList()
       ..sort((a, b) => a.occurrence.dueAt.compareTo(b.occurrence.dueAt));
   }
+
+  /// Appointments on [day], ascending by booked time (time-less appointments
+  /// anchor at 09:00, matching their reminder anchor).
+  List<Appointment> appointmentsFor(DateTime day, {String? petId}) => appointments
+      .where((a) =>
+          a.appointmentDate.year == day.year &&
+          a.appointmentDate.month == day.month &&
+          a.appointmentDate.day == day.day &&
+          (petId == null || a.petId == petId))
+      .toList()
+    ..sort((a, b) => a.reminderAnchor.compareTo(b.reminderAnchor));
 }
 
 final scheduleControllerProvider =
@@ -52,6 +70,7 @@ final scheduleControllerProvider =
 
 class ScheduleController extends AsyncNotifier<ScheduleState> {
   ScheduleRepository get _repo => ref.read(scheduleRepositoryProvider);
+  RecordsRepository get _recordsRepo => ref.read(recordsRepositoryProvider);
 
   @override
   Future<ScheduleState> build() => _load();
@@ -62,10 +81,13 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
     final activities = await _repo.fetchActivities();
     final occurrences =
         await _repo.fetchOccurrences(from: window.from, to: window.to);
+    final appointments = await _recordsRepo.fetchAppointmentsBetween(
+        from: window.from, to: window.to);
     return ScheduleState(
       selectedDay: DateTime(now.year, now.month, now.day),
       activities: activities,
       occurrences: occurrences,
+      appointments: appointments,
     );
   }
 
@@ -84,6 +106,7 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
             selectedDay: DateTime(day.year, day.month, day.day),
             activities: s.activities,
             occurrences: s.occurrences,
+            appointments: s.appointments,
           ));
 
   /// Returns an error message to show, or null on success.
