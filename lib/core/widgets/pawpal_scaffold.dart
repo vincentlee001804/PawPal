@@ -16,10 +16,12 @@ class PawPalScaffold extends StatelessWidget {
     this.floatingActionButton,
   });
 
-  /// Side margins match the app's card margins (20); 16px separates the
+  /// Side margins match the app's card margins (20); 8px separates the
   /// app bar from the first content block (STYLE.md §3: 8–16px within a
-  /// group). Scroll views inside [body] should not repeat these insets.
-  static const contentPadding = EdgeInsets.fromLTRB(20, 16, 20, 0);
+  /// group). The Material 3 AppBar already leaves breathing room below the
+  /// title, so keep this at the low end. Scroll views inside [body] should
+  /// not repeat these insets.
+  static const contentPadding = EdgeInsets.fromLTRB(20, 8, 20, 0);
 
   final String title;
   final Widget body;
