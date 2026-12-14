@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pawpal/core/network/network_failure.dart';
 import 'package:pawpal/features/records/data/records_repository.dart';
 import 'package:pawpal/features/records/domain/record_models.dart';
 import 'package:pawpal/features/schedule/data/notification_history_repository.dart';
@@ -23,6 +24,7 @@ class ScheduleState {
     required this.activities,
     required this.occurrences,
     this.appointments = const [],
+    this.fromCache = false,
   });
 
   final DateTime selectedDay;
@@ -32,6 +34,12 @@ class ScheduleState {
   /// Vet appointments inside the loaded window (FR-REC-02 surfaced in the
   /// Scheduler UI; stored and edited via the records feature).
   final List<Appointment> appointments;
+
+  /// True when the data came from the read-only cache because the backend
+  /// was unreachable (offline, or "online" but failing — e.g. a paused
+  /// Supabase project). The UI distinguishes this from fresh data
+  /// (FR-DASH-06).
+  final bool fromCache;
 
   /// Occurrences due on [day], ascending, joined with their activity.
   List<DayEntry> entriesFor(DateTime day, {String? petId}) {
@@ -78,17 +86,38 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
   Future<ScheduleState> _load() async {
     final now = DateTime.now();
     final window = OccurrenceEngine.defaultWindow(now);
-    final activities = await _repo.fetchActivities();
-    final occurrences =
-        await _repo.fetchOccurrences(from: window.from, to: window.to);
-    final appointments = await _recordsRepo.fetchAppointmentsBetween(
-        from: window.from, to: window.to);
-    return ScheduleState(
-      selectedDay: DateTime(now.year, now.month, now.day),
-      activities: activities,
-      occurrences: occurrences,
-      appointments: appointments,
-    );
+    try {
+      final activities = await _repo.fetchActivities();
+      final occurrences =
+          await _repo.fetchOccurrences(from: window.from, to: window.to);
+      final appointments = await _recordsRepo.fetchAppointmentsBetween(
+          from: window.from, to: window.to);
+      return ScheduleState(
+        selectedDay: DateTime(now.year, now.month, now.day),
+        activities: activities,
+        occurrences: occurrences,
+        appointments: appointments,
+      );
+    } catch (e) {
+      // connectivity_plus only reports that the device has a network
+      // interface; a paused/unreachable Supabase project still looks
+      // "online" while every request fails. Fall back to the read-only
+      // cache, exactly like a genuine offline read (FR-OFF-01); genuine
+      // errors (RLS, schema, …) still surface.
+      if (!isNetworkFailure(e)) rethrow;
+      final activities = await _repo.fetchCachedActivities();
+      final occurrences = await _repo.fetchCachedOccurrences(
+          from: window.from, to: window.to);
+      final appointments = await _recordsRepo.fetchCachedAppointmentsBetween(
+          from: window.from, to: window.to);
+      return ScheduleState(
+        selectedDay: DateTime(now.year, now.month, now.day),
+        activities: activities,
+        occurrences: occurrences,
+        appointments: appointments,
+        fromCache: true,
+      );
+    }
   }
 
   Future<void> refresh() async {
@@ -107,6 +136,7 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
             activities: s.activities,
             occurrences: s.occurrences,
             appointments: s.appointments,
+            fromCache: s.fromCache,
           ));
 
   /// Returns an error message to show, or null on success.

@@ -24,6 +24,7 @@ class ScheduleRepository {
   final Ref? _ref;
 
   static const _activityCacheType = 'care_activities';
+  static const _occurrenceCacheType = 'care_occurrences';
 
   SupabaseClient get _client {
     final client = _ref!.read(supabaseClientProvider);
@@ -58,14 +59,7 @@ class ScheduleRepository {
   /// Activities, newest start first. Online: fetch + refresh cache.
   /// Offline: unexpired cache only.
   Future<List<CareActivity>> fetchActivities({String? petId}) async {
-    if (_offline) {
-      final cached = await _cache.list(
-          accountId: _accountId, entityType: _activityCacheType);
-      return cached
-          .map((c) => CareActivity.fromJson(c.payload))
-          .where((a) => petId == null || a.petId == petId)
-          .toList();
-    }
+    if (_offline) return fetchCachedActivities(petId: petId);
 
     var query = _client
         .from('care_activities')
@@ -88,6 +82,18 @@ class ScheduleRepository {
     return activities;
   }
 
+  /// Unexpired cached activities (FR-OFF-01); used for offline reads and as
+  /// the fallback when the backend is unreachable although the device
+  /// reports connectivity (e.g. a paused Supabase project).
+  Future<List<CareActivity>> fetchCachedActivities({String? petId}) async {
+    final cached = await _cache.list(
+        accountId: _accountId, entityType: _activityCacheType);
+    return cached
+        .map((c) => CareActivity.fromJson(c.payload))
+        .where((a) => petId == null || a.petId == petId)
+        .toList();
+  }
+
   /// Occurrences in [window], ascending, excluding tombstoned rows.
   Future<List<CareOccurrence>> fetchOccurrences({
     required DateTime from,
@@ -103,9 +109,40 @@ class ScheduleRepository {
         .lte('due_at', to.toUtc().toIso8601String());
     if (petId != null) query = query.eq('pet_id', petId);
     final rows = await query.order('due_at', ascending: true);
-    return (rows as List<dynamic>)
+    final occurrences = (rows as List<dynamic>)
         .map((r) => CareOccurrence.fromJson(r as Map<String, dynamic>))
         .toList();
+
+    for (final occurrence in occurrences) {
+      await _cache.put(
+        accountId: _accountId,
+        entityType: _occurrenceCacheType,
+        entityId: occurrence.id,
+        payload: occurrence.toJson(),
+      );
+    }
+    return occurrences;
+  }
+
+  /// Unexpired cached occurrences in [from, to] (FR-OFF-01); fallback for
+  /// offline reads and unreachable-backend reads.
+  Future<List<CareOccurrence>> fetchCachedOccurrences({
+    required DateTime from,
+    required DateTime to,
+    String? petId,
+  }) async {
+    final fromUtc = from.toUtc();
+    final toUtc = to.toUtc();
+    final cached = await _cache.list(
+        accountId: _accountId, entityType: _occurrenceCacheType);
+    return cached
+        .map((c) => CareOccurrence.fromJson(c.payload))
+        .where((o) =>
+            !o.dueAt.isBefore(fromUtc) &&
+            !o.dueAt.isAfter(toUtc) &&
+            (petId == null || o.petId == petId))
+        .toList()
+      ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
   }
 
   // -------------------------------------------------------------------------

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pawpal/features/records/data/records_repository.dart';
@@ -12,20 +14,52 @@ class FakeScheduleRepository extends ScheduleRepository {
 
   final List<CareActivity> activities = [];
   final List<CareOccurrence> occurrences = [];
+  final List<CareActivity> cachedActivities = [];
+  final List<CareOccurrence> cachedOccurrences = [];
   final List<RecurrenceEditPlan> plans = [];
   final marks = <(String, OccurrenceStatus)>[];
   var createdCount = 0;
 
+  /// Simulates an unreachable backend (paused project, DNS failure).
+  var failWithNetwork = false;
+
+  /// Simulates a genuine error (schema, RLS, …).
+  var failWithStateError = false;
+
+  void _maybeFail() {
+    if (failWithNetwork) {
+      throw const SocketException('Failed host lookup');
+    }
+    if (failWithStateError) throw StateError('boom');
+  }
+
   @override
-  Future<List<CareActivity>> fetchActivities({String? petId}) async => activities;
+  Future<List<CareActivity>> fetchActivities({String? petId}) async {
+    _maybeFail();
+    return activities;
+  }
+
+  @override
+  Future<List<CareActivity>> fetchCachedActivities({String? petId}) async =>
+      cachedActivities;
 
   @override
   Future<List<CareOccurrence>> fetchOccurrences({
     required DateTime from,
     required DateTime to,
     String? petId,
+  }) async {
+    _maybeFail();
+    return occurrences;
+  }
+
+  @override
+  Future<List<CareOccurrence>> fetchCachedOccurrences({
+    required DateTime from,
+    required DateTime to,
+    String? petId,
   }) async =>
-      occurrences;
+      cachedOccurrences;
 
   @override
   Future<void> materialize(CareActivity activity, DateTime now) async {}
@@ -74,13 +108,28 @@ class FakeRecordsRepository extends RecordsRepository {
   FakeRecordsRepository() : super(null);
 
   final appointments = <Appointment>[];
+  final cachedAppointments = <Appointment>[];
+
+  /// Mirrors the schedule fake's unreachable-backend simulation.
+  var failWithNetwork = false;
 
   @override
   Future<List<Appointment>> fetchAppointmentsBetween({
     required DateTime from,
     required DateTime to,
+  }) async {
+    if (failWithNetwork) {
+      throw const SocketException('Failed host lookup');
+    }
+    return appointments;
+  }
+
+  @override
+  Future<List<Appointment>> fetchCachedAppointmentsBetween({
+    required DateTime from,
+    required DateTime to,
   }) async =>
-      appointments;
+      cachedAppointments;
 }
 
 void main() {
@@ -153,6 +202,59 @@ void main() {
     expect(state.appointmentsFor(DateTime(2026, 12, 3)), isEmpty);
     expect(state.appointmentsFor(DateTime(2026, 12, 2), petId: 'other'),
         isEmpty);
+  });
+
+  test('unreachable backend falls back to cache and flags fromCache '
+      '(FR-OFF-01; paused-project case)', () async {
+    final container = makeContainer();
+    addTearDown(container.dispose);
+    fake.failWithNetwork = true;
+    fakeRecords.failWithNetwork = true;
+    fake.cachedActivities.add(recurring());
+    fake.cachedOccurrences.add(CareOccurrence(
+      id: 'o1',
+      activityId: 'a1',
+      ownerId: 'u1',
+      petId: 'p1',
+      dueAt: DateTime(2026, 12, 2, 8),
+      status: OccurrenceStatus.pending,
+      isExcluded: false,
+    ));
+    fakeRecords.cachedAppointments.add(Appointment(
+      id: 'ap1',
+      ownerId: 'u1',
+      petId: 'p1',
+      clinicName: 'Paw Clinic',
+      appointmentDate: DateTime(2026, 12, 2),
+      status: AppointmentStatus.upcoming,
+    ));
+
+    final state = await container.read(scheduleControllerProvider.future);
+    expect(state.fromCache, isTrue);
+    expect(state.activities, hasLength(1));
+    expect(state.occurrences, hasLength(1));
+    expect(state.appointments, hasLength(1));
+
+    // A later successful refresh clears the flag (FR-OFF-06).
+    fake.failWithNetwork = false;
+    fakeRecords.failWithNetwork = false;
+    await container.read(scheduleControllerProvider.notifier).refresh();
+    final refreshed = await container.read(scheduleControllerProvider.future);
+    expect(refreshed.fromCache, isFalse);
+  });
+
+  test('genuine load errors still surface as provider errors', () async {
+    final container = makeContainer();
+    addTearDown(container.dispose);
+    fake.failWithStateError = true;
+
+    // Riverpod 3 auto-retries failed async providers (default: backoff up
+    // to 10 attempts), so the error state arrives asynchronously.
+    await expectLater(
+      container.read(scheduleControllerProvider.future),
+      throwsStateError,
+    );
+    expect(container.read(scheduleControllerProvider).hasError, isTrue);
   });
 
   test('appointmentsFor sorts by booked time, time-less anchors at 09:00',
