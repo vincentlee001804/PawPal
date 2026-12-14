@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/core/media/image_compress.dart';
+import 'package:pawpal/core/offline/offline_cache_service.dart';
+import 'package:pawpal/core/offline/offline_providers.dart';
 import 'package:pawpal/core/supabase_provider.dart';
 import 'package:pawpal/features/records/domain/record_models.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -20,6 +22,8 @@ class RecordsRepository {
 
   static const pageSize = 20; // FR-REC-05/08: latest 20, then progressive
 
+  static const _appointmentCacheType = 'appointments';
+
   SupabaseClient get _client {
     final client = _ref?.read(supabaseClientProvider);
     if (client == null) throw StateError('Backend not configured.');
@@ -31,6 +35,8 @@ class RecordsRepository {
     if (id == null) throw StateError('Not signed in.');
     return id;
   }
+
+  OfflineCacheService get _cache => _ref!.read(offlineCacheProvider);
 
   // -------------------------------------------------------------------------
   // Appointments (FR-REC-01..05)
@@ -66,9 +72,40 @@ class RecordsRepository {
         .gte('appointment_date', from.toIso8601String().substring(0, 10))
         .lte('appointment_date', to.toIso8601String().substring(0, 10))
         .order('appointment_date', ascending: true);
-    return (rows as List<dynamic>)
+    final appointments = (rows as List<dynamic>)
         .map((r) => Appointment.fromJson(r as Map<String, dynamic>))
         .toList();
+
+    for (final appointment in appointments) {
+      await _cache.put(
+        accountId: _accountId,
+        entityType: _appointmentCacheType,
+        entityId: appointment.id,
+        payload: appointment.toJson(),
+      );
+    }
+    return appointments;
+  }
+
+  /// Unexpired cached appointments with [appointmentDate] inside
+  /// [from]..[to] (FR-OFF-01); fallback for offline reads and
+  /// unreachable-backend reads.
+  Future<List<Appointment>> fetchCachedAppointmentsBetween({
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    bool inWindow(Appointment a) {
+      final d = a.appointmentDate;
+      return !d.isBefore(from) && !d.isAfter(to);
+    }
+
+    final cached = await _cache.list(
+        accountId: _accountId, entityType: _appointmentCacheType);
+    return cached
+        .map((c) => Appointment.fromJson(c.payload))
+        .where(inWindow)
+        .toList()
+      ..sort((a, b) => a.reminderAnchor.compareTo(b.reminderAnchor));
   }
 
   Future<Appointment> createAppointment({

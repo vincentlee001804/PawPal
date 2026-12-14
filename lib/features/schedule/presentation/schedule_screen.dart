@@ -192,7 +192,37 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
         onRefresh: () => ref.read(scheduleControllerProvider.notifier).refresh(),
         child: asyncState.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('Could not load schedule: $e')),
+          error: (e, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.cloud_off_outlined,
+                      size: 48, color: AppColors.outline),
+                  const SizedBox(height: 12),
+                  Text("Couldn't load your schedule",
+                      style: theme.textTheme.headlineSmall,
+                      textAlign: TextAlign.center),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Check your connection and try again.',
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: AppColors.outline),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: () => ref
+                        .read(scheduleControllerProvider.notifier)
+                        .refresh(),
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ),
+          ),
           data: (state) {
             final marked = {
               for (final o in state.occurrences)
@@ -228,6 +258,33 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
             return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
+                if (state.fromCache)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: AppColors.tertiary,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.cloud_off_outlined,
+                              size: 20, color: AppColors.secondary),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              "Can't reach the server — showing your "
+                              'saved data.',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: AppColors.secondary),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 MonthCalendar(
                   month: _displayMonth,
                   selectedDay: state.selectedDay,
