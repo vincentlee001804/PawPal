@@ -97,7 +97,7 @@ Prefer tonal layering where possible: white `#FFFFFF` on peach `#FDE8E1` on crea
 
 ## 6. Screen patterns
 
-- **App bar:** minimal — back arrow (circle, `tertiary` fill), screen title in `headlineMedium`, optional notification/profile icon. No heavy app bars; content-first.
+- **App bar:** minimal — back arrow (circle, `tertiary` fill), screen title in `headlineMedium`, optional notification/profile icon. No heavy app bars; content-first. The four root tabs (Home/Scheduler/Services/Profile) do not hand-roll this: they use `PawPalScaffold` (`lib/core/widgets/pawpal_scaffold.dart`), which owns the themed AppBar and the standard content inset — 20px side margins, 8px below the app bar (the M3 AppBar already adds breathing room under the title). Scroll views inside the body must not repeat these insets. Sub-screens reached by navigation keep their own AppBar with a back arrow.
 - **Home:** greeting + paw emoji accent, horizontal pet switcher chips, week date strip (selected day = plum pill), vertical timeline with time rail.
 - **Forms:** one field per row, section cards (Identity / Growth & Health / Care & Medical), sticky primary CTA at bottom, Cancel as ghost/danger text beside it.
 - **Explore list:** location pill top-left (Sarawak town), List/Map segmented toggle top-right, category chip row, text-based service cards — name, category tag, open-hours pill, address, distance, call/chat/directions actions. No images on listings (§8).

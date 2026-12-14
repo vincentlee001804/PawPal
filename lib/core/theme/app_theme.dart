@@ -93,6 +93,10 @@ abstract final class AppTheme {
       useMaterial3: true,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.surface,
+      // M3's default 64 leaves a tall blank band under the title; 56 keeps
+      // the header compact and content-first (STYLE.md §6, and the 2 GB
+      // target device shows less content per screen).
+      appBarTheme: const AppBarTheme(toolbarHeight: 56),
       textTheme: textTheme,
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(

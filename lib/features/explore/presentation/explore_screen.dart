@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/core/widgets/pawpal_scaffold.dart';
 import 'package:pawpal/features/explore/domain/service_category.dart';
 
 /// Service tab (Explore: nearby pet services).
@@ -23,50 +23,49 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-              child: Text('Service', style: text.headlineLarge),
-            ),
-            SizedBox(
-              height: 48,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                children: [
-                  _CategoryChip(
-                    label: 'All',
-                    selected: _selected == null,
-                    onTap: () => setState(() => _selected = null),
-                  ),
-                  for (final category in ServiceCategory.values)
-                    _CategoryChip(
-                      label: category.label,
-                      selected: _selected == category,
-                      onTap: () => setState(() => _selected = category),
-                    ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Center(
-                child: Text(
-                  'Showing: ${_selected?.label ?? 'All'}',
-                  style: text.bodyMedium,
+    return PawPalScaffold(
+      title: 'Service',
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            height: 48,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              // Side margins come from PawPalScaffold.contentPadding.
+              padding: EdgeInsets.zero,
+              children: [
+                _CategoryChip(
+                  label: 'All',
+                  selected: _selected == null,
+                  onTap: () => setState(() => _selected = null),
                 ),
+                for (final category in ServiceCategory.values)
+                  _CategoryChip(
+                    label: category.label,
+                    selected: _selected == category,
+                    onTap: () => setState(() => _selected = category),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Center(
+              child: Text(
+                'Showing: ${_selected?.label ?? 'All'}',
+                style: text.bodyMedium,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
+/// Filter chip that inherits everything (pill shape, 1.5px tertiary border,
+/// 12px label, selected fill) from [chipTheme] in app_theme.dart —
+/// STYLE.md §5 filter-chip spec.
 class _CategoryChip extends StatelessWidget {
   const _CategoryChip({
     required this.label,
@@ -80,18 +79,12 @@ class _CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.labelLarge;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: ChoiceChip(
         label: Text(label),
-        labelStyle: style?.copyWith(
-          color: selected ? Colors.white : AppColors.onSurface,
-        ),
         selected: selected,
         showCheckmark: false,
-        backgroundColor: AppColors.surfaceCard,
-        selectedColor: AppColors.primary,
         onSelected: (_) => onTap(),
       ),
     );

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pawpal/core/config/app_config.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/core/widgets/pawpal_scaffold.dart';
 import 'package:pawpal/features/auth/view_model/auth_controller.dart';
 import 'package:pawpal/features/records/presentation/records_screen.dart';
 
@@ -16,21 +17,20 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profile'),
-        actions: [
-          if (AppConfig.hasSupabase)
-            IconButton(
-              tooltip: 'Log out',
-              icon: const Icon(Icons.logout),
-              onPressed: () =>
-                  ref.read(authControllerProvider.notifier).signOut(),
-            ),
-        ],
-      ),
+    return PawPalScaffold(
+      title: 'Profile',
+      actions: [
+        if (AppConfig.hasSupabase)
+          IconButton(
+            tooltip: 'Log out',
+            icon: const Icon(Icons.logout),
+            onPressed: () =>
+                ref.read(authControllerProvider.notifier).signOut(),
+          ),
+      ],
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        // Insets come from PawPalScaffold.contentPadding.
+        padding: EdgeInsets.zero,
         children: [
           Card(
             margin: EdgeInsets.zero,
