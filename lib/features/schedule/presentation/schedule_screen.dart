@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/core/widgets/pawpal_scaffold.dart';
 import 'package:pawpal/features/records/presentation/appointment_form_screen.dart';
 import 'package:pawpal/features/schedule/data/pets_repository.dart';
 import 'package:pawpal/features/schedule/domain/care_activity.dart';
@@ -179,11 +180,9 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
     final asyncState = ref.watch(scheduleControllerProvider);
     final pets = ref.watch(petsProvider).value ?? const [];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Scheduler'),
-        actions: const [_ReminderToggle(), _HistoryButton()],
-      ),
+    return PawPalScaffold(
+      title: 'Scheduler',
+      actions: const [_ReminderToggle(), _HistoryButton()],
       floatingActionButton: FloatingActionButton(
         onPressed: _onAdd,
         child: const Icon(Icons.add),
@@ -260,7 +259,8 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
               children: [
                 if (state.fromCache)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                    // Side/top margins come from PawPalScaffold.contentPadding.
+                    padding: const EdgeInsets.only(bottom: 8),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 12),
@@ -300,7 +300,8 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                 ),
                 if (pets.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                    // Horizontal insets come from PawPalScaffold.contentPadding.
+                    padding: const EdgeInsets.only(top: 8),
                     child: SizedBox(
                       height: 40,
                       child: ListView(
@@ -323,7 +324,8 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                     ),
                   ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 4),
+                  // Horizontal insets come from PawPalScaffold.contentPadding.
+                  padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
                   child: Text(_dayTitle(state.selectedDay),
                       style: theme.textTheme.headlineSmall),
                 ),

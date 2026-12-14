@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pawpal/core/widgets/pawpal_scaffold.dart';
 import 'package:pawpal/features/explore/domain/service_category.dart';
 
 /// Service tab (Explore: nearby pet services).
@@ -22,8 +23,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Service')),
+    return PawPalScaffold(
+      title: 'Service',
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -31,7 +32,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
             height: 48,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              // Side margins come from PawPalScaffold.contentPadding.
+              padding: EdgeInsets.zero,
               children: [
                 _CategoryChip(
                   label: 'All',
