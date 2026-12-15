@@ -276,7 +276,10 @@ class PetsRepository {
 
     final cache = _cache;
     if (accountId != null && cache != null) {
-      await cache.get(accountId: accountId, entityType: entityType, entityId: petId);
+      // Drop the cached row too — a stale cache entry would resurrect the
+      // deleted pet on offline reads until the 7-day TTL (FR-PET-10).
+      await cache.delete(
+          accountId: accountId, entityType: entityType, entityId: petId);
     }
   }
 }

@@ -121,5 +121,18 @@ void main() {
       expect(await cache.list(accountId: accountA, entityType: 'pets'),
           hasLength(1));
     });
+
+    test('delete drops one cached row (FR-PET-10 cascade)', () async {
+      await cache.put(
+          accountId: accountA, entityType: 'pets', entityId: 'p1', payload: {});
+      await cache.put(
+          accountId: accountA, entityType: 'pets', entityId: 'p2', payload: {});
+
+      await cache.delete(
+          accountId: accountA, entityType: 'pets', entityId: 'p1');
+
+      expect(await cache.get(accountId: accountA, entityType: 'pets', entityId: 'p1'), isNull);
+      expect(await cache.get(accountId: accountA, entityType: 'pets', entityId: 'p2'), isNotNull);
+    });
   });
 }

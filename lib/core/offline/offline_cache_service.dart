@@ -93,6 +93,15 @@ class OfflineCacheService {
   Future<int> pruneExpired() => _store.deleteExpired(
       _clock().subtract(ttl).millisecondsSinceEpoch);
 
+  /// Drops one cached item, e.g. after the entity was deleted server-side
+  /// (FR-PET-10 cascade) so the read-only cache never resurrects it.
+  Future<void> delete({
+    required String accountId,
+    required String entityType,
+    required String entityId,
+  }) =>
+      _store.delete(accountId, entityType, entityId);
+
   Future<void> clearAccount(String accountId) => _store.clearAccount(accountId);
 
   bool isStaleMillis(int cachedAtMillis) =>

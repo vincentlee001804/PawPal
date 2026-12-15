@@ -1,0 +1,737 @@
+@doc view=2.2 blocks=219 paras=195 tables=22 parts=10 legend=read.py --legend paraid=blocks(+637 inside cells/notes: --raw)
+@fmt &a=after=0pt;align=left;before=3pt;first=0pt;indL=18pt;line=1x;tabs=right@600pt:dot
+@fmt &a2=after=0pt;indL=18pt;list=1.L0
+@fmt &a3=after=1pt;align=both;line=1.15x
+@fmt &Arial=font=Arial;lang=en;size=12pt
+@fmt &a4=after=0pt;align=left;before=3pt;line=1x;tabs=right@600pt:dot
+@fmt &0000=color=#000000;vert=baseline
+@fmt &2f55=color=#2f5597;size=13pt
+@fmt &a5=after=10pt
+@fmt &a6=after=0pt;align=both;line=1x
+@fmt &a7=va=center
+@fmt &a8=bg=17365d
+@fmt &00002=+b;color=#000000;vert=baseline
+@fmt &a9=after=2pt;indL=18pt;list=1.L0
+@fmt &1736=color=#17365d;size=18pt
+@fmt &a10=after=0pt;indL=18pt;list=2.L0
+@fmt &a11=after=4pt
+@fmt &a12=after=0pt;align=left;indL=18pt;list=1.L0
+@fmt aliases above are assigned per document and are not comparable across files (same name ≠ same meaning)
+@style Normal* count=831 "normal" p:&a5;align=both;line=1.15x r:&Arial
+@style Heading2 count=33 "heading 2" p:after=0pt;align=both;before=10pt;+keepLines;+keepNext;line=1.15x r:+b;color=#2e74b5;&Arial
+@style Heading1 count=18 "heading 1" p:after=0pt;align=both;before=24pt;+keepLines;+keepNext;line=1.15x r:+b;color=#1f4e79;font=Arial;lang=en;size=16pt
+@style Table1 table count=1 p:&a6 r:&Arial
+@style Table2 table count=1 p:&a6 r:&Arial
+@style Table3 table count=1 p:&a6 r:&Arial
+@style Table4 table count=1 p:&a6 r:&Arial
+@style Table5 table count=1 p:&a6 r:&Arial
+@style Table6 table count=1 p:&a6 r:&Arial
+@style Table7 table count=1 p:&a6 r:&Arial
+@style Table8 table count=1 p:&a6 r:&Arial
+@style Table9 table count=1 p:&a6 r:&Arial
+@style Table10 table count=1 p:&a6 r:&Arial
+@style Table11 table count=1 p:&a6 r:&Arial
+@style Table12 table count=1 p:&a6 r:&Arial
+@style Table13 table count=1 p:&a6 r:&Arial
+@style Table14 table count=1 p:&a6 r:&Arial
+@style Table15 table count=1 p:&a6 r:&Arial
+@style Table16 table count=1 p:&a6 r:&Arial
+@style Table17 table count=1 p:&a6 r:&Arial
+@style Table18 table count=1 p:&a6 r:&Arial
+@style Table19 table count=1 p:&a6 r:&Arial
+@style Table20 table count=1 p:&a6 r:&Arial
+@style Table21 table count=1 p:&a6 r:&Arial
+@style Table22 table count=1 p:&a6 r:&Arial
+@num 1.L0 bullet "●"
+@num 2.L0 decimal "%1."
+[0 #00000001 &a11;align=center;before=100pt +b;color=#17365d;size=36pt] PAWPAL
+[1 #00000002 &a11;align=center color=#465a78;size=17pt] Pet Care Management App
+[2 #00000003 &a11;align=center;before=35pt +b;color=#2f5597;size=22pt] SOFTWARE REQUIREMENTS(br)SPECIFICATION
+[3 #00000004 &a11;align=center;before=25pt size=11pt] Draft v0.9  |  16 November 2026(br)(br)CSS3344 Mobile Application Development(br)CSS3453 IT Project Management
+[4 #00000005 &a11;align=center;before=70pt +i] Prepared as a team-review working specification
+[5 #00000006 &a11] (pgbr)
+[6 #00000007 after=0pt +b;u=single] Table of Content:
+[7 ⟨sdt⟩]
+[7.0 #00000008 &a4] Document Control\t4
+ └ link (no text) → #_5auab6yuzcc5
+[7.1 #00000009 &a &0000] Revision History(tab)4
+ └ link "Revis…ab)4" → #_7pkq57wgbntp
+[7.2 #0000000A &a &0000] Review Instructions(tab)4
+ └ link "Revie…ab)4" → #_ce9c97wc6tf1
+[7.3 #0000000B &a4 +b;&0000] 1. Introduction(tab)5
+ └ link "1. In…ab)5" → #_h4uaw9ay3ixr
+[7.4 #0000000C &a &0000] 1.1 Purpose(tab)5
+ └ link "1.1 P…ab)5" → #_tnrg13qf1h6c
+[7.5 #0000000D &a &0000] 1.2 Scope(tab)5
+ └ link "1.2 S…ab)5" → #_posqkkiu6mob
+[7.6 #0000000E &a &0000] 1.3 Assignment Context(tab)5
+ └ link "1.3 A…ab)5" → #_9ydwnaxoi3m5
+[7.7 #0000000F &a &0000] 1.4 Intended Users(tab)5
+ └ link "1.4 I…ab)5" → #_kbkv7g8f8zxd
+[7.8 #00000010 &a &0000] 1.5 Definitions(tab)5
+ └ link "1.5 D…ab)5" → #_4n37l6z83gq4
+[7.9 #00000011 &a4 +b;&0000] 2. Overall Description(tab)6
+ └ link "2. Ov…ab)6" → #_x7iw247sthfu
+[7.10 #00000012 &a &0000] 2.1 Product Perspective(tab)6
+ └ link "2.1 P…ab)6" → #_h1yz199j5ois
+[7.11 #00000013 &a &0000] 2.2 Main Product Functions(tab)6
+ └ link "2.2 M…ab)6" → #_wxfetw6b5pgr
+[7.12 #00000014 &a &0000] 2.3 Operating Environment(tab)6
+ └ link "2.3 O…ab)6" → #_x7jyi02ynds1
+[7.13 #00000015 &a &0000] 2.4 Constraints and Assumptions(tab)7
+ └ link "2.4 C…ab)7" → #_oeuzbn8ey68x
+[7.14 #00000016 &a4 +b;&0000] 3. MVP Scope and Exclusions(tab)7
+ └ link "3. MV…ab)7" → #_qg0su61s2lsg
+[7.15 #00000017 &a &0000] 3.1 Included(tab)7
+ └ link "3.1 I…ab)7" → #_nbercm5ls49e
+[7.16 #00000018 &a &0000] 3.2 Excluded or Future(tab)7
+ └ link "3.2 E…ab)7" → #_1p525csn58qk
+[7.17 #00000019 &a4 +b;&0000] 4. Functional Requirements(tab)8
+ └ link "4. Fu…ab)8" → #_18fg4wcu6ba8
+[7.18 #0000001A &a &0000] 4.1 Authentication and Account Management(tab)8
+ └ link "4.1 A…ab)8" → #_1jndkaf38jjh
+[7.19 #0000001B &a &0000] 4.2 Pet Profile Management(tab)8
+ └ link "4.2 P…ab)8" → #_60quwdowouta
+[7.20 #0000001C &a &0000] 4.3 Care Scheduler(tab)9
+ └ link "4.3 C…ab)9" → #_92nhu3swarq4
+[7.21 #0000001D &a &0000] 4.4 Appointment and Vaccination Records(tab)10
+ └ link "4.4 A…b)10" → #_k63zq9avt025
+[7.22 #0000001E &a &0000] 4.5 File Attachments and Submission(tab)10
+ └ link "4.5 F…b)10" → #_tno62jshhcb2
+[7.23 #0000001F &a &0000] 4.6 Nearby Pet Services / Explore(tab)11
+ └ link "4.6 N…b)11" → #_2oj1sdw3165t
+[7.24 #00000020 &a &0000] 4.7 Reminders and Notification Centre(tab)12
+ └ link "4.7 R…b)12" → #_q09eibrpya3
+[7.25 #00000021 &a &0000] 4.8 Dashboard, Navigation and Offline Cache(tab)12
+ └ link "4.8 D…b)12" → #_ifw3vdt09qap
+[7.26 #00000022 &a &0000] 4.9 Web Admin Panel(tab)13
+ └ link "4.9 W…b)13" → #_g49ph14naqv0
+[7.27 #00000023 &a4 +b;&0000] 5. External Interface Requirements(tab)14
+ └ link "5. Ex…b)14" → #_rg1lp09hrapj
+[7.28 #00000024 &a &0000] 5.1 UI and Accessibility(tab)14
+ └ link "5.1 U…b)14" → #_1s1h3frjz3jf
+[7.29 #00000025 &a &0000] 5.2 Software Interfaces(tab)14
+ └ link "5.2 S…b)14" → #_rc42l3fj78df
+[7.30 #00000026 &a &0000] 5.3 Device Permissions(tab)15
+ └ link "5.3 D…b)15" → #_hr1q3wz5pdqq
+[7.31 #00000027 &a4 +b;&0000] 6. Conceptual Data Requirements(tab)15
+ └ link "6. Co…b)15" → #_gi0281diy22h
+[7.32 #00000028 &a &0000] 6.1 Ownership and Retention(tab)15
+ └ link "6.1 O…b)15" → #_an0tqpju2ffh
+[7.33 #00000029 &a4 +b;&0000] 7. Non-Functional Requirements(tab)16
+ └ link "7. No…b)16" → #_4acxxtqvcz6k
+[7.34 #0000002A &a &0000] 7.1 Performance Measurement(tab)16
+ └ link "7.1 P…b)16" → #_ebbr07fqdiny
+[7.35 #0000002B &a4 +b;&0000] 8. System Architecture(tab)17
+ └ link "8. Sy…b)17" → #_kyp99r2oa2rv
+[7.36 #0000002C &a &0000] 8.1 Security Architecture Rules(tab)17
+ └ link "8.1 S…b)17" → #_7ae2gb7eqb6p
+[7.37 #0000002D &a &0000] 8.2 Conceptual Data Flow(tab)17
+ └ link "8.2 C…b)17" → #_fs87hfxxwpdk
+[7.38 #0000002E &a4 +b;&0000] 9. Key Workflows(tab)17
+ └ link "9. Ke…b)17" → #_kyyqk1p895go
+[7.39 #0000002F &a &0000] 9.1 Online/Offline Read(tab)17
+ └ link "9.1 O…b)17" → #_wbs41jl04fnv
+[7.40 #00000030 &a &0000] 9.2 Explore and Location(tab)17
+ └ link "9.2 E…b)17" → #_77ivjs3y1sql
+[7.41 #00000031 &a &0000] 9.3 Recurring Care(tab)18
+ └ link "9.3 R…b)18" → #_kfhmy4t9q4jp
+[7.42 #00000032 &a4 +b;&0000] 10. Acceptance Criteria and Test Coverage(tab)18
+ └ link "10. A…b)18" → #_x1e71ggj3r37
+[7.43 #00000033 &a &0000] 10.1 Test Conditions(tab)19
+ └ link "10.1 …b)19" → #_q0qalg8acgqg
+[7.44 #00000034 &a4 +b;&0000] 11. Risks and Mitigations(tab)19
+ └ link "11. R…b)19" → #_thwazlgc0m58
+[7.45 #00000035 &a4 +b;&0000] 12. Open Decisions and Validation Items(tab)19
+ └ link "12. O…b)19" → #_2060ghv3dm5f
+[7.46 #00000036 &a4 +b;&0000] 13. Traceability to the Six MAD Essential Features(tab)20
+ └ link "13. T…b)20" → #_dhatpz9eqop3
+[7.47 #00000037 &a4 +b;&0000] 14. Assignment Alignment and AI-Use Caution(tab)20
+ └ link "14. A…b)20" → #_q85zxysv4m3
+[7.48 #00000038 &a4 +b;&0000] Appendix A – MVP Checklist(tab)21
+ └ link "Appen…b)21" → #_y9d9zodkjml4
+[7.49 #00000039 &a4 +b;&0000] Appendix B – Explicitly Not in MVP(tab)21
+ └ link "Appen…b)21" → #_3pri8t67d96l
+ └ field TOC \\\\h \\\\u \\\\z \\\\t \\\"Heading 1,1,Heading 2,2,Heading 3,3,Heading 4,4,Heading 5,5,Heading 6,6,\\\" spans blocks, cached
+[8 #0000003A] (pgbr)
+[9 #0000003B @Heading1] Document Control
+ └ bookmark _5auab6yuzcc5
+[10 table 8×2 cols=117.75pt/378.75pt style=Table1 align=center w=496.5pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | Field | Value
+   └ c1 &a8 &a5 · c2 &a8 &a5
+  r2 | Project | PawPal – Pet Care Management App
+  r3 | Document | Software Requirements Specification
+  r4 | Version / status | 0.9 – Draft for team review; not baselined
+  r5 | Prepared | 16 November 2026
+  r6 | Platforms | Flutter Android application + React Web Admin Panel
+  r7 | Backend | Supabase: Auth, PostgreSQL, Storage and Edge Functions
+  r8 | Audience | Project team, lecturer/supervisor, testers and implementation contributors
+[11 #0000004C &a11]
+[12 #0000004D @Heading2 &2f55] Revision History
+ └ bookmark _7pkq57wgbntp
+[13 table 3×3 cols=81.75pt/99pt/316.5pt style=Table2 align=center w=497.25pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3} c3[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | Version | Date | Description
+   └ c1 &a8 &a5 · c2 &a8 &a5 · c3 &a8 &a5
+  r2 | 0.1–0.8 | Nov 2026 | Requirements elicited through team decision interview.
+  r3 | 0.9 | 16 Nov 2026 | Consolidated draft; open points and validation notes included.
+[14 #00000057 &a11]
+[15 #00000058 @Heading2 &2f55] Review Instructions
+ └ bookmark _ce9c97wc6tf1
+@range [16–18] &a2 (range facts apply to every block in the range and are not repeated on block lines; same below)
+[16 #00000059] Review the requirements for accuracy, feasibility and agreement before treating this document as a baseline.
+[17 #0000005A] Mark corrections directly in Word, especially items in Section 12 (Open Decisions and Validation Items).
+[18 #0000005B] Do not treat Optional or Future items as compulsory MVP work.
+[19 #0000005C &a9] Validate package compatibility, Android permissions, map tile-provider terms and Supabase quotas during implementation.
+[20 #0000005D after=2pt]
+[21 table 5×2 cols=126.75pt/369.75pt style=Table3 align=center w=496.5pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | Label | Meaning
+   └ c1 &a8 &a5 · c2 &a8 &a5
+  r2 | MVP | Required for the first working version.
+  r3 | Optional | May be implemented only if time permits; not part of MVP acceptance.
+  r4 | Future | Excluded from current MVP; possible later enhancement.
+  r5 | TBD / Validate | Needs team or technical confirmation.
+[22 #00000068 &a11]
+[23 #00000069 @Heading1 &1736] 1. Introduction
+ └ bookmark _h4uaw9ay3ixr
+[24 #0000006A @Heading2 &2f55] 1.1 Purpose
+ └ bookmark _tnrg13qf1h6c
+[25 #0000006B &a11] This SRS records the agreed PawPal requirements to guide design, implementation, testing and team coordination for CSS3344 Mobile Application Development. It distinguishes MVP requirements from optional and future work.
+[26 #0000006C @Heading2 &2f55] 1.2 Scope
+ └ bookmark _posqkkiu6mob
+[27 #0000006D &a11] PawPal is a pet-care scheduling and local pet-service discovery application. It helps dog and cat owners maintain basic pet profiles, organise one-time and recurring daily-care activities, receive local reminders, and discover nearby pet-related services through map and list views. PawPal is an organisational tool; it does not diagnose illness, prescribe treatment or replace veterinary advice.
+[28 #0000006E @Heading2 &2f55] 1.3 Assignment Context
+ └ bookmark _9ydwnaxoi3m5
+@range [29–31] &a2
+[29 #0000006F] CSS3344 requires a Flutter Android application, compulsory Web Admin Backend, six essential features, technical report, public GitHub repository, installable APK and submission to the designated drive folder.
+[30 #00000070] The six essential features are Secure Authentication System; MVVM/BLoC Dashboard; Location-Aware Feature; Interactive Data Submission; Local Offline Caching; and Asynchronous Notifications.
+[31 #00000071] CSS3453 uses the same project topic and group but assesses project management separately through initiating, planning, executing, monitoring/controlling and closing deliverables.
+[32 #00000072 &a9] The assigned project constraint is Hardware Limitations: PawPal should remain usable on older/lower-end devices with limited processing power and memory.
+[33 #00000073 @Heading2 &2f55] 1.4 Intended Users
+ └ bookmark _kbkv7g8f8zxd
+[34 table 4×2 cols=111pt/385.5pt style=Table4 align=center w=496.5pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | Role | Client and access
+   └ c1 &a8 &a5 · c2 &a8 &a5
+  r2 | Pet Owner | Flutter Android app; manages own account, pets, care activities, records, reminders and service discovery.
+  r3 | Administrator | React Web Admin Panel; manages users, listings, categories, locations and reports according to admin permissions.
+  r4 | Service Provider | No provider account or portal in MVP; service information is maintained by administrators.
+[35 #0000007C &a11]
+[36 #0000007D @Heading2 &2f55] 1.5 Definitions
+ └ bookmark _4n37l6z83gq4
+[37 table 7×2 cols=116.25pt/380.25pt style=Table5 align=center w=496.5pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | Term | Meaning
+   └ c1 &a8 &a5 · c2 &a8 &a5
+  r2 | MVP | Minimum Viable Product.
+  r3 | RLS | Supabase Row Level Security, used to restrict database access.
+  r4 | OCR | Optical Character Recognition.
+  r5 | Local notification | A notification scheduled and delivered by the device.
+  r6 | Cache | Local copy of previously retrieved data for offline viewing.
+  r7 | Edge Function | Server-side function for operations requiring trusted backend execution.
+[38 #0000008C &a11]
+[39 #0000008D @Heading1 &1736] 2. Overall Description
+ └ bookmark _x7iw247sthfu
+[40 #0000008E @Heading2 &2f55] 2.1 Product Perspective
+ └ bookmark _h1yz199j5ois
+[41 #0000008F &a11] PawPal consists of two clients sharing a Supabase backend: a Flutter Android application for pet owners and a React Web Admin Panel for authorised administrators. Supabase provides authentication, PostgreSQL and file storage for pet photos. SQLite provides read-only offline caching of previously loaded pet profiles, care schedules and service listings.
+[42 #00000090 @Heading2 &2f55] 2.2 Main Product Functions
+ └ bookmark _wxfetw6b5pgr
+@range [43–48] &a2
+[43 #00000091] Pet-owner authentication and account management.
+[44 #00000092] Basic profiles for multiple pets.
+[45 #00000093] One-time and recurring care activities with status tracking.
+[46 #00000094] Nearby pet-service discovery through list and map views.
+[47 #00000095] Local reminders and notification history.
+[48 #00000096] Read-only offline access to previously loaded information.
+[49 #00000097 &a9] Admin management of users, services, categories, locations and reports.
+[50 #00000098 @Heading2 &2f55] 2.3 Operating Environment
+ └ bookmark _x7jyi02ynds1
+[51 table 9×2 cols=101.25pt/395.25pt style=Table6 align=center w=496.5pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | Area | Agreed direction
+   └ c1 &a8 &a5 · c2 &a8 &a5
+  r2 | Mobile | Flutter; Android 8.0 Oreo (API 26) minimum; target minimum RAM 2 GB.
+  r3 | Architecture | MVVM + Riverpod; repository/data-access layer.
+  r4 | Web Admin | React + Material UI; responsive hybrid navigation.
+  r5 | Backend | Supabase Auth, PostgreSQL, Storage, RLS and Edge Functions where needed.
+  r6 | Offline cache | SQLite using sqflite; read-only cache.
+  r7 | Maps | OpenStreetMap-based map view using flutter_map and a suitable tile provider.
+  r8 | Notifications | flutter_local_notifications; FCM excluded from MVP.
+  r9 | Connectivity | connectivity_plus plus actual network-request error handling.
+[52 #000000AB &a11]
+[53 #000000AC @Heading2 &2f55] 2.4 Constraints and Assumptions
+ └ bookmark _oeuzbn8ey68x
+@range [54–59] &a2
+[54 #000000AD] The six MAD essential features and compulsory Web Admin Panel must be demonstrated.
+[55 #000000AE] Compress images, load long lists progressively and avoid unnecessary animations/background work.
+[56 #000000AF] Load map resources only when Map View opens; no continuous location tracking.
+[57 #000000B0] Never embed the Supabase service-role key in Flutter or browser clients.
+[58 #000000B1] OpenStreetMap data does not imply unrestricted free tile hosting; select a tile provider whose terms permit the intended use.
+[59 #000000B2] Users need the internet for create, edit and delete operations; previously loaded data may be viewed offline for up to seven days.
+[60 #000000B3 &a9] Administrators manually maintain the service directory. Coverage is intended across Sarawak but is not guaranteed in every town at launch.
+[61 #000000B4 @Heading1 &1736] 3. MVP Scope and Exclusions
+ └ bookmark _qg0su61s2lsg
+[62 #000000B5 @Heading2 &2f55] 3.1 Included
+ └ bookmark _nbercm5ls49e
+@range [63–68] &a2
+[63 #000000B6] Secure pet-owner authentication: email/password and Google Sign-In; verification and password reset.
+[64 #000000B7] Dog and cat pet profiles; multiple pets; one profile photo per pet. Weight history is excluded from the MVP.
+[65 #000000B8] Care scheduler, recurrence, status tracking and reminders.
+[66 #000000B9] Appointment and vaccination records, reminders and attachments.
+[67 #000000BA] Five-category pet-service directory with GPS/manual town selection, filters, sorting, list and map views.
+[68 #000000BB] Local notification centre and SQLite read-only offline cache.
+[69 #000000BC &a9] React Web Admin Panel with dashboard, user management, service/category/location management and CSV reports.
+[70 #000000BD @Heading2 &2f55] 3.2 Excluded or Future
+ └ bookmark _1p525csn58qk
+@range [71–74] &a2
+[71 #000000BE] Pet Journal, service ratings/reviews and owner-submitted service corrections.
+[72 #000000BF] Provider accounts, provider portal, online booking or clinic integration.
+[73 #000000C0] FCM push notifications, Google Maps integration and offline write/synchronisation.
+[74 #000000C1] Mandatory OCR or AI document analysis; OCR is optional only if time permits.
+[75 #000000C2 &a9] iOS, multilingual interface, admin mobile access, AI diagnosis/treatment, telemedicine, payments, wearables and automatic health monitoring.
+[76 #000000C3 @Heading1 &1736] 4. Functional Requirements
+ └ bookmark _18fg4wcu6ba8
+[77 #000000C4 &a11] All requirements below are MVP unless marked Optional or Future. IDs should be retained when preparing test cases.
+[78 #000000C5 @Heading2 &2f55] 4.1 Authentication and Account Management
+ └ bookmark _1jndkaf38jjh
+[79 table 13×3 cols=102.75pt/319.5pt/75pt style=Table7 align=center w=497.25pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3} c3[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | ID | Requirement | Priority
+   └ c1 &a8 &a5 · c2 &a8 &a5 · c3 &a8 &a5
+  r2 | FR-AUTH-01 | Allow pet owners to register with email/password. | MVP
+  r3 | FR-AUTH-02 | Support Google Sign-In for pet owners. | MVP
+  r4 | FR-AUTH-03 | Support email verification and password reset. | MVP
+  r5 | FR-AUTH-04 | Maintain secure authenticated sessions and provide logout. | MVP
+  r6 | FR-AUTH-05 | Use email as an account identifier; display name is not an identifier. | MVP
+  r7 | FR-AUTH-06 | Generate a temporary pet-themed nickname if the display name is blank; allow later editing. | MVP
+  r8 | FR-AUTH-07 | Profile supports display name, photo, phone, password change for password accounts, email viewing, logout and account deletion. | MVP
+  r9 | FR-AUTH-08 | Require confirmation and appropriate re-authentication/verification for account deletion. | MVP
+  r10 | FR-AUTH-09 | Permanently delete account, pets, basic pet profile information, schedules/history, records, attachments and associated cache. | MVP
+  r11 | FR-AUTH-10 | Admin accounts are manually created/authorised by the development team through Supabase; no public admin registration. | MVP
+  r12 | FR-AUTH-11 | Admin login supports email/password and Google; Google authentication alone does not grant admin privileges. | MVP
+  r13 | FR-AUTH-12 | Only the development team activates/deactivates admin accounts through Supabase. | MVP
+[80 #000000ED &a11]
+[81 #000000EE @Heading2 &2f55] 4.2 Pet Profile Management
+ └ bookmark _60quwdowouta
+[82 table 12×3 cols=83.25pt/340.5pt/73.5pt style=Table8 align=center w=497.25pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3} c3[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | ID | Requirement | Priority
+   └ c1 &a8 &a5 · c2 &a8 &a5 · c3 &a8 &a5
+  r2 | FR-PET-01 | Allow a pet owner to create, view, edit and delete multiple pet profiles. | MVP
+  r3 | FR-PET-02 | Require pet name and species (Dog or Cat). | MVP
+  r4 | FR-PET-03 | Optional fields: breed, birth date/estimated age, gender, one profile photo and additional notes; weight tracking is excluded from MVP. | MVP
+   └ c2 &a5
+  r5 | FR-PET-04 | Breed uses a predefined list plus Other/custom value; breed may be unknown. | MVP
+  r6 | FR-PET-05 | Birth information supports exact date, estimated age or unknown. | MVP
+  r7 | FR-PET-06 | Gender supports Male, Female or Unknown. | MVP
+  r8 | FR-PET-07 | Record weight in kg with dated entries; allow viewing, editing and deleting incorrect entries. | Future
+   └ c3 &a5
+  r9 | FR-PET-08 | Show latest weight as current weight; load basic pet profile information progressively. | Future
+   └ c3 &a5
+  r10 | FR-PET-09 | Allow camera/device upload, replace and remove one pet photo; compress before Supabase Storage upload. | MVP
+  r11 | FR-PET-10 | Confirm permanent pet deletion and remove associated schedules, reminders, records, documents and photos. | MVP
+  r12 | FR-PET-11 | Keep species model extensible, although Dog and Cat are the only MVP choices. | MVP
+[83 #00000113 &a11]
+[84 #00000114 @Heading2 &2f55] 4.3 Care Scheduler
+ └ bookmark _92nhu3swarq4
+[85 table 16×3 cols=90.75pt/334.5pt/72pt style=Table9 align=center w=497.25pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3} c3[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | ID | Requirement | Priority
+   └ c1 &a8 &a5 · c2 &a8 &a5 · c3 &a8 &a5
+  r2 | FR-SCH-01 | Provide Feeding, Grooming/Bathing, Medication, Exercise/Walking and General Care activity types. | MVP
+  r3 | FR-SCH-02 | Allow user-created custom activity types. | MVP
+  r4 | FR-SCH-03 | Each activity is linked to a pet and includes name, date/time and recurrence settings. | MVP
+  r5 | FR-SCH-04 | Support one-time and daily, weekly or monthly recurring activities. | MVP
+  r6 | FR-SCH-05 | Recurring schedules have no automatic end date and continue until manually deleted. | MVP
+  r7 | FR-SCH-06 | Allow each occurrence to be marked Completed, Missed or Skipped. | MVP
+  r8 | FR-SCH-07 | Do not request a status-change note in MVP. | MVP
+  r9 | FR-SCH-08 | General care activities may include optional short notes. | MVP
+  r10 | FR-SCH-09 | Medication activity includes medication name, date/time, recurrence and optional short notes; dosage, units and treatment duration are excluded. | MVP
+  r11 | FR-SCH-10 | Provide chronological list view and filters by pet and Upcoming/Completed/Missed/Skipped status. | MVP
+  r12 | FR-SCH-11 | Show care history newest first, grouped by date with expandable groups and progressive loading. | MVP
+  r13 | FR-SCH-12 | Recurring edit choices: this occurrence only; this and future; all occurrences. | MVP
+  r14 | FR-SCH-13 | Recurring delete choices: this occurrence only; this and future; all occurrences. | MVP
+  r15 | FR-SCH-14 | Reminder timing: scheduled time, 10 minutes before or 30 minutes before. | MVP
+  r16 | FR-SCH-15 | Dismissing a notification does not change activity status. | MVP
+[86 #00000145 &a11]
+[87 #00000146 @Heading2 &2f55] 4.4 Appointment and Vaccination Records
+ └ bookmark _k63zq9avt025
+[88 table 12×3 cols=82.5pt/345.75pt/69pt style=Table10 align=center w=497.25pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3} c3[&a7]{&a5;align=both;line=1.15x}]
+ └ tblGridChange was --raw
+  r1 | ID | Requirement | Priority
+   └ c1 &a8 &a5 · c2 &a8 &a5 · c3 &a8
+  r2 | FR-REC-01 | Appointments support create, view, edit, cancel and delete. | Future
+  r3 | FR-REC-02 | Appointment fields: pet, veterinary clinic name, appointment date, appointment time and purpose. | Future
+  r4 | FR-REC-03 | Appointment statuses: Upcoming, Confirmed, Completed, Cancelled and Missed; owner updates status. | Future
+  r5 | FR-REC-04 | Appointment history is newest first and filterable by pet. | Future
+  r6 | FR-REC-05 | Load the latest 20 appointments first, then older records progressively. | Future
+  r7 | FR-REC-06 | Provide local appointment reminders. | Future
+  r8 | FR-REC-07 | Vaccination fields: pet, vaccination name, vaccination date and optional next vaccination date. | Future
+  r9 | FR-REC-08 | Vaccination history is newest first, progressively loaded and filterable by pet. | Future
+  r10 | FR-REC-09 | Vaccination reminder timing: 7 days, 3 days, 1 day before or on the date; user may disable it. | Future
+  r11 | FR-REC-10 | Changing next vaccination date reschedules reminder; deleting record cancels reminder. | Future
+  r12 | FR-REC-11 | Appointment form excludes contact number and extra notes; vaccination form excludes clinic name and extra notes. | Future
+[89 #0000016B &a11]
+[90 #0000016C @Heading2 &2f55] 4.5 File Attachments and Submission
+ └ bookmark _tno62jshhcb2
+[91 table 9×3 cols=78.75pt/352.5pt/66pt style=Table11 align=center w=497.25pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a5;align=both;line=1.15x} c3[&a7]{&a5;align=both;line=1.15x}]
+ └ tblGridChange was --raw
+  r1 | ID | Requirement | Priority
+   └ c1 &a8 &a5 · c2 &a8 · c3 &a8
+  r2 | FR-FILE-01 | Support camera capture and selecting an existing image for a pet profile photo. | MVP
+  r3 | FR-FILE-02 | Support JPG, JPEG and PNG pet profile photos. | MVP
+  r4 | FR-FILE-03 | Validate image size and compress pet photos before upload. | MVP
+  r5 | FR-FILE-04 | Allow one profile photo per pet. | MVP
+  r6 | FR-FILE-05 | Validate image type/size, compress images, show upload progress and allow preview/removal. | MVP
+  r7 | FR-FILE-06 | Store pet profile photos securely in Supabase Storage and associate them with the relevant pet. | MVP
+  r8 | FR-FILE-07 | Document OCR is excluded from the MVP. | Future
+  r9 | FR-FILE-08 | Manual pet-profile entry and photo upload are required; document upload and OCR are excluded. | MVP
+[92 #00000188 &a11]
+[93 #00000189 @Heading2 &2f55] 4.6 Nearby Pet Services / Explore
+ └ bookmark _2oj1sdw3165t
+[94 table 21×3 cols=81pt/351pt/65.25pt style=Table12 align=center w=497.25pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3} c3[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | ID | Requirement | Priority
+   └ c1 &a8 &a5 · c2 &a8 &a5 · c3 &a8 &a5
+  r2 | FR-EXP-01 | Provide veterinary clinics, pet shops, grooming centres, boarding/pet hotels and pet parks/pet-friendly facilities. | MVP
+  r3 | FR-EXP-02 | Provide both list view and map view. | MVP
+  r4 | FR-EXP-03 | Map view shows service pins; selecting a pin displays basic service information. | MVP
+  r5 | FR-EXP-04 | Request GPS permission only for location-aware functions; do not continuously track users. | MVP
+  r6 | FR-EXP-05 | If GPS is denied, allow browsing and manual Sarawak town/city selection. | MVP
+  r7 | FR-EXP-06 | Manual location selection uses a predefined town/city list; no manual address entry. | MVP
+  r8 | FR-EXP-07 | Filter by category, location and service name. | MVP
+  r9 | FR-EXP-08 | Sort by nearest, alphabetical A–Z or admin-recommended. | MVP
+  r10 | FR-EXP-09 | Nearest uses GPS when available or selected town/city as fallback. | MVP
+  r11 | FR-EXP-10 | Do not provide a separate distance-radius filter in MVP. | MVP
+  r12 | FR-EXP-11 | Listing details: name, category, address, phone, hours, map location/directions, description and website/social links where available. | MVP
+  r13 | FR-EXP-12 | Listings are text-based; no cover images or galleries in MVP. | MVP
+  r14 | FR-EXP-13 | Available actions: call, WhatsApp, website and social links; hide unavailable actions. | MVP
+  r15 | FR-EXP-14 | Directions open an external map application. | MVP
+  r16 | FR-EXP-15 | Load first 10 listings, then load more progressively on scroll. | MVP
+  r17 | FR-EXP-16 | Default sort is nearest when location is available; otherwise admin-recommended. | MVP
+  r18 | FR-EXP-17 | Administrators manually collect, maintain and publish listings; owner suggestions are future work. | MVP
+  r19 | FR-EXP-18 | Target coverage is Sarawak-wide, but full coverage in every town is not guaranteed at launch. | MVP
+  r20 | FR-EXP-19 | Do not display a verified badge or last-updated date. | MVP
+  r21 | FR-EXP-20 | Use OpenStreetMap with flutter_map and a permitted tile provider; Google Maps is deferred. | MVP
+[95 #000001C9 &a11]
+[96 #000001CA @Heading2 &2f55] 4.7 Reminders and Notification Centre
+ └ bookmark _q09eibrpya3
+[97 table 12×3 cols=80.25pt/351.75pt/65.25pt style=Table13 align=center w=497.25pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3} c3[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | ID | Requirement | Priority
+   └ c1 &a8 &a5 · c2 &a8 &a5 · c3 &a8 &a5
+  r2 | FR-NOT-01 | Use flutter_local_notifications for scheduled local reminders. | MVP
+  r3 | FR-NOT-02 | Schedule local reminders for daily-care activities. | MVP
+   └ c2 &a5
+  r4 | FR-NOT-03 | Allow users to enable or disable daily-care reminders. | MVP
+   └ c2 &a5
+  r5 | FR-NOT-04 | Mobile notification history retains latest 30 days; older entries are automatically removed. | MVP
+  r6 | FR-NOT-05 | History item shows title, message and date/time and opens related activity/record. | MVP
+  r7 | FR-NOT-06 | No read/unread tracking or individual notification deletion in mobile MVP. | MVP
+  r8 | FR-NOT-07 | General care alert shows pet and activity; tapping opens in-app details with scheduled time and optional notes. | MVP
+  r9 | FR-NOT-08 | Medication alert shows pet, medication name and optional short notes. | MVP
+  r10 | FR-NOT-09 | Notification opens relevant detail in app; status changes occur in app, not via quick action. | MVP
+  r11 | FR-NOT-10 | No snooze or notification quick-action buttons. | MVP
+  r12 | FR-NOT-11 | Firebase Cloud Messaging push notifications are excluded. | Future
+[98 #000001EF &a11]
+[99 #000001F0 @Heading2 &2f55] 4.8 Dashboard, Navigation and Offline Cache
+ └ bookmark _ifw3vdt09qap
+[100 table 13×3 cols=93pt/337.5pt/66.75pt style=Table14 align=center w=497.25pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3} c3[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | ID | Requirement | Priority
+   └ c1 &a8 &a5 · c2 &a8 &a5 · c3 &a8 &a5
+  r2 | FR-DASH-01 | Home shows welcome/display name, today's care activities, upcoming reminders and quick-access shortcuts. | MVP
+   └ c2 &a5
+  r3 | FR-DASH-02 | Bottom navigation: Home, Scheduler, Services and Profile. | MVP
+  r4 | FR-DASH-03 | Home top-right icons: Notification and Profile; Settings is inside Profile. | MVP
+  r5 | FR-DASH-04 | MVP interface language is English; BM and Chinese are future enhancements. | MVP
+  r6 | FR-OFF-01 | Use SQLite via sqflite to cache previously loaded pet profiles, care schedules and service listings. | MVP
+  r7 | FR-OFF-02 | Offline access is read-only; create/edit/delete require internet. | MVP
+  r8 | FR-OFF-03 | Cache previously loaded pet profiles, care schedules/history and service listings. | MVP
+   └ c2 &a5
+  r9 | FR-OFF-04 | Cached data expires after seven days. | MVP
+  r10 | FR-OFF-05 | Refresh relevant cached data automatically when connectivity returns and support pull-to-refresh. | MVP
+  r11 | FR-OFF-06 | Use connectivity_plus for connectivity changes and handle failed requests separately. | MVP
+  r12 | FR-OFF-07 | Cache is account-scoped; after logout it may remain until expiry but must not be visible to another account. | MVP
+  r13 | FR-OFF-08 | Account deletion clears associated local cache. | MVP
+[101 #00000218 &a11]
+[102 #00000219 @Heading2 &2f55] 4.9 Web Admin Panel
+ └ bookmark _g49ph14naqv0
+[103 table 22×3 cols=87.75pt/343.5pt/66pt style=Table15 align=center w=497.25pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3} c3[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | ID | Requirement | Priority
+   └ c1 &a8 &a5 · c2 &a8 &a5 · c3 &a8 &a5
+  r2 | FR-ADM-01 | Build Admin Panel with React and Material UI using responsive desktop sidebar/collapsible small-screen navigation. | MVP
+  r3 | FR-ADM-02 | Use Supabase Auth and role-based access; only pre-authorised administrators may access the panel. | MVP
+  r4 | FR-ADM-03 | Dashboard summary: total users, pets and service listings. | MVP
+   └ c2 &a5
+  r5 | FR-ADM-04 | Dashboard charts: user registration trend (line) and popular service categories (bar). | MVP
+  r6 | FR-ADM-05 | Dashboard date filters: Today, Last 7 Days, Last 30 Days, This Month and All Time. | MVP
+  r7 | FR-ADM-06 | User management: view/search users; filter by account status and registration date; activate/deactivate pet-owner accounts. | MVP
+  r8 | FR-ADM-07 | Show user registered pets and account registration date. | MVP
+  r9 | FR-ADM-08 | Admin pet access is view-only; admins cannot edit/delete pet profiles. | MVP
+  r10 | FR-ADM-09 | Service management: add, view, edit, delete and deactivate listings; inactive listings are hidden from Explore. | MVP
+  r11 | FR-ADM-10 | Required listing fields: service name, category, town/city and address. | MVP
+  r12 | FR-ADM-11 | Optional listing fields: phone, WhatsApp, hours, description, coordinates, website and social links. | MVP
+  r13 | FR-ADM-12 | Manage categories with add/view/edit/deactivate/delete; prevent deletion while listings depend on category. | MVP
+  r14 | FR-ADM-13 | Manage locations with add/view/edit/coordinates/deactivate/delete; prevent deletion while listings depend on location. | MVP
+  r15 | FR-ADM-14 | Initial categories are the five service categories defined in FR-EXP-01. | MVP
+  r16 | FR-ADM-15 | Reports cover user, pet and service statistics, registration trends, popular categories and service distribution by town/city. | MVP
+   └ c2 &a5
+  r17 | FR-ADM-16 | Export individual or combined CSV reports; date-range filter applies where relevant. | MVP
+  r18 | FR-ADM-17 | Admin tables use pagination with 10 records per page. | MVP
+  r19 | FR-ADM-18 | Top-nav notification bell/dropdown shows new user registrations and newly added service listings. | MVP
+  r20 | FR-ADM-19 | Admin notifications retained 7 days; show title, short description and date/time; no read/unread, sound or navigation action; click previews only. | MVP
+  r21 | FR-ADM-20 | Admin session expires after 60 minutes of inactivity; manual logout available. | MVP
+  r22 | FR-ADM-21 | Admin accounts are created/activated/deactivated by development team through Supabase, not through the panel. | MVP
+[104 #0000025C &a11]
+[105 #0000025D @Heading1 &1736] 5. External Interface Requirements
+ └ bookmark _rg1lp09hrapj
+[106 #0000025E @Heading2 &2f55] 5.1 UI and Accessibility
+ └ bookmark _1s1h3frjz3jf
+@range [107–109] &a2
+[107 #0000025F] Mobile bottom tabs: Home, Scheduler, Services and Profile; Home has Notification and Profile icons.
+[108 #00000260] Explore switches between list and map; service listings are text-based with available contact actions.
+[109 #00000261] Admin panel uses responsive navigation, dashboard cards/charts, management tables and forms.
+[110 #00000262 &a9] Accessibility: readable consistent text, sufficient contrast, clearly labelled buttons/icons, touch-friendly controls and status cues not relying on colour alone.
+[111 #00000263 @Heading2 &2f55] 5.2 Software Interfaces
+ └ bookmark _rc42l3fj78df
+[112 table 11×2 cols=177.75pt/318.75pt style=Table16 align=center w=496.5pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | Interface | Purpose
+   └ c1 &a8 &a5 · c2 &a8 &a5
+  r2 | Supabase Auth | Email/password, Google Sign-In and session/token management.
+  r3 | Supabase PostgreSQL | Primary persistent application database.
+  r4 | Supabase Storage | Pet profile photos.
+  r5 | Supabase Edge Functions | Sensitive server-side operations where required.
+  r6 | SQLite / sqflite | Read-only cache for previously loaded information.
+  r7 | flutter_local_notifications | Scheduled local reminders.
+  r8 | connectivity_plus | Connectivity-change detection; network failures still handled.
+  r9 | flutter_map + OpenStreetMap | In-app map pins; tile provider to be selected.
+  r10 | External map app | Directions/navigation from a service listing.
+  r11 | React + Material UI | Web Admin Panel frontend.
+[113 #0000027A &a11]
+[114 #0000027B @Heading2 &2f55] 5.3 Device Permissions
+ └ bookmark _hr1q3wz5pdqq
+@range [115–117] &a2
+[115 #0000027C] Camera and media access for pet profile photos.
+[116 #0000027D] Location permission requested contextually for GPS-based Explore.
+[117 #0000027E] Notification permission and Android scheduling behaviour handled for local reminders.
+[118 #0000027F &a9] Target Android 8.0/API 26+ and test against 2 GB RAM target.
+[119 #00000280 @Heading1 &1736] 6. Conceptual Data Requirements
+ └ bookmark _gi0281diy22h
+[120 #00000281 &a11] This entity inventory is conceptual; exact columns, keys, indexes, enums and normalisation must be finalised in the database design.
+[121 table 14×2 cols=153pt/343.5pt style=Table17 align=center w=496.5pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | Entity | Purpose and relationship
+   └ c1 &a8 &a5 · c2 &a8 &a5
+  r2 | User/Profile | Supabase Auth identity and profile details; one owner has multiple pets.
+  r3 | Pet | Belongs to one owner; name, species, breed, birth, gender, notes and photo reference.
+  r4 | PetWeightEntry | Future enhancement; not included in the MVP.
+   └ c2 &a5
+  r5 | CareActivity/Schedule | Pet-linked activity, date/time, recurrence and optional creation notes.
+  r6 | CareOccurrence/Status | Occurrence-level Completed/Missed/Skipped state; supports per-occurrence recurrence edits.
+  r7 | Appointment | Future enhancement; not included in the MVP.
+   └ c2 &a5
+  r8 | VaccinationRecord | Future enhancement; not included in the MVP.
+   └ c2 &a5
+  r9 | RecordAttachment | Excluded from the MVP; pet profile photos use secure Storage.
+   └ c2 &a5
+  r10 | PetService | Listing details, category, town/city, address, optional contacts/hours/coordinates/links and active state.
+  r11 | ServiceCategory | Five initial service categories and admin-managed category state.
+  r12 | Location | Supported town/city values and map coordinates.
+  r13 | MobileNotificationHistory | Title/message/time and related activity or record reference.
+  r14 | AdminNotification | Admin event title/description/time with seven-day retention.
+[122 #0000029E &a11]
+[123 #0000029F @Heading2 &2f55] 6.1 Ownership and Retention
+ └ bookmark _an0tqpju2ffh
+@range [124–127] &a2
+[124 #000002A0] Each pet belongs to one owner; daily-care schedules and occurrences belong to a pet.
+[125 #000002A1] Pet profile photos must follow database and Storage access policies.
+[126 #000002A2] Mobile notification history: 30 days; admin notification history: 7 days; SQLite cache: 7 days.
+[127 #000002A3] Deleting a pet removes associated schedules, reminders and profile photos.
+[128 #000002A4 &a9] Deleting an account removes associated account/pet data and local cache; implement dependent record and Storage cleanup.
+[129 #000002A5 @Heading1 &1736] 7. Non-Functional Requirements
+ └ bookmark _4acxxtqvcz6k
+[130 table 16×3 cols=96.75pt/332.25pt/68.25pt style=Table18 align=center w=497.25pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3} c3[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | ID | Requirement | Priority
+   └ c1 &a8 &a5 · c2 &a8 &a5 · c3 &a8 &a5
+  r2 | NFR-PERF-01 | Cold app launch target: within 8 seconds on the agreed lower-end test device. | Target
+  r3 | NFR-PERF-02 | Normal screen navigation target: within 3 seconds under normal test conditions. | Target
+  r4 | NFR-PERF-03 | Cached data loading target: within 3 seconds. | Target
+  r5 | NFR-PERF-04 | Compress images and load images progressively; long lists/history use progressive loading or pagination. | MVP
+  r6 | NFR-PERF-05 | Avoid unnecessary animations, continuous GPS tracking and unnecessary background work. | MVP
+  r7 | NFR-REL-01 | No frequent crashes during normal tested usage; record test conditions and defects. | MVP
+  r8 | NFR-SEC-01 | RLS enforces owner-only access to private pet-owner data. | MVP
+  r9 | NFR-SEC-02 | Admin permissions are enforced by backend/database policies, not only UI visibility. | MVP
+  r10 | NFR-SEC-03 | Never embed Supabase service-role key in Flutter or browser clients. | MVP
+  r11 | NFR-SEC-04 | Protect uploaded files using appropriate Storage policies. | MVP
+  r12 | NFR-SEC-05 | Handle sessions and account-specific local cache safely on logout/deletion. | MVP
+  r13 | NFR-PRIV-01 | Collect only necessary information and request location only when relevant. | MVP
+  r14 | NFR-USE-01 | Use English in MVP and provide readable, accessible controls. | MVP
+  r15 | NFR-MAINT-01 | Use MVVM/repository separation between UI, state/business logic and data access. | MVP
+  r16 | NFR-COMP-01 | Support Android 8.0/API 26+; 2 GB RAM is the minimum device target for testing. | Target
+[131 #000002D6 &a11]
+[132 #000002D7 @Heading2 &2f55] 7.1 Performance Measurement
+ └ bookmark _ebbr07fqdiny
+[133 #000002D8 &a11] Timing values are initial engineering targets, not values mandated by the assignment. Record device model, Android version, RAM, network condition, cold/warm launch state, dataset size and measured results. Revise targets only with test evidence and team agreement.
+[134 #000002D9 @Heading1 &1736] 8. System Architecture
+ └ bookmark _kyp99r2oa2rv
+[135 table 8×2 cols=149.25pt/347.25pt style=Table19 align=center w=496.5pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | Layer | Responsibility
+   └ c1 &a8 &a5 · c2 &a8 &a5
+  r2 | Flutter Views | Screens, widgets, forms, navigation and accessible UI.
+  r3 | ViewModels + Riverpod | Screen state, user actions, validation orchestration and dependency/state management.
+  r4 | Repositories | Abstract data access and select Supabase or SQLite cache according to connectivity and operation.
+  r5 | Supabase client | Normal authenticated data operations subject to RLS.
+  r6 | Supabase backend | Auth, PostgreSQL, Storage, RLS and Edge Functions for sensitive operations.
+  r7 | SQLite cache | Previously loaded data for read-only offline viewing.
+  r8 | React Admin Panel | Material UI admin client sharing Supabase backend and role policies.
+[136 #000002EA &a11]
+[137 #000002EB @Heading2 &2f55] 8.1 Security Architecture Rules
+ └ bookmark _7ae2gb7eqb6p
+@range [138–141] &a2
+[138 #000002EC] Use direct Supabase client for ordinary authenticated operations subject to RLS.
+[139 #000002ED] Use Edge Functions for sensitive server-side operations when appropriate.
+[140 #000002EE] Do not ship service-role key to either client.
+[141 #000002EF] RLS separates owner data by authenticated user identity and enforces administrator-only operations.
+[142 #000002F0 &a9] UI role checks do not replace backend authorisation.
+[143 #000002F1 @Heading2 &2f55] 8.2 Conceptual Data Flow
+ └ bookmark _fs87hfxxwpdk
+[144 #000002F2 &a11 font="Arial Unicode MS"] Flutter Views → ViewModels/Riverpod → Repositories ↔ Supabase (Auth, PostgreSQL, Storage, Edge Functions). Repositories also read/write the SQLite cache for offline viewing. React Admin Panel ↔ the same Supabase backend, with administrator policies.
+[145 #000002F3 @Heading1 &1736] 9. Key Workflows
+ └ bookmark _kyyqk1p895go
+[146 #000002F4 @Heading2 &2f55] 9.1 Online/Offline Read
+ └ bookmark _wbs41jl04fnv
+@range [147–150] &a10
+[147 #000002F5] User opens a supported screen.
+[148 #000002F6] Repository checks cache and network availability.
+[149 #000002F7] If online, fetch relevant data from Supabase and update local cache.
+[150 #000002F8] If offline, show unexpired cached data in read-only mode.
+[151 #000002F9 &a11;indL=18pt;list=2.L0] When connectivity returns, refresh relevant data automatically; pull-to-refresh is also available.
+[152 #000002FA @Heading2 &2f55] 9.2 Explore and Location
+ └ bookmark _77ivjs3y1sql
+@range [153–157] &a10
+[153 #000002FB] User opens Explore and chooses List View or Map View.
+[154 #000002FC] If permission is granted, use GPS for the location-aware task.
+[155 #000002FD] If denied/unavailable, allow town/city selection from the predefined Sarawak list.
+[156 #000002FE] Filter by category, location and service name; sort by nearest, A–Z or admin-recommended.
+[157 #000002FF] Map pins show service locations; selecting a pin displays basic information; directions open externally.
+[158 #00000300 @Heading2 &2f55] 9.3 Recurring Care
+ └ bookmark _kfhmy4t9q4jp
+@range [159–161] &a10
+[159 #00000301] User creates pet-linked activity and selects one-time or daily/weekly/monthly recurrence.
+[160 #00000302] App schedules local reminders according to chosen reminder timing.
+[161 #00000303] Each occurrence can be marked Completed, Missed or Skipped.
+[162 #00000304 &a11;indL=18pt;list=2.L0] Editing/deleting a recurring activity requires choosing this occurrence, this and future, or all occurrences.
+[163 #00000305 @Heading1 &1736] 10. Acceptance Criteria and Test Coverage
+ └ bookmark _x1e71ggj3r37
+[164 table 13×2 cols=144.75pt/351.75pt style=Table20 align=center w=496.5pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | Area | Minimum evidence
+   └ c1 &a8 &a5 · c2 &a8 &a5
+  r2 | Authentication | Email/password and Google login; verification/reset; owner/admin separation; logout.
+  r3 | Dashboard/architecture | Reactive dashboard using agreed MVVM/Riverpod structure.
+  r4 | Location-aware | GPS nearest sorting and map pins; manual town/city fallback; external directions.
+  r5 | Interactive submission | Validated forms; camera/gallery/file selection; file type/size checks; upload progress.
+  r6 | Offline caching | Cached data visible offline; writes blocked offline; expiry and reconnect refresh tested.
+  r7 | Notifications | Scheduled local reminders; tapping opens relevant in-app details.
+  r8 | Pet management | Multiple pets, CRUD, basic pet profile information and deletion behaviour.
+  r9 | Scheduler | One-time/recurring activities, occurrence status, recurrence edit/delete scope and history.
+  r10 | Records | Appointment/vaccination management, reminders, ordering, filters and attachments.
+  r11 | Explore | Five categories, list/map toggle, filters/sorting, GPS/manual location and contact actions.
+  r12 | Admin Panel | Authorised login, dashboard, user status, view-only pets, listing/category/location management, CSV.
+  r13 | Low-end performance | Record launch, navigation, cache loading, stability and image handling on lower-end Android.
+[165 #00000320 &a11]
+[166 #00000321 @Heading2 &2f55] 10.1 Test Conditions
+ └ bookmark _q0qalg8acgqg
+@range [167–170] &a12
+[167 #00000322] Test Android 8.0/API 26+ and the 2 GB RAM target where feasible.
+[168 #00000323] Test GPS permission granted and denied; online, offline and intermittent connectivity.
+[169 #00000324] Test multiple pets and sufficient records to exercise progressive loading.
+[170 #00000325] Test owner-to-owner isolation and administrator permissions.
+[171 #00000326 after=2pt;align=left;indL=18pt;list=1.L0] Test attachment type/size limits and cleanup of associated Storage objects.
+[172 #00000327 @Heading1 &1736] 11. Risks and Mitigations
+ └ bookmark _thwazlgc0m58
+[173 table 9×2 cols=150pt/346.5pt style=Table21 align=center w=496.5pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | Risk / constraint | Mitigation
+   └ c1 &a8 &a5 · c2 &a8 &a5
+  r2 | Low-end performance | Compress images, progressive loading, minimal animations/background work, map on demand and lower-spec testing.
+  r3 | Outdated service data | Admin-maintained directory; no verification badge or last-updated date in MVP; coverage not guaranteed everywhere.
+  r4 | GPS denied/unavailable | Manual town/city selection; browsing remains available.
+  r5 | Map tile cost/policy | Select a tile provider whose terms permit the project use; OSM data is not unlimited tile hosting.
+  r6 | Privacy/access control | RLS, role policies, secure Storage, account-scoped cache and deletion handling.
+  r7 | Incorrect reminder dates | Dates are user-entered; reminders are organisational only, not veterinary advice.
+  r8 | Package compatibility | Validate package versions and Android permission behaviour early.
+  r9 | Scope creep | Keep journal, reviews, push, OCR, Google Maps and provider accounts outside MVP.
+[174 #0000033A &a11]
+[175 #0000033B @Heading1 &1736] 12. Open Decisions and Validation Items
+ └ bookmark _2060ghv3dm5f
+@range [176–186] &a2
+[176 #0000033C] Choose a compliant OpenStreetMap tile provider and decide how service coordinates/town locations are searched.
+[177 #0000033D] Confirm the predefined Sarawak town/city catalogue and how town-level coordinates are used for nearest sorting when GPS is unavailable.
+[178 #0000033E] Finalise Supabase schema, foreign keys, RLS policies, Storage buckets and Edge Function boundaries; test role separation.
+[179 #0000033F] Validate the shared-device privacy implications of retaining account-scoped cache for up to seven days after logout.
+[180 #00000340] Design recurrence storage/materialisation so this-only, future and all-occurrence edits/deletions behave correctly.
+[181 #00000341] Validate Android notification permission, exact-alarm behaviour where relevant, time zones, recurrence rescheduling and reboot behaviour.
+[182 #00000342] Confirm pet-photo upload size limits, compression behaviour and Storage access policies.
+[183 #00000343] Confirm what event source triggers admin notifications for newly added service listings.
+[184 #00000344] Define how deactivated pet-owner accounts are prevented from signing in/accessing data and whether existing sessions are revoked.
+[185 #00000345] Define date fields and counting rules used by each CSV report.
+[186 #00000346] Choose the actual lower-end Android test device and reproducible performance measurement conditions.
+[187 #00000347 &a9] Confirm account deletion cascade, Storage cleanup, retention obligations and failure recovery.
+[188 #00000348 @Heading1 &1736] 13. Traceability to the Six MAD Essential Features
+ └ bookmark _dhatpz9eqop3
+[189 table 7×2 cols=248.4pt/248.4pt style=Table22 align=center w=496.8pt borders=top:0.5pt+left:0.5pt+bottom:0.5pt+right:0.5pt+insideH:0.5pt+insideV:0.5pt layout=fixed look=0400 cellr:&Arial row: c1[&a7]{&a3} c2[&a7]{&a3}]
+ └ tblGridChange was --raw
+  r1 | Assignment feature | PawPal implementation
+   └ c1 &a8 &a5 · c2 &a8 &a5
+  r2 | Secure Authentication System (token management, login/registration API) | FR-AUTH-01 to FR-AUTH-12; NFR-SEC-01 to NFR-SEC-05.
+  r3 | MVVM/BLoC Dashboard (reactive UI from API endpoints) | MVVM + Riverpod; FR-DASH-01 to FR-DASH-06; Section 8.
+  r4 | Location-Aware Feature (GPS mapping, nearest facility locator) | FR-EXP-02 to FR-EXP-10 and FR-EXP-14; GPS/manual fallback, map pins and nearest sorting.
+  r5 | Interactive Data Submission (camera/gallery uploads, validation) | FR-FILE-01 to FR-FILE-08; validated forms and secure uploads.
+  r6 | Local Offline Caching (SQLite/local storage) | FR-OFF-01 to FR-OFF-08; SQLite read-only cache.
+  r7 | Asynchronous Notifications (push/local alerts or toast) | FR-NOT-01 to FR-NOT-11; scheduled local reminders.
+[190 #00000357 &a11]
+[191 #00000358 @Heading1 -b] (pgbr)
+ └ bookmark _t7o6bbyiga1n
+[192 #00000359 @Heading1 &1736] 14. Assignment Alignment and AI-Use Caution
+ └ bookmark _q85zxysv4m3
+[193 #0000035A &a11] This draft is based on the team's recorded PawPal decisions, the uploaded CSS3344 Mobile Application Development brief, the uploaded CSS3453 IT Project Management brief and the PawPal Project Concept & Planning Summary.
+@range [194–196] &a2
+[194 #0000035B] CSS3344 brief: Flutter Android app, compulsory Web Admin Backend, all six essential features, technical report, public GitHub repository, APK and designated-drive submission. Its marking breakdown includes UI/UX, production readiness/backend logic, technical report, Web Admin Panel, weekly progress updates and peer evaluation.
+[195 #0000035C] CSS3453 brief: group portfolio of 35–50 pages excluding appendices, including business case, literature review (8–12 sources; at least three existing solutions; maximum five pages excluding references), project management plan, execution record, control report/risk addendum and closure report/reflection. A separate individual reflective journal is also required.
+[196 #0000035D] CSS3453 AI-use restriction: the brief permits AI only for grammar checking, formatting or idea generation; it prohibits AI-generated project content, analysis, calculations, diagrams and personal reflection for submission. Any permitted AI assistance must be declared as specified by the brief. This SRS is a requirements-planning aid; ask the lecturer whether/how it may be used in assessed submissions and ensure assessed content is authored by the group in compliance with the brief.
+[197 #0000035E &a9] CSS3453 Week 8 Risk Card: treat the assigned event as real for the project-management plan. The brief explicitly says not to change CSS3344 app requirements because of the simulated risk event.
+[198 #0000035F @Heading1 &1736] Appendix A – MVP Checklist
+ └ bookmark _y9d9zodkjml4
+@range [199–209] &a2
+[199 #00000360] ☐  Authentication and account management
+[200 #00000361] ☐  Pet profiles and basic pet profile information
+[201 #00000362] ☐  Care scheduler and recurring activity tracking
+[202 #00000363] ☐  Appointment records and reminders
+[203 #00000364] ☐  Vaccination records and reminders
+[204 #00000365] ☐  Record attachments (manual entry; OCR optional)
+[205 #00000366] ☐  Explore list + map
+[206 #00000367] ☐  Local reminders and notification history
+[207 #00000368] ☐  SQLite offline cache
+[208 #00000369] ☐  React Web Admin Panel
+[209 #0000036A] ☐  Admin reports and CSV export
+[210 #0000036B &a11;indL=18pt;list=1.L0] ☐  Low-end Android performance and accessibility
+[211 #0000036C @Heading1 &1736] Appendix B – Explicitly Not in MVP
+ └ bookmark _3pri8t67d96l
+@range [212–215] &a2
+[212 #0000036D] Pet Journal; ratings/reviews; owner-submitted service corrections.
+[213 #0000036E] Provider accounts/portal; online booking; clinic integrations.
+[214 #0000036F] FCM push notifications; Google Maps; mandatory OCR; AI document analysis.
+[215 #00000370] Offline writes/synchronisation; iOS; multilingual UI; admin mobile app.
+[216 #00000371 &a9] AI diagnosis/treatment, telemedicine, payments, wearables and automatic health monitoring.
+[217 #00000372 empty]
+@sec [0-218] 612ptx792pt margin=50.4pt/57.6pt/50.4pt/57.6pt pgnum=decimal@1
+@skip present but not rendered (named for totality; check --raw if layout puzzles): bookmarkStart@colFirst, bookmarkStart@colLast, docPartGallery, docPartObj, docPartUnique, fldChar@fldCharType, hyperlink@anchor, lvl@ilvl, numFmt, pgMar@footer, pgMar@header, pgSz@orient, tblStyleColBandSize, tblStyleRowBandSize

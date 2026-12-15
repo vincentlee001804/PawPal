@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pawpal/core/config/app_config.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/core/widgets/pawpal_scaffold.dart';
 import 'package:pawpal/features/auth/view_model/auth_controller.dart';
 import 'package:pawpal/features/profile/domain/pet_model.dart';
 import 'package:pawpal/features/profile/presentation/add_pet_screen.dart';
@@ -21,25 +22,17 @@ class ProfileScreen extends ConsumerWidget {
     final petsAsync = ref.watch(petsListProvider);
     final selectedPet = ref.watch(selectedPetProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Row(
-          children: [
-            Icon(Icons.pets, color: AppColors.primary, size: 22),
-            SizedBox(width: 8),
-            Text('Pet Profile'),
-          ],
-        ),
-        actions: [
-          if (AppConfig.hasSupabase)
-            IconButton(
-              tooltip: 'Log out',
-              icon: const Icon(Icons.logout),
-              onPressed: () =>
-                  ref.read(authControllerProvider.notifier).signOut(),
-            ),
-        ],
-      ),
+    return PawPalScaffold(
+      title: 'Profile',
+      actions: [
+        if (AppConfig.hasSupabase)
+          IconButton(
+            tooltip: 'Log out',
+            icon: const Icon(Icons.logout),
+            onPressed: () =>
+                ref.read(authControllerProvider.notifier).signOut(),
+          ),
+      ],
       body: petsAsync.when(
         loading: () => const Center(
           child: CircularProgressIndicator(color: AppColors.primary),
@@ -68,7 +61,8 @@ class ProfileScreen extends ConsumerWidget {
             color: AppColors.primary,
             onRefresh: () async => ref.invalidate(petsListProvider),
             child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              // Insets come from PawPalScaffold.contentPadding.
+              padding: EdgeInsets.zero,
               children: [
                 _buildFamilyGridSection(context, ref, pets, selectedPet),
                 const SizedBox(height: 24),

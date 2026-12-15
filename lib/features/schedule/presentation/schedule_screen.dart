@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/core/widgets/pawpal_scaffold.dart';
 import 'package:pawpal/features/records/presentation/appointment_form_screen.dart';
 import 'package:pawpal/features/schedule/data/pets_repository.dart';
 import 'package:pawpal/features/schedule/domain/care_activity.dart';
@@ -179,11 +180,9 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
     final asyncState = ref.watch(scheduleControllerProvider);
     final pets = ref.watch(petsProvider).value ?? const [];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Scheduler'),
-        actions: const [_ReminderToggle(), _HistoryButton()],
-      ),
+    return PawPalScaffold(
+      title: 'Scheduler',
+      actions: const [_ReminderToggle(), _HistoryButton()],
       floatingActionButton: FloatingActionButton(
         onPressed: _onAdd,
         child: const Icon(Icons.add),
@@ -192,7 +191,37 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
         onRefresh: () => ref.read(scheduleControllerProvider.notifier).refresh(),
         child: asyncState.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('Could not load schedule: $e')),
+          error: (e, _) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.cloud_off_outlined,
+                      size: 48, color: AppColors.outline),
+                  const SizedBox(height: 12),
+                  Text("Couldn't load your schedule",
+                      style: theme.textTheme.headlineSmall,
+                      textAlign: TextAlign.center),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Check your connection and try again.',
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: AppColors.outline),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: () => ref
+                        .read(scheduleControllerProvider.notifier)
+                        .refresh(),
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ),
+          ),
           data: (state) {
             final marked = {
               for (final o in state.occurrences)
@@ -228,6 +257,34 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
             return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
+                if (state.fromCache)
+                  Padding(
+                    // Side/top margins come from PawPalScaffold.contentPadding.
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: AppColors.tertiary,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.cloud_off_outlined,
+                              size: 20, color: AppColors.secondary),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              "Can't reach the server — showing your "
+                              'saved data.',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: AppColors.secondary),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 MonthCalendar(
                   month: _displayMonth,
                   selectedDay: state.selectedDay,
@@ -243,7 +300,8 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                 ),
                 if (pets.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                    // Horizontal insets come from PawPalScaffold.contentPadding.
+                    padding: const EdgeInsets.only(top: 8),
                     child: SizedBox(
                       height: 40,
                       child: ListView(
@@ -266,7 +324,8 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                     ),
                   ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 4),
+                  // Horizontal insets come from PawPalScaffold.contentPadding.
+                  padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
                   child: Text(_dayTitle(state.selectedDay),
                       style: theme.textTheme.headlineSmall),
                 ),
