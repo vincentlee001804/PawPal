@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/core/widgets/pawpal_scaffold.dart';
 import 'package:pawpal/features/explore/domain/service_category.dart';
+
+/// FR-EXP-02: the two ways to browse services.
+enum _ViewMode { list, map }
 
 /// Service tab (Explore: nearby pet services).
 /// Note (AGENTS.md #10/#11): listings are text-based — no ratings,
 /// no verified badges, no cover photos.
 ///
-/// Step 1 (FR-EXP-01): the five category chips only. Listings come later.
+/// Step 1 (FR-EXP-01): the five category chips.
+/// Step 2 (FR-EXP-02): List / Map toggle. Both views are placeholders for
+/// now; the map must not load any map resources until it is built in a
+/// later step (NFR-PERF-05).
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
 
@@ -18,6 +25,7 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   ServiceCategory? _selected; // null = All
+  _ViewMode _mode = _ViewMode.list;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +36,29 @@ class _ExploreScreenState extends State<ExploreScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // STYLE.md §6: List/Map toggle sits top-right.
+          Align(
+            alignment: Alignment.centerRight,
+            child: SegmentedButton<_ViewMode>(
+              showSelectedIcon: false,
+              style: SegmentedButton.styleFrom(
+                backgroundColor: AppColors.surfacePeach,
+                foregroundColor: AppColors.onSurface,
+                selectedBackgroundColor: AppColors.primary,
+                selectedForegroundColor: Colors.white,
+                side: BorderSide.none,
+                shape: const StadiumBorder(),
+              ),
+              segments: const [
+                ButtonSegment(value: _ViewMode.list, label: Text('List')),
+                ButtonSegment(value: _ViewMode.map, label: Text('Map')),
+              ],
+              selected: {_mode},
+              onSelectionChanged: (selection) =>
+                  setState(() => _mode = selection.first),
+            ),
+          ),
+          const SizedBox(height: 12),
           SizedBox(
             height: 48,
             child: ListView(
@@ -52,7 +83,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
           Expanded(
             child: Center(
               child: Text(
-                'Showing: ${_selected?.label ?? 'All'}',
+                switch (_mode) {
+                  _ViewMode.list => 'List view — ${_selected?.label ?? 'All'}',
+                  _ViewMode.map => 'Map view — coming soon',
+                },
                 style: text.bodyMedium,
               ),
             ),
