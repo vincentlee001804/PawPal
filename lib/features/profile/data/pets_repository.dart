@@ -1,0 +1,285 @@
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pawpal/core/media/image_compress.dart';
+import 'package:pawpal/core/offline/offline_cache_service.dart';
+import 'package:pawpal/core/offline/offline_providers.dart';
+import 'package:pawpal/core/supabase_provider.dart';
+import 'package:pawpal/features/profile/domain/pet_model.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+final petsRepositoryProvider =
+    Provider<PetsRepository>((ref) => PetsRepository(ref));
+
+class PetsRepository {
+  PetsRepository(this._ref);
+
+  final Ref? _ref;
+
+  static const String entityType = 'pet';
+
+  SupabaseClient? get _client => _ref?.read(supabaseClientProvider);
+
+  String? get _accountId {
+    final client = _client;
+    if (client == null) return null;
+    return client.auth.currentUser?.id;
+  }
+
+  OfflineCacheService? get _cache => _ref?.read(offlineCacheProvider);
+
+  bool get _isOffline {
+    if (_ref == null) return false;
+    return _ref.read(isOfflineProvider);
+  }
+
+  /// Fetches pet list for the current user. Falls back to offline cache if offline.
+  Future<List<Pet>> fetchPets() async {
+    final client = _client;
+    final accountId = _accountId;
+
+    if (client == null || accountId == null || _isOffline) {
+      final cache = _cache;
+      if (accountId != null && cache != null) {
+        final cached = await cache.list(
+          accountId: accountId,
+          entityType: entityType,
+        );
+        return cached.map((c) => Pet.fromJson(c.payload)).toList();
+      }
+      return const [];
+    }
+
+    try {
+      final List<dynamic> response = await client
+          .from('pets')
+          .select()
+          .eq('owner_id', accountId)
+          .order('name', ascending: true);
+
+      final pets = response
+          .map((r) => Pet.fromJson(r as Map<String, dynamic>))
+          .toList();
+
+      final activeCache = _ref!.read(offlineCacheProvider);
+      for (final pet in pets) {
+        await activeCache.put(
+          accountId: accountId,
+          entityType: entityType,
+          entityId: pet.id,
+          payload: pet.toJson(),
+        );
+      }
+
+      return pets;
+    } catch (_) {
+      final cache = _cache;
+      if (cache != null) {
+        final cached = await cache.list(
+          accountId: accountId,
+          entityType: entityType,
+        );
+        return cached.map((c) => Pet.fromJson(c.payload)).toList();
+      }
+      return const [];
+    }
+  }
+
+  /// Fetches a single pet profile by ID.
+  Future<Pet?> fetchPetById(String petId) async {
+    final client = _client;
+    final accountId = _accountId;
+
+    if (client == null || accountId == null || _isOffline) {
+      final cache = _cache;
+      if (accountId != null && cache != null) {
+        final cached = await cache.get(
+          accountId: accountId,
+          entityType: entityType,
+          entityId: petId,
+        );
+        if (cached != null) return Pet.fromJson(cached.payload);
+      }
+      return null;
+    }
+
+    try {
+      final Map<String, dynamic>? res = await client
+          .from('pets')
+          .select()
+          .eq('id', petId)
+          .eq('owner_id', accountId)
+          .maybeSingle();
+
+      if (res == null) return null;
+      final pet = Pet.fromJson(res);
+
+      final activeCache = _ref!.read(offlineCacheProvider);
+      await activeCache.put(
+        accountId: accountId,
+        entityType: entityType,
+        entityId: pet.id,
+        payload: pet.toJson(),
+      );
+
+      return pet;
+    } catch (_) {
+      final cache = _cache;
+      if (cache != null) {
+        final cached = await cache.get(
+          accountId: accountId,
+          entityType: entityType,
+          entityId: petId,
+        );
+        if (cached != null) return Pet.fromJson(cached.payload);
+      }
+      return null;
+    }
+  }
+
+  /// Creates a new pet profile. Requires internet (FR-OFF-02).
+  Future<Pet> createPet(
+    Pet pet, {
+    Uint8List? photoBytes,
+    String? photoMimeType,
+  }) async {
+    if (_isOffline) {
+      throw StateError('Creating a pet profile requires an internet connection.');
+    }
+
+    final client = _client;
+    final accountId = _accountId;
+
+    String? photoUrl = pet.photoUrl;
+
+    if (client != null && photoBytes != null) {
+      final mime = photoMimeType ?? 'image/jpeg';
+      ImageCompressor.validate(mimeType: mime, sizeBytes: photoBytes.length);
+      final ext = mime == 'image/png' ? 'png' : 'jpg';
+      final path = '$accountId/pet_${DateTime.now().millisecondsSinceEpoch}.$ext';
+
+      await client.storage.from('pet-photos').uploadBinary(
+            path,
+            photoBytes,
+            fileOptions: FileOptions(contentType: mime, upsert: true),
+          );
+      photoUrl = client.storage.from('pet-photos').getPublicUrl(path);
+    }
+
+    final petToSave = pet.copyWith(
+      ownerId: accountId ?? pet.ownerId,
+      photoUrl: photoUrl,
+    );
+
+    if (client == null) {
+      return petToSave;
+    }
+
+    final data = petToSave.toJson();
+    if (data['id'] == null || (data['id'] as String).isEmpty) {
+      data.remove('id');
+    }
+
+    final Map<String, dynamic> insertedRow = await client
+        .from('pets')
+        .insert(data)
+        .select()
+        .single();
+
+    final createdPet = Pet.fromJson(insertedRow);
+
+    final cache = _cache;
+    if (accountId != null && cache != null) {
+      await cache.put(
+        accountId: accountId,
+        entityType: entityType,
+        entityId: createdPet.id,
+        payload: createdPet.toJson(),
+      );
+    }
+
+    return createdPet;
+  }
+
+  /// Updates an existing pet profile. Requires internet (FR-OFF-02).
+  Future<Pet> updatePet(
+    Pet pet, {
+    Uint8List? photoBytes,
+    String? photoMimeType,
+    bool removePhoto = false,
+  }) async {
+    if (_isOffline) {
+      throw StateError('Editing pet profile requires an internet connection.');
+    }
+
+    final client = _client;
+    final accountId = _accountId;
+
+    String? photoUrl = pet.photoUrl;
+
+    if (removePhoto) {
+      photoUrl = null;
+    } else if (client != null && photoBytes != null) {
+      final mime = photoMimeType ?? 'image/jpeg';
+      ImageCompressor.validate(mimeType: mime, sizeBytes: photoBytes.length);
+      final ext = mime == 'image/png' ? 'png' : 'jpg';
+      final path = '$accountId/pet_${pet.id}_${DateTime.now().millisecondsSinceEpoch}.$ext';
+
+      await client.storage.from('pet-photos').uploadBinary(
+            path,
+            photoBytes,
+            fileOptions: FileOptions(contentType: mime, upsert: true),
+          );
+      photoUrl = client.storage.from('pet-photos').getPublicUrl(path);
+    }
+
+    final updatedPet = pet.copyWith(photoUrl: photoUrl);
+
+    if (client == null) {
+      return updatedPet;
+    }
+
+    final Map<String, dynamic> updatedRow = await client
+        .from('pets')
+        .update(updatedPet.toJson())
+        .eq('id', pet.id)
+        .select()
+        .single();
+
+    final resultPet = Pet.fromJson(updatedRow);
+
+    final cache = _cache;
+    if (accountId != null && cache != null) {
+      await cache.put(
+        accountId: accountId,
+        entityType: entityType,
+        entityId: resultPet.id,
+        payload: resultPet.toJson(),
+      );
+    }
+
+    return resultPet;
+  }
+
+  /// Deletes a pet profile and cascades deletion (FR-PET-10). Requires internet (FR-OFF-02).
+  Future<void> deletePet(String petId) async {
+    if (_isOffline) {
+      throw StateError('Deleting pet profile requires an internet connection.');
+    }
+
+    final client = _client;
+    final accountId = _accountId;
+
+    if (client != null) {
+      await client.from('pets').delete().eq('id', petId);
+    }
+
+    final cache = _cache;
+    if (accountId != null && cache != null) {
+      // Drop the cached row too — a stale cache entry would resurrect the
+      // deleted pet on offline reads until the 7-day TTL (FR-PET-10).
+      await cache.delete(
+          accountId: accountId, entityType: entityType, entityId: petId);
+    }
+  }
+}

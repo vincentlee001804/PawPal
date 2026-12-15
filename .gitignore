@@ -131,3 +131,8 @@ app.*.symbols
 
 # Local secrets — never commit (team workflow rule 2)
 .env
+
+# Local tooling / session files (never commit)
+.kimi-code/
+tools/
+stitch_pawpal_pet_care_wireframe.zip

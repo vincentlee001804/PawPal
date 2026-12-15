@@ -9,10 +9,13 @@ import 'package:pawpal/features/auth/presentation/password_recovery_screen.dart'
 import 'package:pawpal/features/auth/presentation/sign_in_screen.dart';
 import 'package:pawpal/features/auth/presentation/sign_up_screen.dart';
 import 'package:pawpal/features/auth/presentation/welcome_screen.dart';
-import 'package:pawpal/features/records/domain/record_models.dart';
 import 'package:pawpal/features/explore/presentation/explore_screen.dart';
 import 'package:pawpal/features/home/presentation/home_screen.dart';
+import 'package:pawpal/features/profile/domain/pet_model.dart';
+import 'package:pawpal/features/profile/presentation/add_pet_screen.dart';
+import 'package:pawpal/features/profile/presentation/edit_pet_screen.dart';
 import 'package:pawpal/features/profile/presentation/profile_screen.dart';
+import 'package:pawpal/features/records/domain/record_models.dart';
 import 'package:pawpal/features/records/presentation/appointment_form_screen.dart';
 import 'package:pawpal/features/records/presentation/records_screen.dart';
 import 'package:pawpal/features/records/presentation/vaccination_form_screen.dart';
@@ -89,6 +92,15 @@ abstract final class AppRouter {
         path: VaccinationFormScreen.path,
         builder: (context, state) =>
             VaccinationFormScreen(record: state.extra as VaccinationRecord?),
+      ),
+      GoRoute(
+        path: AddPetScreen.path,
+        builder: (context, state) => const AddPetScreen(),
+      ),
+      GoRoute(
+        path: EditPetScreen.path,
+        builder: (context, state) =>
+            EditPetScreen(pet: state.extra as Pet),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

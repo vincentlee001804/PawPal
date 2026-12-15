@@ -1,9 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pawpal/core/supabase_provider.dart';
+import 'package:pawpal/features/profile/data/pets_repository.dart' as profile;
 
-/// Minimal read-only pet list so the Scheduler can filter by pet (FR-SCH-10)
-/// before the full pets feature (#12) lands. Refactor to a shared pets
-/// repository when FR-PET is implemented.
+/// Minimal pet summary for the Scheduler filter (FR-SCH-10).
 class PetSummary {
   const PetSummary({required this.id, required this.name});
   final String id;
@@ -16,20 +14,14 @@ class PetSummary {
 class PetsRepository {
   PetsRepository(this._ref);
 
-  /// Null in tests (dummy instance).
   final Ref? _ref;
 
   Future<List<PetSummary>> fetchPets() async {
-    final client = _ref?.read(supabaseClientProvider);
-    if (client == null) return const []; // dev mode / offline tolerance
+    if (_ref == null) return const [];
     try {
-      final rows = await client
-          .from('pets')
-          .select('id, name')
-          .order('name', ascending: true);
-      return (rows as List<dynamic>)
-          .map((r) => PetSummary.fromJson(r as Map<String, dynamic>))
-          .toList();
+      final petsRepo = _ref.read(profile.petsRepositoryProvider);
+      final pets = await petsRepo.fetchPets();
+      return pets.map((p) => PetSummary(id: p.id, name: p.name)).toList();
     } catch (_) {
       return const [];
     }
