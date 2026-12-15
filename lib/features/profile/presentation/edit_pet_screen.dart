@@ -404,14 +404,20 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      _buildSpeciesChip('Dog', '🐶 Dog'),
-                      const SizedBox(width: 8),
-                      _buildSpeciesChip('Cat', '🐱 Cat'),
-                      const SizedBox(width: 8),
-                      _buildSpeciesChip('Other', '🐾 Other'),
-                    ],
+                  // Horizontal scroll — three chips do not fit narrow
+                  // screens (2 GB target device); same pattern as the
+                  // Scheduler pet filter and Explore category rows.
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _buildSpeciesChip('Dog', '🐶 Dog'),
+                        const SizedBox(width: 8),
+                        _buildSpeciesChip('Cat', '🐱 Cat'),
+                        const SizedBox(width: 8),
+                        _buildSpeciesChip('Other', '🐾 Other'),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 16),
                   // Breed
@@ -443,14 +449,17 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      _buildGenderChip('Male', '♂ Boy / Male'),
-                      const SizedBox(width: 8),
-                      _buildGenderChip('Female', '♀ Girl / Female'),
-                      const SizedBox(width: 8),
-                      _buildGenderChip('Unknown', '❓ Unknown'),
-                    ],
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _buildGenderChip('Male', '♂ Boy / Male'),
+                        const SizedBox(width: 8),
+                        _buildGenderChip('Female', '♀ Girl / Female'),
+                        const SizedBox(width: 8),
+                        _buildGenderChip('Unknown', '❓ Unknown'),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 16),
                   // Date of Birth / Age
@@ -464,41 +473,44 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      ChoiceChip(
-                        label: const Text('Exact Date'),
-                        selected: _dobType == 'exact',
-                        selectedColor: AppColors.primary,
-                        labelStyle: TextStyle(
-                          color: _dobType == 'exact' ? Colors.white : AppColors.onSurface,
-                          fontWeight: FontWeight.bold,
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        ChoiceChip(
+                          label: const Text('Exact Date'),
+                          selected: _dobType == 'exact',
+                          selectedColor: AppColors.primary,
+                          labelStyle: TextStyle(
+                            color: _dobType == 'exact' ? Colors.white : AppColors.onSurface,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          onSelected: (_) => setState(() => _dobType = 'exact'),
                         ),
-                        onSelected: (_) => setState(() => _dobType = 'exact'),
-                      ),
-                      const SizedBox(width: 8),
-                      ChoiceChip(
-                        label: const Text('Estimated Age'),
-                        selected: _dobType == 'estimated',
-                        selectedColor: AppColors.primary,
-                        labelStyle: TextStyle(
-                          color: _dobType == 'estimated' ? Colors.white : AppColors.onSurface,
-                          fontWeight: FontWeight.bold,
+                        const SizedBox(width: 8),
+                        ChoiceChip(
+                          label: const Text('Estimated Age'),
+                          selected: _dobType == 'estimated',
+                          selectedColor: AppColors.primary,
+                          labelStyle: TextStyle(
+                            color: _dobType == 'estimated' ? Colors.white : AppColors.onSurface,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          onSelected: (_) => setState(() => _dobType = 'estimated'),
                         ),
-                        onSelected: (_) => setState(() => _dobType = 'estimated'),
-                      ),
-                      const SizedBox(width: 8),
-                      ChoiceChip(
-                        label: const Text('Unknown'),
-                        selected: _dobType == 'unknown',
-                        selectedColor: AppColors.primary,
-                        labelStyle: TextStyle(
-                          color: _dobType == 'unknown' ? Colors.white : AppColors.onSurface,
-                          fontWeight: FontWeight.bold,
+                        const SizedBox(width: 8),
+                        ChoiceChip(
+                          label: const Text('Unknown'),
+                          selected: _dobType == 'unknown',
+                          selectedColor: AppColors.primary,
+                          labelStyle: TextStyle(
+                            color: _dobType == 'unknown' ? Colors.white : AppColors.onSurface,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          onSelected: (_) => setState(() => _dobType = 'unknown'),
                         ),
-                        onSelected: (_) => setState(() => _dobType = 'unknown'),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 8),
                   if (_dobType == 'exact')
