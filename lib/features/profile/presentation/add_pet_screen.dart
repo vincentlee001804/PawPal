@@ -327,20 +327,17 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  // Horizontal scroll — three chips do not fit narrow
-                  // screens (2 GB target device); same pattern as the
-                  // Scheduler pet filter and Explore category rows.
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        _buildSpeciesChip('Dog', '🐶 Dog'),
-                        const SizedBox(width: 8),
-                        _buildSpeciesChip('Cat', '🐱 Cat'),
-                        const SizedBox(width: 8),
-                        _buildSpeciesChip('Other', '🐾 Other'),
-                      ],
-                    ),
+                  // The chips are Expanded to share the row width — that is
+                  // only legal in a bounded Row, so this must NOT go in a
+                  // horizontal scroll view (unbounded width → crash).
+                  Row(
+                    children: [
+                      _buildSpeciesChip('Dog', '🐶 Dog'),
+                      const SizedBox(width: 8),
+                      _buildSpeciesChip('Cat', '🐱 Cat'),
+                      const SizedBox(width: 8),
+                      _buildSpeciesChip('Other', '🐾 Other'),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   // Breed
@@ -373,17 +370,14 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        _buildGenderChip('Male', '♂ Boy / Male'),
-                        const SizedBox(width: 8),
-                        _buildGenderChip('Female', '♀ Girl / Female'),
-                        const SizedBox(width: 8),
-                        _buildGenderChip('Unknown', '❓ Unknown'),
-                      ],
-                    ),
+                  Row(
+                    children: [
+                      _buildGenderChip('Male', '♂ Boy / Male'),
+                      const SizedBox(width: 8),
+                      _buildGenderChip('Female', '♀ Girl / Female'),
+                      const SizedBox(width: 8),
+                      _buildGenderChip('Unknown', '❓ Unknown'),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   // Date of birth / Age
@@ -438,29 +432,32 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                   ),
                   const SizedBox(height: 8),
                   if (_dobType == 'exact')
-                    ListTile(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                    Material(
+                      color: AppColors.surfacePeach,
+                      borderRadius: BorderRadius.circular(16),
+                      child: ListTile(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        leading: const Icon(Icons.calendar_today, color: AppColors.primary),
+                        title: Text(
+                          _selectedDob != null
+                              ? '${_selectedDob!.day}/${_selectedDob!.month}/${_selectedDob!.year}'
+                              : 'Select Date of Birth',
+                        ),
+                        trailing: const Icon(Icons.arrow_drop_down),
+                        onTap: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: DateTime.now(),
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime.now(),
+                          );
+                          if (picked != null) {
+                            setState(() => _selectedDob = picked);
+                          }
+                        },
                       ),
-                      tileColor: AppColors.surfacePeach,
-                      leading: const Icon(Icons.calendar_today, color: AppColors.primary),
-                      title: Text(
-                        _selectedDob != null
-                            ? '${_selectedDob!.day}/${_selectedDob!.month}/${_selectedDob!.year}'
-                            : 'Select Date of Birth',
-                      ),
-                      trailing: const Icon(Icons.arrow_drop_down),
-                      onTap: () async {
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: DateTime.now(),
-                          firstDate: DateTime(2000),
-                          lastDate: DateTime.now(),
-                        );
-                        if (picked != null) {
-                          setState(() => _selectedDob = picked);
-                        }
-                      },
                     )
                   else if (_dobType == 'estimated')
                     Row(
