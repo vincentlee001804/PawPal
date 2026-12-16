@@ -18,7 +18,11 @@ import 'package:pawpal/features/explore/view_model/explore_location_controller.d
 /// Built only when the user switches to Map view (NFR-PERF-05): no map
 /// resources load before this widget is first constructed.
 class ExploreMapView extends ConsumerWidget {
-  const ExploreMapView({super.key});
+  const ExploreMapView({super.key, this.categoryFilter});
+
+  /// Database category name to show, e.g. 'Veterinary Clinics'; null =
+  /// all categories. Matches [PetService.categoryName] (FR-EXP-07).
+  final String? categoryFilter;
 
   /// Kuching — the directory's primary town; fits all seed listings.
   static final _initialCenter = LatLng(1.5533, 110.3592);
@@ -63,8 +67,12 @@ class ExploreMapView extends ConsumerWidget {
         ),
       ),
       data: (services) {
-        final mapped =
-            services.where((s) => s.hasCoordinates).toList(growable: false);
+        final mapped = services
+            .where((s) =>
+                s.hasCoordinates &&
+                (categoryFilter == null ||
+                    s.categoryName == categoryFilter))
+            .toList(growable: false);
         return Stack(
           children: [
             FlutterMap(

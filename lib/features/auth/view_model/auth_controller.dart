@@ -1,6 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/core/network/network_failure.dart';
 import 'package:pawpal/features/auth/data/auth_repository.dart';
+import 'package:pawpal/features/explore/data/explore_repository.dart';
+import 'package:pawpal/features/profile/view_model/profile_controller.dart';
+import 'package:pawpal/features/schedule/data/notification_history_repository.dart';
+import 'package:pawpal/features/schedule/view_model/schedule_controller.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Maps backend auth failures to user-facing messages. Raw
@@ -53,7 +57,8 @@ class AuthController extends AsyncNotifier<void> {
   }
 
   Future<void> signIn({required String email, required String password}) =>
-      _run(() => _repo.signInWithPassword(email: email, password: password));
+      _run(() => _repo.signInWithPassword(email: email, password: password),
+          resetData: true);
 
   Future<void> signUp({
     required String email,
@@ -66,17 +71,31 @@ class AuthController extends AsyncNotifier<void> {
           password: password,
           displayName: displayName,
         ),
+        resetData: true,
       );
 
   Future<void> sendPasswordReset(String email) =>
       _run(() => _repo.sendPasswordReset(email));
 
-  Future<void> signInWithGoogle() => _run(() => _repo.signInWithGoogle());
+  Future<void> signInWithGoogle() =>
+      _run(() => _repo.signInWithGoogle(), resetData: true);
 
-  Future<void> signOut() => _run(() => _repo.signOut());
+  Future<void> signOut() => _run(() => _repo.signOut(), resetData: true);
 
-  Future<void> _run(Future<dynamic> Function() action) async {
+  /// Account switches must never show the previous account's data
+  /// (FR-OFF-07; spotted by agent testers: "Home briefly shows the
+  /// previous account's entry after signing up a new account"). Drop
+  /// every cached data provider on auth changes so the next read is a
+  /// fresh, account-scoped fetch.
+  Future<void> _run(Future<dynamic> Function() action,
+      {bool resetData = false}) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(action);
+    if (!resetData || state.hasError) return;
+    ref
+      ..invalidate(scheduleControllerProvider)
+      ..invalidate(petsListProvider)
+      ..invalidate(servicesListProvider)
+      ..invalidate(notificationHistoryListProvider);
   }
 }
