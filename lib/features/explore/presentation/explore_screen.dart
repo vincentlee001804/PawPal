@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/core/widgets/pawpal_scaffold.dart';
 import 'package:pawpal/features/explore/domain/service_category.dart';
 import 'package:pawpal/features/explore/presentation/widgets/explore_map_view.dart';
+import 'package:pawpal/features/explore/presentation/widgets/location_picker.dart';
+import 'package:pawpal/features/explore/view_model/explore_location_controller.dart';
 
 /// FR-EXP-02: the two ways to browse services.
 enum _ViewMode { list, map }
@@ -15,16 +18,16 @@ enum _ViewMode { list, map }
 /// Step 2 (FR-EXP-02): List / Map toggle. Both views are placeholders for
 /// now; the map must not load any map resources until it is built in a
 /// later step (NFR-PERF-05).
-class ExploreScreen extends StatefulWidget {
+class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
 
   static const path = '/explore';
 
   @override
-  State<ExploreScreen> createState() => _ExploreScreenState();
+  ConsumerState<ExploreScreen> createState() => _ExploreScreenState();
 }
 
-class _ExploreScreenState extends State<ExploreScreen> {
+class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   ServiceCategory? _selected; // null = All
   _ViewMode _mode = _ViewMode.list;
 
@@ -37,27 +40,30 @@ class _ExploreScreenState extends State<ExploreScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // STYLE.md §6: List/Map toggle sits top-right.
-          Align(
-            alignment: Alignment.centerRight,
-            child: SegmentedButton<_ViewMode>(
-              showSelectedIcon: false,
-              style: SegmentedButton.styleFrom(
-                backgroundColor: AppColors.surfacePeach,
-                foregroundColor: AppColors.onSurface,
-                selectedBackgroundColor: AppColors.primary,
-                selectedForegroundColor: Colors.white,
-                side: BorderSide.none,
-                shape: const StadiumBorder(),
+          // STYLE.md §6: location pill top-left, List/Map toggle top-right.
+          Row(
+            children: [
+              const LocationPill(),
+              const Spacer(),
+              SegmentedButton<_ViewMode>(
+                showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(
+                  backgroundColor: AppColors.surfacePeach,
+                  foregroundColor: AppColors.onSurface,
+                  selectedBackgroundColor: AppColors.primary,
+                  selectedForegroundColor: Colors.white,
+                  side: BorderSide.none,
+                  shape: const StadiumBorder(),
+                ),
+                segments: const [
+                  ButtonSegment(value: _ViewMode.list, label: Text('List')),
+                  ButtonSegment(value: _ViewMode.map, label: Text('Map')),
+                ],
+                selected: {_mode},
+                onSelectionChanged: (selection) =>
+                    setState(() => _mode = selection.first),
               ),
-              segments: const [
-                ButtonSegment(value: _ViewMode.list, label: Text('List')),
-                ButtonSegment(value: _ViewMode.map, label: Text('Map')),
-              ],
-              selected: {_mode},
-              onSelectionChanged: (selection) =>
-                  setState(() => _mode = selection.first),
-            ),
+            ],
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -92,7 +98,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     style: text.bodyMedium,
                   ),
                 ),
-              _ViewMode.map => const ExploreMapView(),
+              _ViewMode.map => ExploreMapView(
+                  // Re-centre the map when the location basis changes.
+                  key: ValueKey(ref.watch(exploreLocationProvider)),
+                ),
             },
           ),
         ],

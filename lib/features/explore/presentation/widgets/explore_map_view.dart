@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/features/explore/data/explore_repository.dart';
 import 'package:pawpal/features/explore/domain/pet_service.dart';
+import 'package:pawpal/features/explore/view_model/explore_location_controller.dart';
 
 /// OSM map of the Explore directory (FR-EXP-20/03).
 ///
@@ -25,6 +26,17 @@ class ExploreMapView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final servicesAsync = ref.watch(servicesListProvider);
+
+    // Centre on the user's location basis when one is chosen
+    // (FR-EXP-09); default to Kuching, the directory's primary town.
+    final center = switch (ref.watch(exploreLocationProvider)) {
+      LocationGps(:final latitude, :final longitude) =>
+        LatLng(latitude, longitude),
+      LocationTown(:final town)
+          when town.latitude != null && town.longitude != null =>
+        LatLng(town.latitude!, town.longitude!),
+      _ => _initialCenter,
+    };
 
     return servicesAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -57,8 +69,8 @@ class ExploreMapView extends ConsumerWidget {
           children: [
             FlutterMap(
               options: MapOptions(
-                initialCenter: _initialCenter,
-                initialZoom: 11,
+                initialCenter: center,
+                initialZoom: 12,
               ),
               children: [
                 TileLayer(
