@@ -14,17 +14,19 @@ final locationServiceProvider =
 class LocationService {
   /// Current position, or null when permission is denied / services are
   /// off — the caller falls back to the town picker (FR-EXP-05/06).
+  /// Any geolocator failure also yields null; it must never crash the
+  /// picker flow.
   Future<Position?> currentPosition() async {
-    var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-    }
-    if (permission == LocationPermission.denied ||
-        permission == LocationPermission.deniedForever) {
-      return null;
-    }
-    if (!await Geolocator.isLocationServiceEnabled()) return null;
     try {
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        return null;
+      }
+      if (!await Geolocator.isLocationServiceEnabled()) return null;
       return await Geolocator.getCurrentPosition();
     } catch (_) {
       return null;
