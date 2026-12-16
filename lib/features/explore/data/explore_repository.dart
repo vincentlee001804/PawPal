@@ -15,6 +15,35 @@ final servicesListProvider = FutureProvider<List<PetService>>((ref) async {
   return repo.fetchServices();
 });
 
+/// Predefined Sarawak towns for the manual location fallback
+/// (FR-EXP-05/06: no free-text location entry).
+final townsListProvider = FutureProvider<List<ServiceTown>>((ref) async {
+  final repo = ref.watch(exploreRepositoryProvider);
+  return repo.fetchTowns();
+});
+
+/// One Sarawak town from the `locations` catalogue.
+class ServiceTown {
+  const ServiceTown({
+    required this.id,
+    required this.town,
+    this.latitude,
+    this.longitude,
+  });
+
+  final int id;
+  final String town;
+  final double? latitude;
+  final double? longitude;
+
+  factory ServiceTown.fromJson(Map<String, dynamic> json) => ServiceTown(
+        id: (json['id'] as num).toInt(),
+        town: json['town'] as String,
+        latitude: (json['latitude'] as num?)?.toDouble(),
+        longitude: (json['longitude'] as num?)?.toDouble(),
+      );
+}
+
 class ExploreRepository {
   ExploreRepository(this._ref);
 
@@ -41,6 +70,18 @@ class ExploreRepository {
         .order('name');
     return (rows as List<dynamic>)
         .map((r) => PetService.fromJson(r as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// The predefined Sarawak town catalogue (FR-EXP-05/06), alphabetically.
+  Future<List<ServiceTown>> fetchTowns() async {
+    final rows = await _client
+        .from('locations')
+        .select('id, town, latitude, longitude')
+        .eq('is_active', true)
+        .order('town');
+    return (rows as List<dynamic>)
+        .map((r) => ServiceTown.fromJson(r as Map<String, dynamic>))
         .toList();
   }
 }

@@ -3,6 +3,11 @@
          when the special access is not granted (SRS §12 decision). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- FR-EXP-04: contextual GPS for Explore only. One-shot current
+         position; no background access, no continuous tracking
+         (AGENTS.md hard rule 11). -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application
         android:label="pawpal"
         android:name="${applicationName}"
