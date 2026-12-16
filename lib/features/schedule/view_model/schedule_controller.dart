@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/core/network/network_failure.dart';
+import 'package:pawpal/core/supabase_provider.dart';
 import 'package:pawpal/features/records/data/records_repository.dart';
 import 'package:pawpal/features/records/domain/record_models.dart';
 import 'package:pawpal/features/schedule/data/notification_history_repository.dart';
@@ -81,7 +82,25 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
   RecordsRepository get _recordsRepo => ref.read(recordsRepositoryProvider);
 
   @override
-  Future<ScheduleState> build() => _load();
+  Future<ScheduleState> build() async {
+    await _settleAuth();
+    return _load();
+  }
+
+  /// Cold-start guard: the router's session gate can pass while gotrue
+  /// is still restoring/refreshing the persisted session, and the first
+  /// fetch would then fail auth ("Not signed in") or burn a transient
+  /// token-refresh failure. Wait briefly for the first auth event so the
+  /// initial load doesn't race it; dev mode / signed-out just fall
+  /// through and _load surfaces the real state.
+  Future<void> _settleAuth() async {
+    final client = ref.read(supabaseClientProvider);
+    if (client == null || client.auth.currentUser != null) return;
+    try {
+      await client.auth.onAuthStateChange.first
+          .timeout(const Duration(seconds: 4));
+    } catch (_) {}
+  }
 
   Future<ScheduleState> _load() async {
     final now = DateTime.now();
@@ -110,6 +129,13 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
           from: window.from, to: window.to);
       final appointments = await _recordsRepo.fetchCachedAppointmentsBetween(
           from: window.from, to: window.to);
+      // The fallback only helps when there IS cache. With none (fresh
+      // install, cold-start race) silently showing an empty day caused
+      // "missing schedules" reports — surface the error instead so
+      // Riverpod's retry/backoff and the Retry button can recover.
+      if (activities.isEmpty && occurrences.isEmpty && appointments.isEmpty) {
+        rethrow;
+      }
       return ScheduleState(
         selectedDay: DateTime(now.year, now.month, now.day),
         activities: activities,

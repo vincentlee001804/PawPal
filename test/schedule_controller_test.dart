@@ -248,13 +248,41 @@ void main() {
     addTearDown(container.dispose);
     fake.failWithStateError = true;
 
-    // Riverpod 3 auto-retries failed async providers (default: backoff up
-    // to 10 attempts), so the error state arrives asynchronously.
     await expectLater(
       container.read(scheduleControllerProvider.future),
       throwsStateError,
     );
     expect(container.read(scheduleControllerProvider).hasError, isTrue);
+  });
+
+  test('network failure with an empty cache surfaces an error, not an '
+      'empty day (cold-start race)', () async {
+    // A fresh install has no cache: silently showing "Nothing
+    // scheduled" here produced the "missing schedules" bug. The error
+    // must surface so Riverpod's retry/backoff and the Retry button
+    // can recover once auth/network settle.
+    final localFake = FakeScheduleRepository()..failWithNetwork = true;
+    final localRecords = FakeRecordsRepository()..failWithNetwork = true;
+
+    final container = ProviderContainer(overrides: [
+      scheduleRepositoryProvider.overrideWithValue(localFake),
+      recordsRepositoryProvider.overrideWithValue(localRecords),
+    ]);
+    addTearDown(container.dispose);
+
+    await expectLater(
+      _waitForError(container),
+      completion(isA<SocketException>()),
+    );
+
+    // Recovery: the retry succeeds once the backend responds again.
+    localFake.failWithNetwork = false;
+    localRecords.failWithNetwork = false;
+    localFake.activities.add(recurring());
+    await container.read(scheduleControllerProvider.notifier).refresh();
+    final recovered = await container.read(scheduleControllerProvider.future);
+    expect(recovered.activities, hasLength(1));
+    expect(recovered.fromCache, isFalse);
   });
 
   test('appointmentsFor sorts by booked time, time-less anchors at 09:00',
@@ -418,4 +446,16 @@ class _ThrowingRepository extends FakeScheduleRepository {
     String? notes,
   }) async =>
       throw StateError('boom'); // e.g. FR-OFF-02 offline guard
+}
+
+/// Riverpod 3 retries retryable errors with backoff, so the error
+/// state settles asynchronously. Poll for it instead of awaiting
+/// `.future` (which stays pending across retries).
+Future<Object> _waitForError(ProviderContainer container) async {
+  for (var i = 0; i < 100; i++) {
+    final state = container.read(scheduleControllerProvider);
+    if (state.hasError) return state.error!;
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+  }
+  fail('expected an error state within 5 seconds');
 }
