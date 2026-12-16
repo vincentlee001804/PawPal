@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/features/records/presentation/records_screen.dart';
 import 'package:pawpal/features/schedule/data/notification_history_repository.dart';
+import 'package:pawpal/features/schedule/presentation/schedule_screen.dart';
+import 'package:pawpal/features/schedule/view_model/schedule_controller.dart';
 
 /// Notification centre (FR-NOT-05): last 30 days of delivered reminders,
 /// newest first. No read/unread state, no per-item deletion (FR-NOT-06);
-/// tapping opens the Scheduler (FR-NOT-09).
+/// tapping opens the related activity/record (FR-NOT-09).
 class NotificationHistoryScreen extends ConsumerWidget {
   const NotificationHistoryScreen({super.key});
 
@@ -58,7 +61,7 @@ class NotificationHistoryScreen extends ConsumerWidget {
                           style: theme.textTheme.labelSmall
                               ?.copyWith(color: AppColors.outline),
                         ),
-                        onTap: () => context.go('/schedule'),
+                        onTap: () => _openRelated(context, ref, entry),
                       ),
                     );
                   },
@@ -66,6 +69,40 @@ class NotificationHistoryScreen extends ConsumerWidget {
               ),
       ),
     );
+  }
+
+  /// FR-NOT-05/09: open the related activity/record. Vaccination rows go
+  /// to Records; occurrence/appointment rows select the day containing
+  /// the related item (exact when the loaded schedule state has the row,
+  /// otherwise the reminder's own timestamp — which shares the day in
+  /// practice, since reminders anchor to the same day) and open the
+  /// Scheduler.
+  void _openRelated(
+      BuildContext context, WidgetRef ref, NotificationHistoryEntry entry) {
+    if (entry.relatedType == 'vaccination') {
+      context.go(RecordsScreen.path);
+      return;
+    }
+
+    final state = ref.read(scheduleControllerProvider).value;
+    var day = entry.createdAt;
+    if (entry.relatedType == 'appointment') {
+      for (final a in state?.appointments ?? const []) {
+        if (a.id == entry.relatedId) {
+          day = a.appointmentDate;
+          break;
+        }
+      }
+    } else if (entry.relatedType == 'care_occurrence') {
+      for (final o in state?.occurrences ?? const []) {
+        if (o.id == entry.relatedId) {
+          day = o.dueAt;
+          break;
+        }
+      }
+    }
+    ref.read(scheduleControllerProvider.notifier).selectDay(day);
+    context.go(ScheduleScreen.path);
   }
 
   static String _timeAgo(DateTime d) {

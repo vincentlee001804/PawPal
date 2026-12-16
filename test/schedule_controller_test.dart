@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pawpal/features/records/data/records_repository.dart';
 import 'package:pawpal/features/records/domain/record_models.dart';
+import 'package:pawpal/features/schedule/data/notification_history_repository.dart';
 import 'package:pawpal/features/schedule/data/schedule_repository.dart';
 import 'package:pawpal/features/schedule/domain/care_activity.dart';
 import 'package:pawpal/features/schedule/domain/recurrence_scope_planner.dart';
@@ -131,6 +132,17 @@ class FakeRecordsRepository extends RecordsRepository {
   }) async =>
       cachedAppointments;
 }
+
+CareOccurrence occurrence(String id, DateTime dueAt, {String petId = 'p1'}) =>
+    CareOccurrence(
+      id: id,
+      activityId: 'a1',
+      ownerId: 'u1',
+      petId: petId,
+      dueAt: dueAt,
+      status: OccurrenceStatus.pending,
+      isExcluded: false,
+    );
 
 void main() {
   late FakeScheduleRepository fake;
@@ -286,8 +298,7 @@ void main() {
   });
 
   test('appointmentsFor sorts by booked time, time-less anchors at 09:00',
-      () async {
-    final container = makeContainer();
+      () async {    final container = makeContainer();
     addTearDown(container.dispose);
     Appointment appt(String id, String? time) => Appointment(
           id: id,
@@ -310,6 +321,63 @@ void main() {
         .map((a) => a.id)
         .toList();
     expect(ordered, ['early', 'no-time', 'late']);
+  });
+
+  test('entriesFor filters by status (FR-SCH-11)', () async {
+    final container = makeContainer();
+    addTearDown(container.dispose);
+    fake.activities.add(recurring());
+    final day = DateTime(2026, 12, 16);
+    fake.occurrences.addAll([
+      occurrence('o1', DateTime(2026, 12, 16, 8)),
+      occurrence('o2', DateTime(2026, 12, 16, 9)),
+      occurrence('o3', DateTime(2026, 12, 16, 10)),
+    ]);
+    fake.occurrences[1] =
+        fake.occurrences[1].copyWith(status: OccurrenceStatus.completed);
+    fake.occurrences[2] =
+        fake.occurrences[2].copyWith(status: OccurrenceStatus.missed);
+
+    final state = await container.read(scheduleControllerProvider.future);
+    expect(state.entriesFor(day), hasLength(3));
+    expect(state.entriesFor(day, status: OccurrenceStatus.pending),
+        hasLength(1));
+    expect(state.entriesFor(day, status: OccurrenceStatus.completed),
+        hasLength(1));
+    expect(state.entriesFor(day, status: OccurrenceStatus.missed),
+        hasLength(1));
+    // Pet filter still composes with the status filter (FR-SCH-10/11).
+    expect(
+        state.entriesFor(day,
+            petId: 'p1', status: OccurrenceStatus.pending),
+        hasLength(1));
+    expect(
+        state.entriesFor(day,
+            petId: 'other', status: OccurrenceStatus.pending),
+        isEmpty);
+  });
+
+  test('history entries parse the FR-NOT-05 deep-link fields', () {
+    final entry = NotificationHistoryEntry.fromJson(const {
+      'id': 'h1',
+      'title': 'Time for Bath',
+      'message': 'Mochi · Bath',
+      'created_at': '2026-12-16T12:00:00Z',
+      'related_type': 'care_occurrence',
+      'related_id': 'o1',
+    });
+
+    expect(entry.relatedType, 'care_occurrence');
+    expect(entry.relatedId, 'o1');
+    // Rows written before the columns existed parse as null.
+    final legacy = NotificationHistoryEntry.fromJson(const {
+      'id': 'h2',
+      'title': 't',
+      'message': 'm',
+      'created_at': '2026-12-16T12:00:00Z',
+    });
+    expect(legacy.relatedType, isNull);
+    expect(legacy.relatedId, isNull);
   });
 
   test('create delegates to the repository and refreshes', () async {

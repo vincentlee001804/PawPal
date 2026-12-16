@@ -43,7 +43,8 @@ class ScheduleState {
   final bool fromCache;
 
   /// Occurrences due on [day], ascending, joined with their activity.
-  List<DayEntry> entriesFor(DateTime day, {String? petId}) {
+  /// Optionally filtered by pet (FR-SCH-10) and status (FR-SCH-11).
+  List<DayEntry> entriesFor(DateTime day, {String? petId, OccurrenceStatus? status}) {
     final byId = {for (final a in activities) a.id: a};
     final dayStart = DateTime(day.year, day.month, day.day);
     final dayEnd = dayStart.add(const Duration(days: 1));
@@ -51,7 +52,8 @@ class ScheduleState {
         .where((o) =>
             !o.dueAt.isBefore(dayStart) &&
             o.dueAt.isBefore(dayEnd) &&
-            (petId == null || o.petId == petId))
+            (petId == null || o.petId == petId) &&
+            (status == null || o.status == status))
         .map((o) {
           final activity = byId[o.activityId];
           return activity == null ? null : DayEntry(occurrence: o, activity: activity);

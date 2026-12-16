@@ -12,6 +12,8 @@ class NotificationHistoryEntry {
     required this.title,
     required this.message,
     required this.createdAt,
+    this.relatedType,
+    this.relatedId,
   });
 
   final String id;
@@ -19,12 +21,22 @@ class NotificationHistoryEntry {
   final String message;
   final DateTime createdAt;
 
+  /// What the reminder was about (FR-NOT-05/09 deep link):
+  /// 'care_occurrence', 'appointment' or 'vaccination'; null for rows
+  /// written before the columns were populated.
+  final String? relatedType;
+
+  /// id of the related occurrence/appointment/record, when known.
+  final String? relatedId;
+
   factory NotificationHistoryEntry.fromJson(Map<String, dynamic> json) =>
       NotificationHistoryEntry(
         id: json['id'] as String,
         title: json['title'] as String,
         message: json['message'] as String,
         createdAt: DateTime.parse(json['created_at'] as String),
+        relatedType: json['related_type'] as String?,
+        relatedId: json['related_id'] as String?,
       );
 }
 
