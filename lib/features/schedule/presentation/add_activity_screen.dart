@@ -42,7 +42,11 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
   late DateTime _startsAt;
   late Recurrence _recurrence;
   late ReminderMinutes _reminder;
-  String? _petId;
+
+  /// Add mode supports selecting several pets — the save fans out into
+  /// one care_activities row per pet (the schema is one-pet-per-row).
+  /// Edit mode stays single-pet: each created row is independent.
+  final Set<String> _petIds = {};
 
   @override
   void initState() {
@@ -56,7 +60,7 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
     _startsAt = a?.startsAt ?? DateTime.now().add(const Duration(hours: 1));
     _recurrence = a?.recurrence ?? Recurrence.none;
     _reminder = a?.reminderMinutes ?? ReminderMinutes.atTime;
-    _petId = a?.petId;
+    if (a != null) _petIds.add(a.petId);
   }
 
   @override
@@ -77,7 +81,7 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
   CareActivity get _edited => CareActivity(
         id: widget.args?.activity.id ?? '',
         ownerId: widget.args?.activity.ownerId ?? '',
-        petId: _petId!,
+        petId: _petIds.first,
         type: _type,
         customType:
             _type == CareActivityType.custom ? _customType.text.trim() : null,
@@ -93,7 +97,7 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_petId == null) {
+    if (_petIds.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Choose a pet for this activity.')));
       return;
@@ -101,8 +105,8 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
 
     final controller = ref.read(scheduleControllerProvider.notifier);
     if (!widget.isEditing) {
-      _showError(await controller.create(
-        petId: _petId!,
+      _showError(await controller.createForPets(
+        petIds: _petIds.toList(growable: false),
         type: _type,
         title: _title.text.trim(),
         recurrence: _recurrence,
@@ -231,6 +235,16 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
             ],
             const SizedBox(height: 16),
             Text('For', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              isEditing
+                  ? 'Activities are per-pet; each created schedule stays '
+                      'independent.'
+                  : 'Select one or more pets — a schedule is created for '
+                      'each.',
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: AppColors.outline),
+            ),
             const SizedBox(height: 8),
             if (pets.isEmpty)
               Text(
@@ -246,8 +260,12 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
                   for (final pet in pets)
                     ChoiceChip(
                       label: Text(pet.name),
-                      selected: _petId == pet.id,
-                      onSelected: (_) => setState(() => _petId = pet.id),
+                      selected: _petIds.contains(pet.id),
+                      onSelected: isEditing
+                          ? null
+                          : (_) => setState(() => _petIds.contains(pet.id)
+                              ? _petIds.remove(pet.id)
+                              : _petIds.add(pet.id)),
                     ),
                 ],
               ),
