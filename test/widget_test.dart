@@ -3,6 +3,41 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pawpal/app.dart';
 import 'package:pawpal/core/offline/offline_providers.dart';
+import 'package:pawpal/features/records/data/records_repository.dart';
+import 'package:pawpal/features/records/domain/record_models.dart';
+import 'package:pawpal/features/schedule/data/schedule_repository.dart';
+import 'package:pawpal/features/schedule/domain/care_activity.dart';
+
+class _CountingScheduleRepository extends ScheduleRepository {
+  _CountingScheduleRepository() : super.dummy();
+
+  var fetchCount = 0;
+
+  @override
+  Future<List<CareActivity>> fetchActivities({String? petId}) async =>
+      const [];
+
+  @override
+  Future<List<CareOccurrence>> fetchOccurrences({
+    required DateTime from,
+    required DateTime to,
+    String? petId,
+  }) async {
+    fetchCount++;
+    return const [];
+  }
+}
+
+class _EmptyRecordsRepository extends RecordsRepository {
+  _EmptyRecordsRepository() : super(null);
+
+  @override
+  Future<List<Appointment>> fetchAppointmentsBetween({
+    required DateTime from,
+    required DateTime to,
+  }) async =>
+      const [];
+}
 
 void main() {
   testWidgets('App boots in dev mode onto the shell with the 4-tab navigation',
@@ -22,5 +57,31 @@ void main() {
     expect(find.text('Scheduler'), findsOneWidget);
     expect(find.text('Services'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
+  });
+
+  testWidgets('tapping the Scheduler tab refreshes its data (FR-OFF-06)',
+      (WidgetTester tester) async {
+    final counting = _CountingScheduleRepository();
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        connectivityProvider
+            .overrideWith((ref) => Stream.value(ConnectivityResult.wifi)),
+        scheduleRepositoryProvider.overrideWithValue(counting),
+        recordsRepositoryProvider.overrideWithValue(_EmptyRecordsRepository()),
+      ],
+      child: const PawPalApp(),
+    ));
+    await tester.pumpAndSettle();
+    final initialFetches = counting.fetchCount;
+    expect(initialFetches, greaterThan(0)); // loaded at boot
+
+    // Switch away and back: the tab entry must invalidate the provider,
+    // causing a fresh fetch without a manual pull-to-refresh.
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Scheduler'));
+    await tester.pumpAndSettle();
+
+    expect(counting.fetchCount, greaterThan(initialFetches));
   });
 }
