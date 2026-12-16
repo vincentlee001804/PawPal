@@ -8,12 +8,13 @@ import 'package:pawpal/features/home/view_model/home_controller.dart';
 import 'package:pawpal/features/schedule/presentation/widgets/appointment_tile.dart';
 import 'package:pawpal/features/schedule/presentation/notification_history_screen.dart';
 import 'package:pawpal/features/schedule/presentation/widgets/occurrence_tile.dart';
+import 'package:pawpal/features/schedule/view_model/schedule_controller.dart';
 
-/// Home dashboard (FR-DASH-01/05/06). Foundation scaffold: ViewModel,
-/// week date strip, pull-to-refresh, offline banner and the day's
-/// entries rendered with the shared Schedule tiles. Owner
-/// (Vincent Sim, #11) owns the visual layer: greeting/display name,
-/// pet switcher chips, timeline styling, quick actions.
+/// Home dashboard (FR-DASH-01/05/06). The data comes from
+/// [scheduleControllerProvider] — Home is a second view onto it, so
+/// edits made in the Scheduler appear here without a manual refresh.
+/// Owner (Vincent Sim, #11) owns the visual layer: greeting/display
+/// name, pet switcher chips, timeline styling, quick actions.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -22,7 +23,8 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final asyncState = ref.watch(homeControllerProvider);
+    final asyncState = ref.watch(scheduleControllerProvider);
+    final selectedDay = ref.watch(homeSelectedDayProvider);
 
     return PawPalScaffold(
       title: 'Home',
@@ -35,7 +37,7 @@ class HomeScreen extends ConsumerWidget {
         ),
       ],
       body: RefreshIndicator(
-        onRefresh: () => ref.read(homeControllerProvider.notifier).refresh(),
+        onRefresh: () => ref.read(scheduleControllerProvider.notifier).refresh(),
         child: asyncState.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => Center(
@@ -59,8 +61,9 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 16),
                   FilledButton.icon(
-                    onPressed: () =>
-                        ref.read(homeControllerProvider.notifier).refresh(),
+                    onPressed: () => ref
+                        .read(scheduleControllerProvider.notifier)
+                        .refresh(),
                     icon: const Icon(Icons.refresh),
                     label: const Text('Retry'),
                   ),
@@ -69,8 +72,8 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
           data: (state) {
-            final entries = state.entriesFor(state.selectedDay);
-            final appointments = state.appointmentsFor(state.selectedDay);
+            final entries = state.entriesFor(selectedDay);
+            final appointments = state.appointmentsFor(selectedDay);
             final dayItems = <({DateTime at, Widget tile})>[
               for (final entry in entries)
                 (
@@ -128,10 +131,10 @@ class HomeScreen extends ConsumerWidget {
                     style: theme.textTheme.bodyMedium
                         ?.copyWith(color: AppColors.outline)),
                 WeekStrip(
-                  selectedDay: state.selectedDay,
+                  selectedDay: selectedDay,
                   onSelectDay: (day) => ref
-                      .read(homeControllerProvider.notifier)
-                      .selectDay(day),
+                      .read(homeSelectedDayProvider.notifier)
+                      .select(day),
                 ),
                 if (dayItems.isEmpty)
                   Padding(
