@@ -150,7 +150,7 @@ class PetsRepository {
     final client = _client;
     final accountId = _accountId;
 
-    String? photoUrl = pet.photoUrl;
+    String? photoPath = pet.photoPath;
 
     if (client != null && photoBytes != null) {
       final mime = photoMimeType ?? 'image/jpeg';
@@ -163,12 +163,14 @@ class PetsRepository {
             photoBytes,
             fileOptions: FileOptions(contentType: mime, upsert: true),
           );
-      photoUrl = client.storage.from('pet-photos').getPublicUrl(path);
+      // FR-FILE-06: the bucket is private, so only the path is stored;
+      // bytes are fetched on demand via [downloadPetPhoto].
+      photoPath = path;
     }
 
     final petToSave = pet.copyWith(
       ownerId: accountId ?? pet.ownerId,
-      photoUrl: photoUrl,
+      photoPath: photoPath,
     );
 
     if (client == null) {
@@ -215,10 +217,10 @@ class PetsRepository {
     final client = _client;
     final accountId = _accountId;
 
-    String? photoUrl = pet.photoUrl;
+    String? photoPath = pet.photoPath;
 
     if (removePhoto) {
-      photoUrl = null;
+      photoPath = null;
     } else if (client != null && photoBytes != null) {
       final mime = photoMimeType ?? 'image/jpeg';
       ImageCompressor.validate(mimeType: mime, sizeBytes: photoBytes.length);
@@ -230,10 +232,10 @@ class PetsRepository {
             photoBytes,
             fileOptions: FileOptions(contentType: mime, upsert: true),
           );
-      photoUrl = client.storage.from('pet-photos').getPublicUrl(path);
+      photoPath = path;
     }
 
-    final updatedPet = pet.copyWith(photoUrl: photoUrl);
+    final updatedPet = pet.copyWith(photoPath: photoPath);
 
     if (client == null) {
       return updatedPet;
@@ -259,6 +261,19 @@ class PetsRepository {
     }
 
     return resultPet;
+  }
+
+  /// Fetches photo bytes from the private 'pet-photos' bucket through the
+  /// authenticated API (RLS allows the owner). Returns null on any
+  /// failure so the UI can fall back to the species emoji.
+  Future<Uint8List?> downloadPetPhoto(String path) async {
+    final client = _client;
+    if (client == null) return null;
+    try {
+      return await client.storage.from('pet-photos').download(path);
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Deletes a pet profile and cascades deletion (FR-PET-10). Requires internet (FR-OFF-02).

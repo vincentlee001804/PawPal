@@ -8,6 +8,7 @@ import 'package:pawpal/features/auth/view_model/auth_controller.dart';
 import 'package:pawpal/features/profile/domain/pet_model.dart';
 import 'package:pawpal/features/profile/presentation/add_pet_screen.dart';
 import 'package:pawpal/features/profile/presentation/edit_pet_screen.dart';
+import 'package:pawpal/features/profile/presentation/widgets/pet_photo.dart';
 import 'package:pawpal/features/profile/view_model/profile_controller.dart';
 import 'package:pawpal/features/records/presentation/records_screen.dart';
 
@@ -197,21 +198,12 @@ class ProfileScreen extends ConsumerWidget {
                     decoration: BoxDecoration(
                       color: AppColors.surfacePeach,
                       borderRadius: BorderRadius.circular(16),
-                      image: pet.photoUrl != null
-                          ? DecorationImage(
-                              image: NetworkImage(pet.photoUrl!),
-                              fit: BoxFit.cover,
-                            )
-                          : null,
                     ),
-                    child: pet.photoUrl == null
-                        ? Center(
-                            child: Text(
-                              pet.species.toLowerCase() == 'cat' ? '🐱' : '🐶',
-                              style: const TextStyle(fontSize: 40),
-                            ),
-                          )
-                        : null,
+                    child: PetPhotoImage(
+                      photoPath: pet.photoPath,
+                      fallbackSpecies: pet.species,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
                   if (isSelected)
                     Positioned(
@@ -414,20 +406,10 @@ class ProfileScreen extends ConsumerWidget {
                     CircleAvatar(
                       radius: 50,
                       backgroundColor: Colors.white,
-                      child: CircleAvatar(
+                      child: PetPhotoAvatar(
+                        photoPath: pet.photoPath,
+                        fallbackSpecies: pet.species,
                         radius: 46,
-                        backgroundColor: AppColors.surfacePeach,
-                        backgroundImage: pet.photoUrl != null
-                            ? NetworkImage(pet.photoUrl!)
-                            : null,
-                        child: pet.photoUrl == null
-                            ? Text(
-                                pet.species.toLowerCase() == 'cat'
-                                    ? '🐱'
-                                    : '🐶',
-                                style: const TextStyle(fontSize: 42),
-                              )
-                            : null,
                       ),
                     ),
                     CircleAvatar(
