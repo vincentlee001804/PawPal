@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/core/widgets/pawpal_scaffold.dart';
 import 'package:pawpal/features/explore/domain/service_category.dart';
+import 'package:pawpal/features/explore/presentation/widgets/explore_map_view.dart';
 
 /// FR-EXP-02: the two ways to browse services.
 enum _ViewMode { list, map }
@@ -81,15 +82,18 @@ class _ExploreScreenState extends State<ExploreScreen> {
             ),
           ),
           Expanded(
-            child: Center(
-              child: Text(
-                switch (_mode) {
-                  _ViewMode.list => 'List view — ${_selected?.label ?? 'All'}',
-                  _ViewMode.map => 'Map view — coming soon',
-                },
-                style: text.bodyMedium,
-              ),
-            ),
+            child: switch (_mode) {
+              // The list view is built by the Explore owner (FR-EXP-11);
+              // the map view is FR-EXP-03/20. Both are constructed only
+              // when selected, so map tiles never load early (NFR-PERF-05).
+              _ViewMode.list => Center(
+                  child: Text(
+                    'List view — ${_selected?.label ?? 'All'}',
+                    style: text.bodyMedium,
+                  ),
+                ),
+              _ViewMode.map => const ExploreMapView(),
+            },
           ),
         ],
       ),

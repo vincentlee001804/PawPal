@@ -1,0 +1,46 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pawpal/core/supabase_provider.dart';
+import 'package:pawpal/features/explore/domain/pet_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Explore directory reads (FR-EXP-01..16) over the admin-maintained
+/// `pet_services` catalogue. RLS gives signed-in users active rows only;
+/// admins write via the future admin panel (#15).
+final exploreRepositoryProvider =
+    Provider<ExploreRepository>((ref) => ExploreRepository(ref));
+
+/// The directory listing, loaded once and refreshed on demand.
+final servicesListProvider = FutureProvider<List<PetService>>((ref) async {
+  final repo = ref.watch(exploreRepositoryProvider);
+  return repo.fetchServices();
+});
+
+class ExploreRepository {
+  ExploreRepository(this._ref);
+
+  /// Null in tests (repository methods are overridden).
+  final Ref? _ref;
+
+  SupabaseClient get _client {
+    final client = _ref!.read(supabaseClientProvider);
+    if (client == null) {
+      throw StateError('Backend not configured (missing --dart-define).');
+    }
+    return client;
+  }
+
+  /// Active services joined with their category name and town, newest
+  /// first. Coordinates power both the map pins and nearest sorting
+  /// (FR-EXP-09).
+  Future<List<PetService>> fetchServices() async {
+    final rows = await _client
+        .from('pet_services')
+        .select('*, service_categories(name), locations(town)')
+        .eq('is_active', true)
+        .order('is_recommended', ascending: false)
+        .order('name');
+    return (rows as List<dynamic>)
+        .map((r) => PetService.fromJson(r as Map<String, dynamic>))
+        .toList();
+  }
+}
