@@ -91,8 +91,19 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             // never load early (NFR-PERF-05).
               _ViewMode.list => ExploreListView(category: _selected),
               _ViewMode.map => ExploreMapView(
-                // Re-centre the map when the location basis changes.
-                key: ValueKey(ref.watch(exploreLocationProvider)),
+                // Re-centre on location changes, re-filter on category
+                // changes; both reconstruct the map deliberately.
+                key: ValueKey(
+                    '${ref.watch(exploreLocationProvider)}|${_selected?.name}'),
+                categoryFilter: switch (_selected) {
+                  ServiceCategory.veterinary => 'Veterinary Clinics',
+                  ServiceCategory.petShop => 'Pet Shops',
+                  ServiceCategory.grooming => 'Grooming Centres',
+                  ServiceCategory.boarding => 'Boarding & Pet Hotels',
+                  ServiceCategory.park =>
+                    'Pet Parks & Pet-Friendly Facilities',
+                  null => null,
+                },
               ),
             },
           ),

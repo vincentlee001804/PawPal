@@ -369,7 +369,10 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                   )
                 else
                   for (final item in dayItems) item.tile,
-                const SizedBox(height: 96),
+                // Room for the FAB over the last entry; 96 was not
+                // enough at 1.3x text (agent testers: FAB overlaps the
+                // filter chips / final card).
+                const SizedBox(height: 128),
               ],
             );
           },

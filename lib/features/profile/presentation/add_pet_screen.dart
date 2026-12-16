@@ -460,22 +460,37 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                       ),
                     )
                   else if (_dobType == 'estimated')
+                    // Compact dropdown (numbers only) + derived years text:
+                    // full 'N months (Ny Ym)' item labels overflowed small
+                    // phones at 1.3x text (agent testers: +99px).
                     Row(
                       children: [
                         const Text('Age in months: '),
-                        const SizedBox(width: 12),
-                        DropdownButton<int>(
-                          value: _estimatedAgeMonths ?? 12,
-                          items: List.generate(
-                            120,
-                            (index) => DropdownMenuItem(
-                              value: index + 1,
-                              child: Text('${index + 1} months (${(index + 1) ~/ 12}y ${(index + 1) % 12}m)'),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: DropdownButton<int>(
+                            isExpanded: true,
+                            value: _estimatedAgeMonths ?? 12,
+                            items: List.generate(
+                              120,
+                              (index) => DropdownMenuItem(
+                                value: index + 1,
+                                child: Text('${index + 1}'),
+                              ),
                             ),
+                            onChanged: (val) {
+                              setState(() => _estimatedAgeMonths = val);
+                            },
                           ),
-                          onChanged: (val) {
-                            setState(() => _estimatedAgeMonths = val);
-                          },
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '≈ ${(_estimatedAgeMonths ?? 12) ~/ 12}y '
+                          '${(_estimatedAgeMonths ?? 12) % 12}m',
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(color: AppColors.outline),
                         ),
                       ],
                     ),
