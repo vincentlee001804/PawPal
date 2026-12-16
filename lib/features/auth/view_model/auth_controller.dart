@@ -1,5 +1,36 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pawpal/core/network/network_failure.dart';
 import 'package:pawpal/features/auth/data/auth_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Maps backend auth failures to user-facing messages. Raw
+/// AuthApiExceptions (status codes, machine codes) must never reach
+/// the UI — spotted by agent testers as "raw AuthApiException shown
+/// in snackbars".
+String friendlyAuthError(Object error) {
+  if (isNetworkFailure(error)) {
+    return "Can't reach the server — check your connection and try again.";
+  }
+  if (error is AuthException) {
+    switch (error.code) {
+      case 'email_not_confirmed':
+        return 'Please confirm your email address first, then sign in.';
+      case 'over_email_send_rate_limit':
+        return 'Too many attempts — please wait a minute and try again.';
+      case 'invalid_credentials':
+        return 'Wrong email or password.';
+      case 'user_already_exists':
+        return 'An account with this email already exists — try signing in.';
+      case 'weak_password':
+        return 'Password is too weak — use at least 6 characters.';
+      case 'invalid_email':
+        return 'That email address does not look right.';
+      case 'session_expired':
+        return 'Your session expired — please sign in again.';
+    }
+  }
+  return 'Something went wrong — please try again.';
+}
 
 /// UI-facing auth actions. Each method surfaces failures through [state] so
 /// views can show snackbars / inline errors.
