@@ -164,9 +164,10 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
           ));
 
   /// Creates one activity per pet — the schema keeps care_activities
-  /// one-pet-per-row (per-pet times/doses), so a multi-pet selection
-  /// fans out into independent rows. Returns the first error message,
-  /// or null when every pet was created.
+  /// one-pet-per-row (per-pet times/doses stay independent), so a
+  /// multi-pet selection fans out into independent rows. Refreshes and
+  /// reminder resync happen once at the end, not per pet. Returns the
+  /// first error message, or null when every pet was created.
   Future<String?> createForPets({
     required List<String> petIds,
     required CareActivityType type,
@@ -178,20 +179,32 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
     String? medicationName,
     String? notes,
   }) async {
-    for (final petId in petIds) {
-      final error = await create(
-        petId: petId,
-        type: type,
-        title: title,
-        recurrence: recurrence,
-        startsAt: startsAt,
-        reminderMinutes: reminderMinutes,
-        customType: customType,
-        medicationName: medicationName,
-        notes: notes,
-      );
-      if (error != null) return error;
+    try {
+      for (final petId in petIds) {
+        await _repo.createActivity(
+          petId: petId,
+          type: type,
+          title: title,
+          recurrence: recurrence,
+          startsAt: startsAt,
+          reminderMinutes: reminderMinutes,
+          customType: customType,
+          medicationName: medicationName,
+          notes: notes,
+        );
+      }
+    } catch (e) {
+      return e
+          .toString()
+          .replaceFirst('Exception: ', '')
+          .replaceFirst('StateError: ', '');
     }
+    // Keep local reminders in sync once, after every pet was created
+    // (FR-NOT-02). Best-effort: failures must not block the UI.
+    try {
+      await ref.read(reminderSchedulerProvider).resyncAll();
+    } catch (_) {}
+    await refresh();
     return null;
   }
 
