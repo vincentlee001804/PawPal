@@ -156,12 +156,17 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
       if (chosen == null || !mounted) return;
       scope = chosen;
     }
-    _showError(await ref.read(scheduleControllerProvider.notifier).delete(
-          activity: original,
-          scope: scope,
-          pivotDueAt: widget.args!.pivotDueAt ?? original.startsAt,
-        ));
-    if (mounted) context.pop();
+    setState(() => _isSaving = true);
+    try {
+      _showError(await ref.read(scheduleControllerProvider.notifier).delete(
+            activity: original,
+            scope: scope,
+            pivotDueAt: widget.args!.pivotDueAt ?? original.startsAt,
+          ));
+      if (mounted) context.pop();
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
   Future<void> _pickDate() async {
