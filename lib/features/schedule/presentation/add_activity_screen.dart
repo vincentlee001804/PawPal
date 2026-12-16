@@ -72,6 +72,8 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
     super.dispose();
   }
 
+  bool _isSaving = false;
+
   void _showError(String? message) {
     if (message == null || !mounted) return;
     ScaffoldMessenger.of(context)
@@ -96,6 +98,7 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
       );
 
   Future<void> _save() async {
+    if (_isSaving) return;
     if (!_formKey.currentState!.validate()) return;
     if (_petIds.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -104,40 +107,45 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
     }
 
     final controller = ref.read(scheduleControllerProvider.notifier);
-    if (!widget.isEditing) {
-      _showError(await controller.createForPets(
-        petIds: _petIds.toList(growable: false),
-        type: _type,
-        title: _title.text.trim(),
-        recurrence: _recurrence,
-        startsAt: _startsAt,
-        reminderMinutes: _reminder,
-        customType: _type == CareActivityType.custom
-            ? _customType.text.trim()
-            : null,
-        medicationName: _type == CareActivityType.medication
-            ? _medication.text.trim()
-            : null,
-        notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+    setState(() => _isSaving = true);
+    try {
+      if (!widget.isEditing) {
+        _showError(await controller.createForPets(
+          petIds: _petIds.toList(growable: false),
+          type: _type,
+          title: _title.text.trim(),
+          recurrence: _recurrence,
+          startsAt: _startsAt,
+          reminderMinutes: _reminder,
+          customType: _type == CareActivityType.custom
+              ? _customType.text.trim()
+              : null,
+          medicationName: _type == CareActivityType.medication
+              ? _medication.text.trim()
+              : null,
+          notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+        ));
+        if (mounted) context.pop();
+        return;
+      }
+
+      final original = widget.args!.activity;
+      var scope = EditScope.allOccurrences;
+      if (original.recurrence != Recurrence.none) {
+        final chosen = await showScopeDialog(context, action: 'Save');
+        if (chosen == null || !mounted) return;
+        scope = chosen;
+      }
+      _showError(await controller.edit(
+        original: original,
+        edited: _edited,
+        scope: scope,
+        pivotDueAt: widget.args!.pivotDueAt ?? original.startsAt,
       ));
       if (mounted) context.pop();
-      return;
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
     }
-
-    final original = widget.args!.activity;
-    var scope = EditScope.allOccurrences;
-    if (original.recurrence != Recurrence.none) {
-      final chosen = await showScopeDialog(context, action: 'Save');
-      if (chosen == null || !mounted) return;
-      scope = chosen;
-    }
-    _showError(await controller.edit(
-      original: original,
-      edited: _edited,
-      scope: scope,
-      pivotDueAt: widget.args!.pivotDueAt ?? original.startsAt,
-    ));
-    if (mounted) context.pop();
   }
 
   Future<void> _delete() async {
@@ -348,8 +356,15 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
             ),
             const SizedBox(height: 24),
             FilledButton(
-              onPressed: pets.isEmpty ? null : _save,
-              child: Text(isEditing ? 'Save Changes' : 'Add to Schedule'),
+              onPressed: pets.isEmpty || _isSaving ? null : _save,
+              child: _isSaving
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white),
+                    )
+                  : Text(isEditing ? 'Save Changes' : 'Add to Schedule'),
             ),
             if (isEditing) ...[
               const SizedBox(height: 12),
