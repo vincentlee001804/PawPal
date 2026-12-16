@@ -8,6 +8,7 @@ import 'package:pawpal/core/media/image_compress.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/features/profile/domain/pet_model.dart';
 import 'package:pawpal/features/profile/view_model/profile_controller.dart';
+import 'package:pawpal/features/profile/presentation/widgets/pet_photo.dart';
 
 /// Edit Pet Profile Screen — FR-PET-01..10, FR-FILE-01..06.
 class EditPetScreen extends ConsumerStatefulWidget {
@@ -136,7 +137,7 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                   _pickImage(ImageSource.gallery);
                 },
               ),
-              if (widget.pet.photoUrl != null || _photoBytes != null)
+              if (widget.pet.photoPath != null || _photoBytes != null)
                 ListTile(
                   leading: const CircleAvatar(
                     backgroundColor: Color(0xFFFFDFDD),
@@ -287,12 +288,10 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ImageProvider? imageProvider;
-    if (_photoBytes != null) {
-      imageProvider = MemoryImage(_photoBytes!);
-    } else if (!_removePhoto && widget.pet.photoUrl != null) {
-      imageProvider = NetworkImage(widget.pet.photoUrl!);
-    }
+    // Locally picked bytes take precedence; otherwise the avatar widget
+    // resolves the stored path from the private bucket (FR-FILE-06).
+    final ImageProvider? imageProvider =
+        _photoBytes != null ? MemoryImage(_photoBytes!) : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -315,9 +314,11 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                         backgroundColor: AppColors.surfacePeach,
                         backgroundImage: imageProvider,
                         child: imageProvider == null
-                            ? Text(
-                                _selectedSpecies == 'Cat' ? '🐱' : '🐶',
-                                style: const TextStyle(fontSize: 48),
+                            ? PetPhotoAvatar(
+                                photoPath:
+                                    !_removePhoto ? widget.pet.photoPath : null,
+                                fallbackSpecies: _selectedSpecies,
+                                radius: 54,
                               )
                             : null,
                       ),

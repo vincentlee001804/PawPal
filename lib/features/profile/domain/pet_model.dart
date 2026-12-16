@@ -1,4 +1,12 @@
 /// Pet domain model — FR-PET-01..11.
+///
+/// The Dart fields keep the UI's display values ('Dog', 'Male', dob …),
+/// but the JSON mapping follows the database schema exactly
+/// (supabase/migrations/20261202000000_initial_schema.sql):
+/// `birth_date` + `birth_is_estimate` (an estimated age is stored as an
+/// approximate birth_date), lowercase `species`/`gender` behind check
+/// constraints, and `photo_path` — a path inside the *private*
+/// 'pet-photos' bucket (FR-FILE-06), never a public URL.
 library;
 
 class Pet {
@@ -12,7 +20,7 @@ class Pet {
     this.dob,
     this.estimatedAgeMonths,
     this.gender = 'Unknown',
-    this.photoUrl,
+    this.photoPath,
     this.notes,
     this.createdAt,
     this.updatedAt,
@@ -27,7 +35,7 @@ class Pet {
   final DateTime? dob;
   final int? estimatedAgeMonths;
   final String gender; // 'Male', 'Female', 'Unknown'
-  final String? photoUrl;
+  final String? photoPath;
   final String? notes;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -64,41 +72,70 @@ class Pet {
     return 'Unknown age';
   }
 
-  factory Pet.fromJson(Map<String, dynamic> json) => Pet(
-        id: json['id'] as String,
-        ownerId: (json['owner_id'] ?? json['user_id'] ?? '') as String,
-        name: json['name'] as String,
-        species: (json['species'] ?? 'Dog') as String,
-        breed: json['breed'] as String?,
-        dobType: (json['dob_type'] ?? 'exact') as String,
-        dob: json['dob'] != null ? DateTime.parse(json['dob'] as String) : null,
-        estimatedAgeMonths: json['estimated_age_months'] as int?,
-        gender: (json['gender'] ?? 'Unknown') as String,
-        photoUrl: json['photo_url'] as String?,
-        notes: json['notes'] as String?,
-        createdAt: json['created_at'] != null
-            ? DateTime.parse(json['created_at'] as String)
-            : null,
-        updatedAt: json['updated_at'] != null
-            ? DateTime.parse(json['updated_at'] as String)
-            : null,
-      );
+  factory Pet.fromJson(Map<String, dynamic> json) {
+    final birthDate =
+        json['birth_date'] != null ? DateTime.parse(json['birth_date'] as String) : null;
+    final isEstimate = json['birth_is_estimate'] as bool? ?? false;
 
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'owner_id': ownerId,
-        'name': name,
-        'species': species,
-        'breed': breed,
-        'dob_type': dobType,
-        'dob': dob?.toIso8601String().split('T').first,
-        'estimated_age_months': estimatedAgeMonths,
-        'gender': gender,
-        'photo_url': photoUrl,
-        'notes': notes,
-        if (createdAt != null) 'created_at': createdAt!.toIso8601String(),
-        if (updatedAt != null) 'updated_at': updatedAt!.toIso8601String(),
-      };
+    final String dobType;
+    final int? estimatedAgeMonths;
+    if (isEstimate && birthDate != null) {
+      dobType = 'estimated';
+      final now = DateTime.now();
+      var months = (now.year - birthDate.year) * 12 + (now.month - birthDate.month);
+      if (now.day < birthDate.day) months--;
+      estimatedAgeMonths = months >= 0 ? months : null;
+    } else if (birthDate != null) {
+      dobType = 'exact';
+      estimatedAgeMonths = null;
+    } else {
+      dobType = 'unknown';
+      estimatedAgeMonths = null;
+    }
+
+    return Pet(
+      id: json['id'] as String,
+      ownerId: (json['owner_id'] ?? json['user_id'] ?? '') as String,
+      name: json['name'] as String,
+      species: _titleCase((json['species'] ?? 'dog') as String),
+      breed: json['breed'] as String?,
+      dobType: dobType,
+      dob: birthDate,
+      estimatedAgeMonths: estimatedAgeMonths,
+      gender: _titleCase((json['gender'] ?? 'unknown') as String),
+      photoPath: json['photo_path'] as String?,
+      notes: json['notes'] as String?,
+      createdAt: json['created_at'] != null
+          ? DateTime.parse(json['created_at'] as String)
+          : null,
+      updatedAt: json['updated_at'] != null
+          ? DateTime.parse(json['updated_at'] as String)
+          : null,
+    );
+  }
+
+  /// [now] is injectable for tests; it anchors the approximate
+  /// `birth_date` computed from an estimated age in months.
+  Map<String, dynamic> toJson({DateTime? now}) {
+    DateTime? birthDate = dob;
+    if (dobType == 'estimated' && birthDate == null && estimatedAgeMonths != null) {
+      birthDate = _monthsAgo(estimatedAgeMonths!, now ?? DateTime.now());
+    }
+    return {
+      'id': id,
+      'owner_id': ownerId,
+      'name': name,
+      'species': species.toLowerCase(),
+      'breed': breed,
+      'birth_date': birthDate?.toIso8601String().split('T').first,
+      'birth_is_estimate': dobType == 'estimated',
+      'gender': gender.toLowerCase(),
+      'photo_path': photoPath,
+      'notes': notes,
+      if (createdAt != null) 'created_at': createdAt!.toIso8601String(),
+      if (updatedAt != null) 'updated_at': updatedAt!.toIso8601String(),
+    };
+  }
 
   Pet copyWith({
     String? id,
@@ -110,7 +147,7 @@ class Pet {
     DateTime? dob,
     int? estimatedAgeMonths,
     String? gender,
-    String? photoUrl,
+    String? photoPath,
     String? notes,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -125,10 +162,18 @@ class Pet {
       dob: dob ?? this.dob,
       estimatedAgeMonths: estimatedAgeMonths ?? this.estimatedAgeMonths,
       gender: gender ?? this.gender,
-      photoUrl: photoUrl ?? this.photoUrl,
+      photoPath: photoPath ?? this.photoPath,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
+
+  static String _titleCase(String value) =>
+      value.isEmpty ? value : value[0].toUpperCase() + value.substring(1);
+
+  /// [months] before [now]. Dart's DateTime normalises month
+  /// under/overflow (e.g. month 0 rolls into the previous December).
+  static DateTime _monthsAgo(int months, DateTime now) =>
+      DateTime(now.year, now.month - months, now.day);
 }
