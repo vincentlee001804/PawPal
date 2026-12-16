@@ -9,12 +9,14 @@ import 'package:pawpal/features/auth/presentation/password_recovery_screen.dart'
 import 'package:pawpal/features/auth/presentation/sign_in_screen.dart';
 import 'package:pawpal/features/auth/presentation/sign_up_screen.dart';
 import 'package:pawpal/features/auth/presentation/welcome_screen.dart';
+import 'package:pawpal/features/explore/data/explore_repository.dart';
 import 'package:pawpal/features/explore/presentation/explore_screen.dart';
 import 'package:pawpal/features/home/presentation/home_screen.dart';
 import 'package:pawpal/features/profile/domain/pet_model.dart';
 import 'package:pawpal/features/profile/presentation/add_pet_screen.dart';
 import 'package:pawpal/features/profile/presentation/edit_pet_screen.dart';
 import 'package:pawpal/features/profile/presentation/profile_screen.dart';
+import 'package:pawpal/features/profile/view_model/profile_controller.dart';
 import 'package:pawpal/features/records/domain/record_models.dart';
 import 'package:pawpal/features/records/presentation/appointment_form_screen.dart';
 import 'package:pawpal/features/records/presentation/records_screen.dart';
@@ -22,6 +24,7 @@ import 'package:pawpal/features/records/presentation/vaccination_form_screen.dar
 import 'package:pawpal/features/schedule/presentation/add_activity_screen.dart';
 import 'package:pawpal/features/schedule/presentation/notification_history_screen.dart';
 import 'package:pawpal/features/schedule/presentation/schedule_screen.dart';
+import 'package:pawpal/features/schedule/view_model/schedule_controller.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// App routing. Auth routes are top-level; tab destinations live in a
@@ -190,10 +193,23 @@ class PawPalShell extends ConsumerWidget {
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: navigationShell.currentIndex,
-        onTap: (index) => navigationShell.goBranch(
-          index,
-          initialLocation: index == navigationShell.currentIndex,
-        ),
+        onTap: (index) {
+          navigationShell.goBranch(
+            index,
+            initialLocation: index == navigationShell.currentIndex,
+          );
+          // FR-OFF-06: refresh the tab's data on entry so edits made on
+          // other screens (or connectivity returning) show without a
+          // manual pull-to-refresh.
+          switch (index) {
+            case 0 || 1:
+              ref.invalidate(scheduleControllerProvider);
+            case 2:
+              ref.invalidate(servicesListProvider);
+            case 3:
+              ref.invalidate(petsListProvider);
+          }
+        },
         items: const [
           BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
