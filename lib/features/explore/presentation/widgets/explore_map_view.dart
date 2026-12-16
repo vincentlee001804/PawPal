@@ -8,9 +8,11 @@ import 'package:pawpal/features/explore/domain/pet_service.dart';
 
 /// OSM map of the Explore directory (FR-EXP-20/03).
 ///
-/// Tile provider: CARTO basemaps over OpenStreetMap data — free for
-/// non-commercial use with attribution (FR-EXP-20's "permitted tile
-/// provider" open item; team to confirm before store release).
+/// Tile provider: the OpenStreetMap Foundation's own tile server,
+/// permitted for lightly-used, non-heavy apps (a class MVP demo)
+/// with attribution. SRS §12 open item stands: confirm/replace with a
+/// production provider (CARTO/MapTiler with a free API key) before any
+/// store release.
 ///
 /// Built only when the user switches to Map view (NFR-PERF-05): no map
 /// resources load before this widget is first constructed.
@@ -60,9 +62,10 @@ class ExploreMapView extends ConsumerWidget {
               ),
               children: [
                 TileLayer(
-                  urlTemplate:
-                      'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-                  subdomains: const ['a', 'b', 'c', 'd'],
+                  // OSMF tile server: OK for a lightly-used demo app with
+                  // attribution; replace with a keyed production provider
+                  // before store release (SRS §12 open item).
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                   userAgentPackageName: 'com.pawpal.pawpal',
                 ),
                 MarkerLayer(
@@ -89,7 +92,7 @@ class ExploreMapView extends ConsumerWidget {
                 ),
               ],
             ),
-            // Tile-provider attribution required by CARTO/OSM terms.
+            // Tile attribution required by the OSM tile usage policy.
             const Positioned(
               right: 8,
               bottom: 8,
@@ -98,7 +101,7 @@ class ExploreMapView extends ConsumerWidget {
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   child: Text(
-                    '© OpenStreetMap contributors © CARTO',
+                    '© OpenStreetMap contributors',
                     style: TextStyle(fontSize: 10, color: AppColors.outline),
                   ),
                 ),
