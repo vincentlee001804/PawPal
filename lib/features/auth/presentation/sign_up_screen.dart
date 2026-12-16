@@ -49,7 +49,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     final state = ref.read(authControllerProvider);
     if (state.hasError) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Sign up failed: ${state.error}')),
+        SnackBar(content: Text('Sign up failed: ${friendlyAuthError(state.error!)}')),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(

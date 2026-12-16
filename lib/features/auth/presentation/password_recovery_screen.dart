@@ -35,7 +35,8 @@ class _PasswordRecoveryScreenState
     final state = ref.read(authControllerProvider);
     if (state.hasError) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Request failed: ${state.error}')),
+        SnackBar(
+            content: Text('Request failed: ${friendlyAuthError(state.error!)}')),
       );
     } else {
       setState(() => _sent = true);
@@ -78,8 +79,8 @@ class _PasswordRecoveryScreenState
                           style: theme.textTheme.headlineMedium),
                       const SizedBox(height: 8),
                       Text(
-                        'Enter your registered email and we will fetch your '
-                        'reset link.',
+                        'Enter your registered email and we will send you '
+                        'a reset link.',
                         style: theme.textTheme.bodyLarge,
                       ),
                       const SizedBox(height: 24),

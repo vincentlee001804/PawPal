@@ -39,7 +39,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final state = ref.read(authControllerProvider);
     if (state.hasError) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Sign in failed: ${state.error}')),
+        SnackBar(content: Text('Sign in failed: ${friendlyAuthError(state.error!)}')),
       );
     }
     // Success: the router redirect moves the app off this route automatically.

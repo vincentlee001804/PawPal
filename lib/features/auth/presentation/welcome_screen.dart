@@ -35,12 +35,22 @@ class WelcomeScreen extends StatelessWidget {
                     ],
                   ),
                   const Spacer(),
-                  Icon(Icons.favorite_border,
-                      color: theme.colorScheme.primary, size: 20),
-                  const SizedBox(width: 4),
-                  Text('100% Loving',
-                      style: theme.textTheme.labelMedium
-                          ?.copyWith(color: AppColors.secondary)),
+                  Flexible(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.favorite_border,
+                            color: theme.colorScheme.primary, size: 20),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text('100% Loving',
+                              style: theme.textTheme.labelMedium
+                                  ?.copyWith(color: AppColors.secondary),
+                              overflow: TextOverflow.ellipsis),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 24),
