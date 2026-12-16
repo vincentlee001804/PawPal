@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/core/widgets/pawpal_scaffold.dart';
 import 'package:pawpal/features/explore/domain/service_category.dart';
+import 'package:pawpal/features/explore/presentation/widgets/explore_list_view.dart';
 import 'package:pawpal/features/explore/presentation/widgets/explore_map_view.dart';
 import 'package:pawpal/features/explore/presentation/widgets/location_picker.dart';
 import 'package:pawpal/features/explore/view_model/explore_location_controller.dart';
@@ -15,9 +16,8 @@ enum _ViewMode { list, map }
 /// no verified badges, no cover photos.
 ///
 /// Step 1 (FR-EXP-01): the five category chips.
-/// Step 2 (FR-EXP-02): List / Map toggle. Both views are placeholders for
-/// now; the map must not load any map resources until it is built in a
-/// later step (NFR-PERF-05).
+/// Step 2 (FR-EXP-02): List / Map toggle.
+/// Step 3 (FR-EXP-11/12/07): text-based list, filtered by the chips.
 class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
 
@@ -33,8 +33,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
     return PawPalScaffold(
       title: 'Service',
       body: Column(
@@ -89,19 +87,13 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           ),
           Expanded(
             child: switch (_mode) {
-              // The list view is built by the Explore owner (FR-EXP-11);
-              // the map view is FR-EXP-03/20. Both are constructed only
-              // when selected, so map tiles never load early (NFR-PERF-05).
-              _ViewMode.list => Center(
-                  child: Text(
-                    'List view — ${_selected?.label ?? 'All'}',
-                    style: text.bodyMedium,
-                  ),
-                ),
+            // Both views are constructed only when selected, so map tiles
+            // never load early (NFR-PERF-05).
+              _ViewMode.list => ExploreListView(category: _selected),
               _ViewMode.map => ExploreMapView(
-                  // Re-centre the map when the location basis changes.
-                  key: ValueKey(ref.watch(exploreLocationProvider)),
-                ),
+                // Re-centre the map when the location basis changes.
+                key: ValueKey(ref.watch(exploreLocationProvider)),
+              ),
             },
           ),
         ],
