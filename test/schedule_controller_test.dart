@@ -302,6 +302,45 @@ void main() {
     expect(fake.createdCount, 1);
   });
 
+  test('createForPets creates one independent activity per pet', () async {
+    final container = makeContainer();
+    addTearDown(container.dispose);
+    final notifier = container.read(scheduleControllerProvider.notifier);
+    await container.read(scheduleControllerProvider.future);
+
+    final error = await notifier.createForPets(
+      petIds: const ['p1', 'p2'],
+      type: CareActivityType.feeding,
+      title: 'Breakfast',
+      recurrence: Recurrence.daily,
+      startsAt: DateTime(2026, 12, 16, 7, 30),
+      reminderMinutes: ReminderMinutes.tenBefore,
+    );
+    expect(error, isNull);
+    expect(fake.createdCount, 2);
+  });
+
+  test('createForPets stops at the first failure and reports it', () async {
+    final throwing = _ThrowingRepository();
+    final container = ProviderContainer(overrides: [
+      scheduleRepositoryProvider.overrideWithValue(throwing),
+      recordsRepositoryProvider.overrideWithValue(FakeRecordsRepository()),
+    ]);
+    addTearDown(container.dispose);
+    final notifier = container.read(scheduleControllerProvider.notifier);
+    await container.read(scheduleControllerProvider.future);
+
+    final error = await notifier.createForPets(
+      petIds: const ['p1', 'p2'],
+      type: CareActivityType.feeding,
+      title: 'Breakfast',
+      recurrence: Recurrence.none,
+      startsAt: DateTime(2026, 12, 16, 7, 30),
+      reminderMinutes: ReminderMinutes.atTime,
+    );
+    expect(error, contains('boom'));
+  });
+
   test('markStatus records Completed (FR-SCH-06)', () async {
     final container = makeContainer();
     addTearDown(container.dispose);

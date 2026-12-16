@@ -163,6 +163,38 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
             notes: notes,
           ));
 
+  /// Creates one activity per pet — the schema keeps care_activities
+  /// one-pet-per-row (per-pet times/doses), so a multi-pet selection
+  /// fans out into independent rows. Returns the first error message,
+  /// or null when every pet was created.
+  Future<String?> createForPets({
+    required List<String> petIds,
+    required CareActivityType type,
+    required String title,
+    required Recurrence recurrence,
+    required DateTime startsAt,
+    required ReminderMinutes reminderMinutes,
+    String? customType,
+    String? medicationName,
+    String? notes,
+  }) async {
+    for (final petId in petIds) {
+      final error = await create(
+        petId: petId,
+        type: type,
+        title: title,
+        recurrence: recurrence,
+        startsAt: startsAt,
+        reminderMinutes: reminderMinutes,
+        customType: customType,
+        medicationName: medicationName,
+        notes: notes,
+      );
+      if (error != null) return error;
+    }
+    return null;
+  }
+
   /// Returns an error message to show, or null on success (FR-SCH-12).
   Future<String?> edit({
     required CareActivity original,
