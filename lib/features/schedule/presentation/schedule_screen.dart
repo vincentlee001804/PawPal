@@ -31,6 +31,7 @@ class ScheduleScreen extends ConsumerStatefulWidget {
 class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
   DateTime _displayMonth = DateTime(DateTime.now().year, DateTime.now().month);
   String? _petFilterId;
+  OccurrenceStatus? _statusFilter; // null = all statuses (FR-SCH-11)
 
   void _showError(String? message) {
     if (message == null || !mounted) return;
@@ -229,8 +230,8 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
               for (final a in state.appointments)
                 MonthCalendar.dayKey(a.appointmentDate),
             };
-            final entries =
-                state.entriesFor(state.selectedDay, petId: _petFilterId);
+            final entries = state.entriesFor(state.selectedDay,
+                petId: _petFilterId, status: _statusFilter);
             final appointments = state.appointmentsFor(state.selectedDay,
                 petId: _petFilterId);
             final dayItems = <({DateTime at, Widget tile})>[
@@ -323,6 +324,32 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                       ),
                     ),
                   ),
+                // Status filter (FR-SCH-11): All / Upcoming / Done /
+                // Missed / Skipped. Appointments have their own status
+                // model and are not affected by this filter.
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: SizedBox(
+                    height: 40,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        _PetChip(
+                          label: 'All status',
+                          selected: _statusFilter == null,
+                          onTap: () => setState(() => _statusFilter = null),
+                        ),
+                        for (final status in OccurrenceStatus.values)
+                          _PetChip(
+                            label: StatusPill.label(status),
+                            selected: _statusFilter == status,
+                            onTap: () =>
+                                setState(() => _statusFilter = status),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
                 Padding(
                   // Horizontal insets come from PawPalScaffold.contentPadding.
                   padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
