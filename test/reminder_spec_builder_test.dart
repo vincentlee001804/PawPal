@@ -68,6 +68,21 @@ void main() {
     expect(specs, isEmpty);
   });
 
+  test('skips occurrences whose reminder anchor already passed (live bug: '
+      'a past zonedSchedule date aborted the whole batch)', () {
+    final specs = ReminderSpecBuilder.build(
+      activity: activity(), // 10-min-before reminder, now = Dec 2 12:00
+      occurrences: [
+        occurrence(DateTime(2026, 12, 2, 12, 5)), // anchor 11:55 — past
+        occurrence(DateTime(2026, 12, 2, 13)), // anchor 12:50 — future
+      ],
+      petName: 'Milo',
+      now: now,
+    );
+    expect(specs, hasLength(1));
+    expect(specs.single.scheduledFor, DateTime(2026, 12, 2, 12, 50));
+  });
+
   test('medication alerts show pet, medication name and notes (FR-NOT-08)',
       () {
     final specs = ReminderSpecBuilder.build(
