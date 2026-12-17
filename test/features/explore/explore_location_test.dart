@@ -86,6 +86,22 @@ void main() {
       expect(location, isA<LocationTown>());
       expect((location as LocationTown).town.town, 'Miri');
     });
+
+    test('every selection bumps the revision so the map re-centres', () {
+      final container = makeContainer(FakeLocationService());
+      addTearDown(container.dispose);
+      final notifier =
+          container.read(exploreLocationProvider.notifier);
+
+      expect(container.read(exploreLocationRevisionProvider), 0);
+      notifier
+          .selectTown(const ServiceTown(id: 2, town: 'Miri'));
+      expect(container.read(exploreLocationRevisionProvider), 1);
+      // Re-selecting the same town must still bump (snap-back fix).
+      notifier
+          .selectTown(const ServiceTown(id: 2, town: 'Miri'));
+      expect(container.read(exploreLocationRevisionProvider), 2);
+    });
   });
 
   group('LocationPill', () {

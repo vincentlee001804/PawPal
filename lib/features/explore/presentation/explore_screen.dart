@@ -91,10 +91,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             // never load early (NFR-PERF-05).
               _ViewMode.list => ExploreListView(category: _selected),
               _ViewMode.map => ExploreMapView(
-                // Re-centre on location changes, re-filter on category
-                // changes; both reconstruct the map deliberately.
+                // Rebuild (and thus re-centre) on location, category or
+                // revision changes; the revision makes re-tapping "Near
+                // me" snap back even when the coordinates barely moved.
                 key: ValueKey(
-                    '${ref.watch(exploreLocationProvider)}|${_selected?.name}'),
+                    '${ref.watch(exploreLocationProvider)}|${_selected?.name}|${ref.watch(exploreLocationRevisionProvider)}'),
                 categoryFilter: switch (_selected) {
                   ServiceCategory.veterinary => 'Veterinary Clinics',
                   ServiceCategory.petShop => 'Pet Shops',
