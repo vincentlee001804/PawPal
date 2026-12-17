@@ -2,9 +2,12 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pawpal/features/profile/data/pets_repository.dart' as profile;
+import 'package:pawpal/features/profile/domain/pet_model.dart';
 import 'package:pawpal/features/records/data/records_repository.dart';
 import 'package:pawpal/features/records/domain/record_models.dart';
 import 'package:pawpal/features/schedule/data/notification_history_repository.dart';
+import 'package:pawpal/features/schedule/data/pets_repository.dart';
 import 'package:pawpal/features/schedule/data/schedule_repository.dart';
 import 'package:pawpal/features/schedule/domain/care_activity.dart';
 import 'package:pawpal/features/schedule/domain/recurrence_scope_planner.dart';
@@ -131,6 +134,15 @@ class FakeRecordsRepository extends RecordsRepository {
     required DateTime to,
   }) async =>
       cachedAppointments;
+}
+
+class FakeProfilePetsRepository extends profile.PetsRepository {
+  FakeProfilePetsRepository() : super(null);
+
+  List<Pet> pets = const [];
+
+  @override
+  Future<List<Pet>> fetchPets() async => pets;
 }
 
 CareOccurrence occurrence(String id, DateTime dueAt, {String petId = 'p1'}) =>
@@ -378,6 +390,27 @@ void main() {
     });
     expect(legacy.relatedType, isNull);
     expect(legacy.relatedId, isNull);
+  });
+
+  test('schedule pet list mirrors the profile list (stale-cache fix for '
+      '"No pets yet" after adding one)', () async {
+    final profileFake = FakeProfilePetsRepository()
+      ..pets = [
+        const Pet(
+          id: 'p1',
+          ownerId: 'u1',
+          name: 'Test',
+          species: 'Dog',
+        ),
+      ];
+    final container = ProviderContainer(overrides: [
+      profile.petsRepositoryProvider.overrideWithValue(profileFake),
+    ]);
+    addTearDown(container.dispose);
+
+    final summaries = await container.read(petsProvider.future);
+    expect(summaries, hasLength(1));
+    expect(summaries.single.name, 'Test');
   });
 
   test('create delegates to the repository and refreshes', () async {
