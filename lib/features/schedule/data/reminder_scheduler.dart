@@ -64,6 +64,10 @@ class ReminderScheduler {
   /// never linger. Covers care activities plus appointment and vaccination
   /// reminders (FR-REC-06/09/10 — edits and deletes of records are picked up
   /// by the same idempotent rebuild).
+  ///
+  /// Android 13+ requires the runtime notification permission; it is asked
+  /// here the first time something actually gets scheduled (the system
+  /// dialog shows once per install; later calls just report the grant).
   Future<void> resyncAll() async {
     if (!_active) return;
     final repo = _ref.read(scheduleRepositoryProvider);
@@ -78,20 +82,30 @@ class ReminderScheduler {
     final appointments = await recordsRepo.fetchAppointments();
     final vaccinations = await recordsRepo.fetchVaccinations();
 
-    await NotificationService.cancelAll();
-    for (final activity in activities) {
-      final specs = ReminderSpecBuilder.build(
-        activity: activity,
-        occurrences: occurrences,
-        petName: petNames[activity.petId] ?? 'Your pet',
-        now: now,
-      );
-      await _scheduleSpecs(specs);
+    final specs = <ReminderSpec>[
+      for (final activity in activities)
+        ...ReminderSpecBuilder.build(
+          activity: activity,
+          occurrences: occurrences,
+          petName: petNames[activity.petId] ?? 'Your pet',
+          now: now,
+        ),
+      ...RecordReminderSpecBuilder.buildAppointmentSpecs(
+          appointments: appointments, petNames: petNames, now: now),
+      ...RecordReminderSpecBuilder.buildVaccineSpecs(
+          records: vaccinations, petNames: petNames, now: now),
+    ];
+
+    if (specs.isNotEmpty) {
+      try {
+        await NotificationService.requestPermission();
+      } catch (_) {
+        // Never let the permission request block scheduling.
+      }
     }
-    await _scheduleSpecs(RecordReminderSpecBuilder.buildAppointmentSpecs(
-        appointments: appointments, petNames: petNames, now: now));
-    await _scheduleSpecs(RecordReminderSpecBuilder.buildVaccineSpecs(
-        records: vaccinations, petNames: petNames, now: now));
+
+    await NotificationService.cancelAll();
+    await _scheduleSpecs(specs);
   }
 
   (DateTime, DateTime) _windowAround(DateTime now) => (
