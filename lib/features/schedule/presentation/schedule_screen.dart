@@ -407,20 +407,28 @@ class _ReminderToggle extends ConsumerWidget {
           ? Icons.notifications_active_outlined
           : Icons.notifications_off_outlined),
       onPressed: () async {
-        final notifier =
-            ref.read(remindersEnabledProvider.notifier);
-        await notifier.setEnabled(!enabled);
-        if (enabled) return; // was a disable; nothing more to do
-        // Enabling reminders: Android 13+ needs the runtime grant, and
-        // a denial deserves a pointer to Settings (the promised UI hint).
-        final granted = await NotificationService.requestPermission();
-        if (!granted && context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text('Notifications are blocked — allow them in '
-                  'Settings to receive reminders.')));
-        } else if (context.mounted) {
+        if (!enabled) {
+          // Ask BEFORE the resync so the system dialog appears on tap,
+          // not after the network round-trips (agent of the delay the
+          // user saw). Remaining grant is checked at display time, so
+          // scheduling afterwards picks it up.
+          final granted = await NotificationService.requestPermission();
+          if (!context.mounted) return;
+          await ref
+              .read(remindersEnabledProvider.notifier)
+              .setEnabled(true);
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(granted
+                  ? 'Reminders enabled'
+                  : 'Notifications are blocked — allow them in '
+                      'Settings to receive reminders.')));
+          return;
+        }
+        await ref.read(remindersEnabledProvider.notifier).setEnabled(false);
+        if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Reminders enabled')));
+              const SnackBar(content: Text('Reminders disabled')));
         }
       },
     );
