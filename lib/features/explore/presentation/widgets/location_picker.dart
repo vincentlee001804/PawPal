@@ -92,7 +92,7 @@ class LocationPill extends ConsumerWidget {
                           padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
                           child: Text('Or choose a Sarawak town:'),
                         ),
-                        for (final town in towns)
+                        for (final town in _alphabetical(towns))
                           ListTile(
                             dense: true,
                             title: Text(town.town),
@@ -124,3 +124,7 @@ class LocationPill extends ConsumerWidget {
     }
   }
 }
+
+/// Towns A–Z regardless of the order the backend returns them in.
+List<ServiceTown> _alphabetical(List<ServiceTown> towns) => [...towns]
+  ..sort((a, b) => a.town.toLowerCase().compareTo(b.town.toLowerCase()));
