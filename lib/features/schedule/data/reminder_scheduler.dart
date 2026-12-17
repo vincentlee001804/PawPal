@@ -28,7 +28,12 @@ class RemindersEnabledController extends AsyncNotifier<bool> {
     await prefs.setBool(_key, enabled);
     state = AsyncData(enabled);
     if (enabled) {
-      await ref.read(reminderSchedulerProvider).resyncAll();
+      // Construct directly instead of reading reminderSchedulerProvider:
+      // this provider watches remindersEnabledProvider, so reading it
+      // here (right after mutating that dependency) trips Riverpod's
+      // read-during-rebuild assert. The scheduler still reads the
+      // up-to-date flag through its Ref.
+      await ReminderScheduler(ref).resyncAll();
     } else {
       await NotificationService.cancelAll();
     }
