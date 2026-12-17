@@ -24,10 +24,27 @@
             <data android:scheme="geo"/>
         </intent>
     </queries>
+    <!-- FR-NOT-01: rescheduling after a device reboot. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
         android:label="pawpal"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- FR-NOT-01: flutter_local_notifications requires the APP to
+             declare these receivers (its library manifest does not).
+             Without them every scheduled alarm fires into a
+             nonexistent component and the notification is silently
+             dropped. The boot receiver also reschedules after a
+             device reboot. -->
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
         <activity
             android:name=".MainActivity"
             android:exported="true"
