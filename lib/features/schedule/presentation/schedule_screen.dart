@@ -408,11 +408,14 @@ class _ReminderToggle extends ConsumerWidget {
           : Icons.notifications_off_outlined),
       onPressed: () async {
         if (!enabled) {
-          // Ask BEFORE the resync so the system dialog appears on tap,
-          // not after the network round-trips (agent of the delay the
-          // user saw). Remaining grant is checked at display time, so
-          // scheduling afterwards picks it up.
+          // Ask BEFORE the resync so the system dialogs appear on tap,
+          // not after the network round-trips. The notification grant is
+          // checked at display time and the exact-alarm grant at schedule
+          // time, so resyncing afterwards picks both up.
           final granted = await NotificationService.requestPermission();
+          // Optional (SRS §12): minute-precise delivery instead of the
+          // inexact batching window. Declining keeps the fallback.
+          await NotificationService.requestExactAlarmsPermission();
           if (!context.mounted) return;
           await ref
               .read(remindersEnabledProvider.notifier)
