@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/features/explore/data/explore_repository.dart';
 import 'package:pawpal/features/explore/domain/pet_service.dart';
+import 'package:pawpal/features/explore/presentation/widgets/service_contact_actions.dart';
 import 'package:pawpal/features/explore/view_model/explore_location_controller.dart';
 
 /// OSM map of the Explore directory (FR-EXP-20/03).
@@ -167,6 +168,8 @@ class ExploreMapView extends ConsumerWidget {
                 Text(service.hours!,
                     style: const TextStyle(color: AppColors.outline)),
               ],
+              const SizedBox(height: 12),
+              ServiceContactActions(service: service),
             ],
           ),
         ),
