@@ -6,9 +6,12 @@ import 'package:pawpal/features/explore/domain/pet_service.dart';
 /// hours, name, address. No images, ratings, verified badge or
 /// last-updated date (FR-EXP-12/19). Contact actions come in a later step.
 class ServiceCard extends StatelessWidget {
-  const ServiceCard({super.key, required this.service});
+  const ServiceCard({super.key, required this.service, this.distanceKm});
 
   final PetService service;
+
+  /// Distance from the chosen location (FR-EXP-09), when known.
+  final double? distanceKm;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +65,9 @@ class ServiceCard extends StatelessWidget {
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  service.address,
+                  distanceKm == null
+                      ? service.address
+                      : '${distanceKm!.toStringAsFixed(1)} km · ${service.address}',
                   style: text.bodyMedium?.copyWith(color: AppColors.outline),
                 ),
               ),
