@@ -26,7 +26,9 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
   final _notesController = TextEditingController();
 
   String _selectedSpecies = 'Dog'; // Dog, Cat, Other
-  String _selectedGender = 'Male'; // Male, Female, Unknown
+  String _selectedGender = 'Unknown'; // Male, Female, Unknown — never
+  // pre-select a sex; Unknown is a valid DB state (agent testers:
+  // "Required 'Gender *' is pre-selected as 'Boy / Male'").
   String _dobType = 'exact'; // exact, estimated, unknown
   DateTime? _selectedDob;
   int? _estimatedAgeMonths;

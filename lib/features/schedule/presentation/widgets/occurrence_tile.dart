@@ -126,7 +126,7 @@ class OccurrenceTile extends ConsumerWidget {
         ),
         title: Text(activity.title,
             style: theme.textTheme.titleSmall,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis),
         subtitle: Text(subtitle, style: theme.textTheme.bodySmall),
         trailing: StatusPill(status: occurrence.status),
