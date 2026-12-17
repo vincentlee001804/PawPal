@@ -75,6 +75,17 @@ class NotificationService {
           ?.canScheduleExactNotifications() ??
       false;
 
+  /// Asks for the Android 12+ exact-alarm special access so reminders
+  /// deliver at the scheduled minute instead of inside the OS's
+  /// (potentially long) inexact batching window. Optional by design:
+  /// declining keeps the documented inexact fallback.
+  static Future<bool> requestExactAlarmsPermission() async =>
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>()
+          ?.requestExactAlarmsPermission() ??
+      false;
+
   static Future<void> schedule(ReminderSpec spec,
       {required bool exact}) async {
     await _plugin.zonedSchedule(
