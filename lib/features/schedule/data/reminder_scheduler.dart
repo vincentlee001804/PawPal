@@ -60,7 +60,12 @@ class ReminderScheduler {
   Future<void> _scheduleSpecs(List<ReminderSpec> specs) async {
     final exact = await NotificationService.canScheduleExact();
     for (final spec in specs) {
-      await NotificationService.schedule(spec, exact: exact);
+      // One bad apple must never abort the batch: a spec that fails to
+      // schedule (race with its fire time, plugin hiccup) is skipped so
+      // the remaining reminders still land.
+      try {
+        await NotificationService.schedule(spec, exact: exact);
+      } catch (_) {}
     }
   }
 

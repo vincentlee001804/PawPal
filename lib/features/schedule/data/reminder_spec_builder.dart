@@ -30,6 +30,11 @@ abstract final class ReminderSpecBuilder {
     for (final occurrence in candidates.take(perActivityCap)) {
       final scheduledFor = occurrence.dueAt
           .subtract(Duration(minutes: activity.reminderMinutes.minutes));
+      // The reminder anchor may already have passed for the next
+      // occurrence (e.g. resyncing at 13:02 for a 12:45 due time).
+      // zonedSchedule REJECTS past dates, so skip rather than poison the
+      // whole batch — and there is nothing left to remind about anyway.
+      if (scheduledFor.isBefore(now)) continue;
       final (title, body) = switch (activity.type) {
         CareActivityType.medication => (
             '$petName · ${activity.title}',
