@@ -703,7 +703,7 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
         borderRadius: BorderRadius.circular(16),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: 16),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.primary : AppColors.surfacePeach,
             borderRadius: BorderRadius.circular(16),
@@ -730,7 +730,7 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
         borderRadius: BorderRadius.circular(16),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: 16),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.secondary : AppColors.surfacePeach,
             borderRadius: BorderRadius.circular(16),

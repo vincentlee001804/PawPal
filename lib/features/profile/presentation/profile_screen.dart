@@ -62,8 +62,11 @@ class ProfileScreen extends ConsumerWidget {
             color: AppColors.primary,
             onRefresh: () async => ref.invalidate(petsListProvider),
             child: ListView(
-              // Insets come from PawPalScaffold.contentPadding.
-              padding: EdgeInsets.zero,
+              // Bottom room so the last card/buttons clear the bottom
+              // navigation bar (agent testers: empty state clipped
+              // behind it). Side/top insets come from
+              // PawPalScaffold.contentPadding.
+              padding: const EdgeInsets.only(bottom: 96),
               children: [
                 _buildFamilyGridSection(context, ref, pets, selectedPet),
                 const SizedBox(height: 24),
@@ -239,9 +242,13 @@ class ProfileScreen extends ConsumerWidget {
                       radius: 12,
                       backgroundColor: Colors.white.withValues(alpha: 0.9),
                       child: Icon(
-                        pet.gender.toLowerCase() == 'female'
-                            ? Icons.female
-                            : Icons.male,
+                        // Gender-neutral fallback: never show the male
+                        // symbol for Unknown (agent testers' finding).
+                        switch (pet.gender.toLowerCase()) {
+                          'female' => Icons.female,
+                          'male' => Icons.male,
+                          _ => Icons.help_outline,
+                        },
                         size: 14,
                         color: AppColors.secondary,
                       ),
@@ -462,9 +469,11 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: _buildVitalPill(
-                  icon: pet.gender.toLowerCase() == 'female'
-                      ? Icons.female
-                      : Icons.male,
+                  icon: switch (pet.gender.toLowerCase()) {
+                    'female' => Icons.female,
+                    'male' => Icons.male,
+                    _ => Icons.help_outline,
+                  },
                   iconColor: AppColors.primary,
                   label: 'Gender',
                   value: pet.gender,
