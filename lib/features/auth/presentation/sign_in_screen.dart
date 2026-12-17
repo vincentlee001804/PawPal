@@ -54,7 +54,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       appBar: AppBar(title: const Text('Sign In')),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          // Bottom room so the buttons clear the system navigation bar
+          // at large text sizes.
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
           child: Form(
             key: _formKey,
             child: Column(

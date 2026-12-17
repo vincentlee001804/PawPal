@@ -69,7 +69,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       appBar: AppBar(title: const Text('Sign Up')),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          // Bottom room so the buttons clear the system navigation bar
+          // at large text sizes (agent testers: buttons cut off).
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
           child: Form(
             key: _formKey,
             child: Column(

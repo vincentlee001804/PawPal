@@ -21,37 +21,59 @@ class WelcomeScreen extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: 16),
-              Row(
-                children: [
-                  const _BrandMark(),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              // Header: on narrow / large-text screens the '100% Loving'
+              // badge moves to its own line instead of truncating
+              // (agent testers: badge clipped to '10...' at 1.3x text).
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final badge = Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('PawPal', style: theme.textTheme.headlineMedium),
-                      Text('WELLNESS & CARE',
-                          style: theme.textTheme.labelSmall
-                              ?.copyWith(color: AppColors.outline)),
+                      Icon(Icons.favorite_border,
+                          color: theme.colorScheme.primary, size: 20),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text('100% Loving',
+                            style: theme.textTheme.labelMedium
+                                ?.copyWith(color: AppColors.secondary),
+                            overflow: TextOverflow.ellipsis),
+                      ),
                     ],
-                  ),
-                  const Spacer(),
-                  Flexible(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                  );
+                  final brand = Row(
+                    children: [
+                      const _BrandMark(),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('PawPal',
+                              style: theme.textTheme.headlineMedium),
+                          Text('WELLNESS & CARE',
+                              style: theme.textTheme.labelSmall
+                                  ?.copyWith(color: AppColors.outline)),
+                        ],
+                      ),
+                    ],
+                  );
+                  if (constraints.maxWidth < 420) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Icon(Icons.favorite_border,
-                            color: theme.colorScheme.primary, size: 20),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text('100% Loving',
-                              style: theme.textTheme.labelMedium
-                                  ?.copyWith(color: AppColors.secondary),
-                              overflow: TextOverflow.ellipsis),
-                        ),
+                        brand,
+                        const SizedBox(height: 8),
+                        Align(
+                            alignment: Alignment.centerRight, child: badge),
                       ],
-                    ),
-                  ),
-                ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: brand),
+                      badge,
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 24),
               Container(

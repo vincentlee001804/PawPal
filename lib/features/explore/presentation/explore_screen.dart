@@ -34,7 +34,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   @override
   Widget build(BuildContext context) {
     return PawPalScaffold(
-      title: 'Service',
+      title: 'Services',
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

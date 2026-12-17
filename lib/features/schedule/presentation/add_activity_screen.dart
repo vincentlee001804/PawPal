@@ -292,7 +292,9 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
                     onPressed: _pickDate,
                     icon: const Icon(Icons.calendar_month_outlined, size: 18),
                     label: Text(
-                        '${_startsAt.day}/${_startsAt.month}/${_startsAt.year}'),
+                      '${_startsAt.day}/${_startsAt.month}/${_startsAt.year}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.onSurface,
                       side: const BorderSide(color: AppColors.tertiary),
@@ -305,7 +307,9 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
                     onPressed: _pickTime,
                     icon: const Icon(Icons.schedule_outlined, size: 18),
                     label: Text(
-                        '${_startsAt.hour.toString().padLeft(2, '0')}:${_startsAt.minute.toString().padLeft(2, '0')}'),
+                      '${_startsAt.hour.toString().padLeft(2, '0')}:${_startsAt.minute.toString().padLeft(2, '0')}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.onSurface,
                       side: const BorderSide(color: AppColors.tertiary),
