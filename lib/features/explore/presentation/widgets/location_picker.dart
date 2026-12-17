@@ -68,7 +68,8 @@ class LocationPill extends ConsumerWidget {
                 child: Icon(Icons.my_location, color: AppColors.primary),
               ),
               title: const Text('Use my current location'),
-              subtitle: const Text('One-time GPS fix'),
+              subtitle: const Text('Used just this once — PawPal never '
+                  'tracks your location.'),
               onTap: () => Navigator.pop(context, '__gps__'),
             ),
             const Divider(height: 1),
