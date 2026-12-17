@@ -227,6 +227,21 @@ class ScheduleRepository {
               .from('care_activities')
               .update(activity.toJson()..remove('id'))
               .eq('id', activity.id);
+          // FR-SCH-12: the template changed, so its materialised
+          // occurrences are stale (editing 13:33 -> 13:45 left the old
+          // due_at rows behind — spotted live). Drop the window's
+          // non-excluded rows and regenerate from the new template;
+          // excluded rows (per-occurrence deletions) survive.
+          final now = DateTime.now();
+          final window = OccurrenceEngine.defaultWindow(now);
+          await _client
+              .from('care_occurrences')
+              .delete()
+              .eq('activity_id', activity.id)
+              .gte('due_at', window.from.toUtc().toIso8601String())
+              .lte('due_at', window.to.toUtc().toIso8601String())
+              .eq('is_excluded', false);
+          await materialize(activity, now);
         }
       case PatchSingleOccurrence(
           :final activityId,
