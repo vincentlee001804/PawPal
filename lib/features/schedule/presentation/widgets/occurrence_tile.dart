@@ -86,8 +86,12 @@ class OccurrenceTile extends ConsumerWidget {
   final VoidCallback onTap;
 
   static String _timeLabel(DateTime d) {
-    final h = d.hour.toString().padLeft(2, '0');
-    final m = d.minute.toString().padLeft(2, '0');
+    // Occurrence times are parsed from UTC ISO strings; .hour/.minute
+    // would read UTC components on non-UTC devices (a real-device bug:
+    // 08:05 local rendered as 00:05). Always format the local instant.
+    final local = d.toLocal();
+    final h = local.hour.toString().padLeft(2, '0');
+    final m = local.minute.toString().padLeft(2, '0');
     return '$h:$m';
   }
 

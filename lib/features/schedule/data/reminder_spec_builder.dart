@@ -61,8 +61,11 @@ abstract final class ReminderSpecBuilder {
   }
 
   static String timeLabel(DateTime d) {
-    final h = d.hour.toString().padLeft(2, '0');
-    final m = d.minute.toString().padLeft(2, '0');
+    // Local components: d may carry a UTC flag from JSON parsing (see
+    // OccurrenceTile._timeLabel).
+    final local = d.toLocal();
+    final h = local.hour.toString().padLeft(2, '0');
+    final m = local.minute.toString().padLeft(2, '0');
     return '$h:$m';
   }
 }

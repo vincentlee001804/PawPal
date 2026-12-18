@@ -227,7 +227,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
           data: (state) {
             final marked = {
               for (final o in state.occurrences)
-                MonthCalendar.dayKey(o.dueAt),
+                MonthCalendar.dayKey(o.dueAt.toLocal()),
               for (final a in state.appointments)
                 MonthCalendar.dayKey(a.appointmentDate),
             };
