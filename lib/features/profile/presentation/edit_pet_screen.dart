@@ -605,8 +605,8 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                   TextFormField(
                     controller: _notesController,
                     maxLines: 3,
-                    decoration: const InputDecoration(
-                      hintText: 'Allergies, food routines, personality notes...',
+                    decoration: AppTheme.notesInputDecoration(
+                      hint: 'Allergies, food routines, personality notes...',
                     ),
                   ),
                 ],

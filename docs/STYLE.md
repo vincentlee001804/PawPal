@@ -52,7 +52,7 @@ Rules: keep body line height at 1.4–1.5; never use Quicksand for body copy; ne
 - **Screen margins:** 20px horizontal on phones, 24px on tablets.
 - **Card padding:** 24px open cards; 16px compact tiles.
 - **Module separation:** 32px between distinct blocks; 8–16px within a group; 4px for tightly coupled label/value pairs.
-- **Radii:** buttons, chips, text fields, progress tracks, bottom sheets → fully pill (`borderRadius: 9999`). Cards and dialogs → 32 (`RoundedRectangleBorder(borderRadius: 32)`) for large panels, 16 for compact tiles.
+- **Radii (two families — STYLE.md §5 rule):** *controls* (fixed height ≤ ~56dp: chips, buttons, single-line fields, pills, segmented control) are stadium, i.e. radius = height/2. *Containers* use fixed tiers — 16 compact cards/tiles, 24 large panels, 28 sheets/dialogs. **Multi-line inputs are containers, not controls**: a stadium notes field reads as a bloated capsule, so notes use the 16 tier (`AppTheme.notesInputDecoration`). Tokens live in `AppRadii` / `AppTheme.notesInputDecoration` (`lib/core/theme/app_theme.dart`).
 - **Touch targets:** minimum 48×48dp for every tappable element (buttons are 52dp tall, chips 36dp but padded to 48dp hit area).
 
 ## 4. Elevation
