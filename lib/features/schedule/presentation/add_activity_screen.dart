@@ -365,7 +365,7 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
             TextFormField(
               controller: _notes,
               maxLines: 3,
-              decoration: const InputDecoration(hintText: 'Notes (optional)'),
+              decoration: AppTheme.notesInputDecoration(hint: 'Notes (optional)'),
             ),
             const SizedBox(height: 24),
             FilledButton(

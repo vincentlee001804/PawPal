@@ -28,6 +28,18 @@ abstract final class AppColors {
   static const Color focusRing = primary;
 }
 
+/// Corner-radius tokens (STYLE.md §5: two families — controls are pills,
+/// containers use fixed tiers). Controls (fixed height ≤ ~56dp: chips,
+/// buttons, single-line fields, pills, segmented control) are stadium,
+/// i.e. radius = height/2. Containers use fixed radii by size tier.
+/// Multi-line inputs are CONTAINERS, not controls: a stadium notes field
+/// reads as a bloated capsule (see AppTheme.notesInputDecoration).
+abstract final class AppRadii {
+  static const double cardCompact = 16;
+  static const double panel = 24;
+  static const double sheet = 28;
+}
+
 abstract final class AppTheme {
   static ThemeData get light {
     const colorScheme = ColorScheme(
@@ -136,8 +148,7 @@ abstract final class AppTheme {
         ),
         selectedColor: AppColors.primary,
         labelStyle: chipLabelStyle,
-        secondaryLabelStyle: chipSelectedLabelStyle,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        secondaryLabelStyle: chipSelectedLabelStyle,        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
       cardTheme: base.cardTheme.copyWith(
         color: AppColors.surfaceCard,
@@ -170,6 +181,26 @@ abstract final class AppTheme {
       snackBarTheme: base.snackBarTheme.copyWith(
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+    );
+  }
+
+  /// Rounded (NOT pill) decoration for multi-line notes fields. The theme
+  /// default is stadium for single-line controls; notes are containers
+  /// (STYLE.md §5), and all border variants must be overridden or the
+  /// theme's stadium radii would still apply to focused/error states.
+  static InputDecoration notesInputDecoration({required String hint}) {
+    final radius = BorderRadius.circular(AppRadii.cardCompact);
+    return InputDecoration(
+      hintText: hint,
+      border: OutlineInputBorder(borderRadius: radius),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: const BorderSide(color: AppColors.focusRing, width: 2),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: const BorderSide(color: AppColors.error, width: 1.5),
       ),
     );
   }
