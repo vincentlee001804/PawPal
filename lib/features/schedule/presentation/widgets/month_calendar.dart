@@ -13,6 +13,7 @@ class MonthCalendar extends StatelessWidget {
     required this.markedDayKeys,
     required this.onSelectDay,
     required this.onChangeMonth,
+    this.dayColors = const {},
   });
 
   /// Any DateTime within the displayed month.
@@ -21,6 +22,9 @@ class MonthCalendar extends StatelessWidget {
 
   /// Day keys ('y-M-d') that have at least one occurrence.
   final Set<String> markedDayKeys;
+
+  /// Optional per-pet accent colors for a day's marker dots (up to 3 shown).
+  final Map<String, List<Color>> dayColors;
   final ValueChanged<DateTime> onSelectDay;
   final ValueChanged<DateTime> onChangeMonth;
 
@@ -42,13 +46,19 @@ class MonthCalendar extends StatelessWidget {
     final isDisplayMonth =
         selectedDay.year == month.year && selectedDay.month == month.month;
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceCard,
+        borderRadius: BorderRadius.circular(AppRadii.panel),
+        boxShadow: AppShadows.card,
+      ),
+      child: Column(
+        children: [
+          Row(
             children: [
               IconButton(
+                tooltip: 'Previous month',
                 icon: const Icon(Icons.chevron_left),
                 onPressed: () =>
                     onChangeMonth(DateTime(month.year, month.month - 1)),
@@ -61,16 +71,15 @@ class MonthCalendar extends StatelessWidget {
                 ),
               ),
               IconButton(
+                tooltip: 'Next month',
                 icon: const Icon(Icons.chevron_right),
                 onPressed: () =>
                     onChangeMonth(DateTime(month.year, month.month + 1)),
               ),
             ],
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
+          const SizedBox(height: 4),
+          Row(
             children: [
               for (final d in _weekdays)
                 Expanded(
@@ -82,12 +91,9 @@ class MonthCalendar extends StatelessWidget {
                 ),
             ],
           ),
-        ),
-        const SizedBox(height: 4),
-        for (var row = 0; row < 6; row++)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Row(
+          const SizedBox(height: 4),
+          for (var row = 0; row < 6; row++)
+            Row(
               children: [
                 for (var col = 0; col < 7; col++)
                   Expanded(
@@ -103,15 +109,19 @@ class MonthCalendar extends StatelessWidget {
                               gridStart.add(Duration(days: row * 7 + col)).day,
                       isToday: _isSameDay(
                           gridStart.add(Duration(days: row * 7 + col)), today),
-                      marked: markedDayKeys
-                          .contains(dayKey(gridStart.add(Duration(days: row * 7 + col)))),
+                      dotColors: dayColors[dayKey(
+                              gridStart.add(Duration(days: row * 7 + col)))] ??
+                          (markedDayKeys.contains(dayKey(
+                                  gridStart.add(Duration(days: row * 7 + col))))
+                              ? const [AppColors.primary]
+                              : const []),
                       onTap: onSelectDay,
                     ),
                   ),
               ],
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -125,7 +135,7 @@ class _DayCell extends StatelessWidget {
     required this.displayMonth,
     required this.selected,
     required this.isToday,
-    required this.marked,
+    required this.dotColors,
     required this.onTap,
   });
 
@@ -133,49 +143,71 @@ class _DayCell extends StatelessWidget {
   final int displayMonth;
   final bool selected;
   final bool isToday;
-  final bool marked;
+  final List<Color> dotColors;
   final ValueChanged<DateTime> onTap;
 
   @override
   Widget build(BuildContext context) {
     final inMonth = date.month == displayMonth;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => onTap(date),
-      child: Column(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: selected ? AppColors.primary : Colors.transparent,
-              border: isToday && !selected
-                  ? Border.all(color: AppColors.secondary, width: 1.5)
-                  : null,
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              '${date.day}',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: !inMonth
-                        ? AppColors.outlineVariant
-                        : selected
-                            ? Colors.white
-                            : AppColors.onSurface,
-                  ),
-            ),
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${date.day}/${date.month}/${date.year}',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onTap(date),
+        child: SizedBox(
+          height: 48,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: selected ? AppColors.primaryStrong : Colors.transparent,
+                  border: isToday && !selected
+                      ? Border.all(color: AppColors.secondary, width: 1.5)
+                      : null,
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  '${date.day}',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: !inMonth
+                            ? AppColors.outlineVariant
+                            : selected
+                                ? Colors.white
+                                : AppColors.onSurface,
+                      ),
+                ),
+              ),
+              const SizedBox(height: 2),
+              SizedBox(
+                height: 6,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (!selected)
+                      for (var i = 0; i < dotColors.length && i < 3; i++) ...[
+                        if (i > 0) const SizedBox(width: 2),
+                        Container(
+                          key: i == 0 ? const Key('calendar-dot') : null,
+                          width: 5,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: dotColors[i],
+                          ),
+                        ),
+                      ],
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 2),
-          Container(
-            width: 5,
-            height: 5,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: marked && !selected ? AppColors.primary : Colors.transparent,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

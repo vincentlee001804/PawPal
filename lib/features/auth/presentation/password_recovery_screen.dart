@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/features/auth/presentation/widgets/auth_error_banner.dart';
 import 'package:pawpal/features/auth/view_model/auth_controller.dart';
 
 /// Password reset via email (FR-AUTH-03). The wireframe's SMS/OTP variant is
@@ -51,63 +53,88 @@ class _PasswordRecoveryScreenState
     return Scaffold(
       appBar: AppBar(title: const Text('Forgot Password')),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
           child: _sent
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 24),
-                    Icon(Icons.mark_email_read_outlined,
-                        size: 64, color: theme.colorScheme.primary),
-                    const SizedBox(height: 16),
-                    Text('Check your inbox', style: theme.textTheme.headlineMedium),
-                    const SizedBox(height: 8),
-                    Text(
-                      'If an account exists for ${_email.text.trim()}, a reset '
-                      'link is on its way. The link expires after one hour.',
-                      style: theme.textTheme.bodyLarge,
-                    ),
-                  ],
-                )
-              : Form(
-                  key: _formKey,
+              ? Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceCard,
+                    borderRadius: BorderRadius.circular(AppRadii.panel),
+                    boxShadow: AppShadows.card,
+                  ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text("Don't worry, it happens to the best of pet parents.",
+                      const CircleAvatar(
+                        radius: 36,
+                        backgroundColor: AppColors.successContainer,
+                        child: Icon(Icons.mark_email_read_outlined,
+                            size: 32, color: AppColors.successStrong),
+                      ),
+                      const SizedBox(height: 16),
+                      Text('Check your inbox',
                           style: theme.textTheme.headlineMedium),
                       const SizedBox(height: 8),
                       Text(
-                        'Enter your registered email and we will send you '
-                        'a reset link.',
+                        'If an account exists for ${_email.text.trim()}, a reset '
+                        'link is on its way. The link expires after one hour.',
                         style: theme.textTheme.bodyLarge,
-                      ),
-                      const SizedBox(height: 24),
-                      TextFormField(
-                        controller: _email,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(
-                          hintText: 'Registered email',
-                          prefixIcon: Icon(Icons.alternate_email),
-                        ),
-                        validator: (v) =>
-                            v != null && v.contains('@') && v.contains('.')
-                                ? null
-                                : 'Enter a valid email',
-                      ),
-                      const SizedBox(height: 24),
-                      FilledButton(
-                        onPressed: authState.isLoading ? null : _submit,
-                        child: authState.isLoading
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const Text('Send Recovery Link'),
+                        textAlign: TextAlign.center,
                       ),
                     ],
+                  ),
+                )
+              : Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceCard,
+                    borderRadius: BorderRadius.circular(AppRadii.panel),
+                    boxShadow: AppShadows.card,
+                  ),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text("Don't worry, it happens to the best of pet parents.",
+                            style: theme.textTheme.headlineSmall),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Enter your registered email and we will send you '
+                          'a reset link.',
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(color: AppColors.outline),
+                        ),
+                        const SizedBox(height: 20),
+                        if (authState.hasError)
+                          AuthErrorBanner(error: authState.error!),
+                        TextFormField(
+                          controller: _email,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: const InputDecoration(
+                            hintText: 'Registered email',
+                            prefixIcon: Icon(Icons.alternate_email),
+                          ),
+                          validator: (v) =>
+                              v != null && v.contains('@') && v.contains('.')
+                                  ? null
+                                  : 'Enter a valid email',
+                        ),
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          onPressed: authState.isLoading ? null : _submit,
+                          child: authState.isLoading
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2),
+                                )
+                              : const Text('Send Recovery Link'),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
         ),

@@ -1,0 +1,368 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/features/profile/domain/pet_model.dart';
+import 'package:pawpal/features/profile/presentation/edit_pet_screen.dart';
+import 'package:pawpal/features/profile/presentation/widgets/pet_photo.dart';
+import 'package:pawpal/features/profile/view_model/profile_controller.dart';
+import 'package:pawpal/features/records/presentation/vaccination_form_screen.dart';
+import 'package:pawpal/features/records/presentation/widgets/vaccination_list.dart';
+import 'package:pawpal/features/records/view_model/records_controller.dart';
+
+/// Full-screen pet profile pushed from the Profile tab. Hides the bottom
+/// tab bar (top-level route), offers Edit in the app bar, and switches
+/// between Overview and the pet's Medical & Vaccines records inline.
+class PetDetailScreen extends ConsumerStatefulWidget {
+  const PetDetailScreen({super.key, required this.petId, this.initialPet});
+
+  final String petId;
+  final Pet? initialPet;
+
+  static const path = '/profile/pet';
+
+  static String locationFor(String petId) => '$path/$petId';
+
+  @override
+  ConsumerState<PetDetailScreen> createState() => _PetDetailScreenState();
+}
+
+class _PetDetailScreenState extends ConsumerState<PetDetailScreen> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final petId = widget.petId;
+    ref.listen(petsListProvider, (previous, next) {
+      final pets = next.value;
+      if (pets != null && !pets.any((p) => p.id == petId) && context.mounted) {
+        context.pop();
+      }
+    });
+    final pet =
+        ref
+            .watch(petsListProvider)
+            .maybeWhen(
+              data: (pets) => pets.where((p) => p.id == petId).firstOrNull,
+              orElse: () => null,
+            ) ??
+        widget.initialPet;
+
+    if (pet == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Pet Details')),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Pet Details')),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(petsListProvider);
+          await ref.read(recordsControllerProvider.notifier).refresh();
+        },
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppColors.tertiary, AppColors.surfacePeach],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+                borderRadius: BorderRadius.circular(AppRadii.panel),
+              ),
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        borderRadius: BorderRadius.circular(9999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.pets,
+                            color: AppColors.primary,
+                            size: 14,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${pet.species} Companion',
+                            style: text.labelMedium,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  PetPhotoAvatar(
+                    photoPath: pet.photoPath,
+                    fallbackSpecies: pet.species,
+                    radius: 50,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    pet.name,
+                    style: text.headlineLarge?.copyWith(
+                      fontSize: 24,
+                      height: 32 / 24,
+                    ),
+                  ),
+                  if (pet.breed?.isNotEmpty == true)
+                    Text(
+                      pet.breed!,
+                      style: text.bodyMedium?.copyWith(
+                        color: AppColors.secondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<int>(
+                showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(
+                  minimumSize: const Size(48, 46),
+                  backgroundColor: AppColors.surfacePeach,
+                  foregroundColor: AppColors.onSurface,
+                  selectedBackgroundColor: AppColors.primaryStrong,
+                  selectedForegroundColor: Colors.white,
+                  side: BorderSide.none,
+                  shape: const StadiumBorder(),
+                ),
+                segments: const [
+                  ButtonSegment(
+                    value: 0,
+                    icon: Icon(Icons.pets, size: 18),
+                    label: Text('Overview'),
+                  ),
+                  ButtonSegment(
+                    value: 1,
+                    icon: Icon(Icons.vaccines_outlined, size: 18),
+                    label: Text('Medical & Vaccines'),
+                  ),
+                ],
+                selected: {_tab},
+                onSelectionChanged: (selection) =>
+                    setState(() => _tab = selection.first),
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (_tab == 0) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: _VitalPill(
+                      icon: Icons.cake,
+                      iconColor: AppColors.secondary,
+                      label: 'Age',
+                      value: pet.formattedAge,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _VitalPill(
+                      icon: switch (pet.gender.toLowerCase()) {
+                        'female' => Icons.female,
+                        'male' => Icons.male,
+                        _ => Icons.help_outline,
+                      },
+                      iconColor: AppColors.primary,
+                      label: 'Gender',
+                      value: pet.gender,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text('Pet Information', style: text.headlineSmall),
+                  ),
+                  TextButton.icon(
+                    onPressed: () =>
+                        context.push(EditPetScreen.path, extra: pet),
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: const Text('Edit'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              _InfoRow(
+                icon: Icons.cruelty_free,
+                label: 'Species',
+                value: pet.species,
+              ),
+              const SizedBox(height: 8),
+              _InfoRow(
+                icon: Icons.category,
+                label: 'Breed',
+                value: pet.breed ?? 'Unknown',
+              ),
+              const SizedBox(height: 8),
+              _InfoRow(
+                icon: Icons.calendar_today,
+                label: 'Date of Birth',
+                value: pet.dob != null
+                    ? '${pet.dob!.day.toString().padLeft(2, '0')}/${pet.dob!.month.toString().padLeft(2, '0')}/${pet.dob!.year}'
+                    : 'Not specified',
+              ),
+              if (pet.notes?.isNotEmpty == true) ...[
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfacePeach,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.notes,
+                            size: 16,
+                            color: AppColors.secondary,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'Care & Medical Notes',
+                            style: text.labelMedium?.copyWith(
+                              color: AppColors.secondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(pet.notes!, style: text.bodyMedium),
+                    ],
+                  ),
+                ),
+              ],
+            ] else ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Vaccination Records',
+                      style: text.headlineSmall,
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () =>
+                        context.push(VaccinationFormScreen.path, extra: pet.id),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Add record'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              VaccinationCards(petId: pet.id),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _VitalPill extends StatelessWidget {
+  const _VitalPill({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surfacePeach,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 16, color: iconColor),
+              const SizedBox(width: 4),
+              Text(
+                label,
+                style: text.bodySmall?.copyWith(color: AppColors.outline),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(value, style: text.titleMedium),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surfacePeach.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: AppColors.outline),
+          const SizedBox(width: 8),
+          Expanded(child: Text(label, style: text.bodyMedium)),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

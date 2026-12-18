@@ -10,18 +10,20 @@ import 'package:pawpal/features/schedule/data/pets_repository.dart';
 /// Add/edit a vaccination record (FR-REC-07..10). FR-REC-11: no clinic name,
 /// no extra notes on this form.
 class VaccinationFormScreen extends ConsumerStatefulWidget {
-  const VaccinationFormScreen({super.key, this.record});
+  const VaccinationFormScreen({super.key, this.record, this.initialPetId});
 
   static const path = '/records/vaccination';
   final VaccinationRecord? record;
+
+  /// Pre-selects the pet when adding a record from a pet's detail page.
+  final String? initialPetId;
 
   @override
   ConsumerState<VaccinationFormScreen> createState() =>
       _VaccinationFormScreenState();
 }
 
-class _VaccinationFormScreenState
-    extends ConsumerState<VaccinationFormScreen> {
+class _VaccinationFormScreenState extends ConsumerState<VaccinationFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _vaccine;
   late DateTime _vaccinationDate;
@@ -41,7 +43,7 @@ class _VaccinationFormScreenState
     _nextDate = v?.nextVaccinationDate;
     _reminderEnabled = v?.reminderEnabled ?? true;
     _offsetDays = v?.reminderOffsetDays ?? 7;
-    _petId = v?.petId;
+    _petId = v?.petId ?? widget.initialPetId;
   }
 
   @override
@@ -60,29 +62,34 @@ class _VaccinationFormScreenState
     if (!_formKey.currentState!.validate()) return;
     if (_petId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Choose a pet for this record.')));
+        const SnackBar(content: Text('Choose a pet for this record.')),
+      );
       return;
     }
     final controller = ref.read(recordsControllerProvider.notifier);
     final error = isEditing
-        ? await controller.updateVaccination(widget.record!.copyWith(
-            vaccineName: _vaccine.text.trim(),
-            vaccinationDate: _vaccinationDate,
-            nextVaccinationDate: _nextDate,
-            clearNextDate: _nextDate == null,
-            reminderEnabled: _reminderEnabled,
-            reminderOffsetDays: _offsetDays,
-          ))
-        : await controller.createVaccination(VaccinationRecord(
-            id: '',
-            ownerId: '',
-            petId: _petId!,
-            vaccineName: _vaccine.text.trim(),
-            vaccinationDate: _vaccinationDate,
-            nextVaccinationDate: _nextDate,
-            reminderEnabled: _reminderEnabled,
-            reminderOffsetDays: _offsetDays,
-          ));
+        ? await controller.updateVaccination(
+            widget.record!.copyWith(
+              vaccineName: _vaccine.text.trim(),
+              vaccinationDate: _vaccinationDate,
+              nextVaccinationDate: _nextDate,
+              clearNextDate: _nextDate == null,
+              reminderEnabled: _reminderEnabled,
+              reminderOffsetDays: _offsetDays,
+            ),
+          )
+        : await controller.createVaccination(
+            VaccinationRecord(
+              id: '',
+              ownerId: '',
+              petId: _petId!,
+              vaccineName: _vaccine.text.trim(),
+              vaccinationDate: _vaccinationDate,
+              nextVaccinationDate: _nextDate,
+              reminderEnabled: _reminderEnabled,
+              reminderOffsetDays: _offsetDays,
+            ),
+          );
     _showError(error);
     if (error == null && mounted) context.pop();
   }
@@ -102,8 +109,8 @@ class _VaccinationFormScreenState
 
     return Scaffold(
       appBar: AppBar(
-          title:
-              Text(isEditing ? 'Edit Vaccination' : 'New Vaccination')),
+        title: Text(isEditing ? 'Edit Vaccination' : 'New Vaccination'),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -120,9 +127,12 @@ class _VaccinationFormScreenState
             Text('For', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             if (pets.isEmpty)
-              Text('No pets yet — add a pet from the Profile tab first.',
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: AppColors.outline))
+              Text(
+                'No pets yet — add a pet from the Profile tab first.',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: AppColors.outline,
+                ),
+              )
             else
               Wrap(
                 spacing: 8,
@@ -151,7 +161,8 @@ class _VaccinationFormScreenState
               },
               icon: const Icon(Icons.vaccines, size: 18),
               label: Text(
-                  'Vaccinated on ${_vaccinationDate.day}/${_vaccinationDate.month}/${_vaccinationDate.year}'),
+                'Vaccinated on ${_vaccinationDate.day}/${_vaccinationDate.month}/${_vaccinationDate.year}',
+              ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.onSurface,
                 side: const BorderSide(color: AppColors.tertiary),
@@ -169,9 +180,11 @@ class _VaccinationFormScreenState
                 if (picked != null) setState(() => _nextDate = picked);
               },
               icon: const Icon(Icons.event_repeat, size: 18),
-              label: Text(_nextDate == null
-                  ? 'Next vaccination date (optional)'
-                  : 'Next: ${_nextDate!.day}/${_nextDate!.month}/${_nextDate!.year}'),
+              label: Text(
+                _nextDate == null
+                    ? 'Next vaccination date (optional)'
+                    : 'Next: ${_nextDate!.day}/${_nextDate!.month}/${_nextDate!.year}',
+              ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.onSurface,
                 side: const BorderSide(color: AppColors.tertiary),
@@ -182,7 +195,8 @@ class _VaccinationFormScreenState
               SwitchListTile(
                 title: const Text('Remind me'),
                 subtitle: const Text(
-                    'A local reminder before the next vaccination (FR-REC-09)'),
+                  'A local reminder before the next vaccination (FR-REC-09)',
+                ),
                 value: _reminderEnabled,
                 activeThumbColor: AppColors.primary,
                 onChanged: (v) => setState(() => _reminderEnabled = v),
@@ -227,10 +241,15 @@ class _VaccinationFormScreenState
               Center(
                 child: TextButton.icon(
                   onPressed: _delete,
-                  icon: const Icon(Icons.delete_outline,
-                      color: AppColors.error, size: 20),
-                  label: const Text('Delete record',
-                      style: TextStyle(color: AppColors.error)),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    color: AppColors.error,
+                    size: 20,
+                  ),
+                  label: const Text(
+                    'Delete record',
+                    style: TextStyle(color: AppColors.error),
+                  ),
                 ),
               ),
             ],

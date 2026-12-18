@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/core/widgets/empty_state.dart';
 import 'package:pawpal/features/records/presentation/records_screen.dart';
 import 'package:pawpal/features/schedule/data/notification_history_repository.dart';
 import 'package:pawpal/features/schedule/presentation/schedule_screen.dart';
@@ -26,42 +27,63 @@ class NotificationHistoryScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Could not load history: $e')),
         data: (entries) => entries.isEmpty
-            ? Center(
-                child: Text(
-                  'No reminders in the last 30 days.\nScheduled alerts will '
-                  'show up here.',
-                  style: theme.textTheme.bodyLarge
-                      ?.copyWith(color: AppColors.outline),
-                  textAlign: TextAlign.center,
-                ),
+            ? ListView(
+                children: [
+                  const SizedBox(height: 64),
+                  const EmptyState(
+                    icon: Icons.notifications_none_outlined,
+                    title: 'No reminders yet',
+                    message: 'Scheduled alerts from the last 30 days will '
+                        'show up here.',
+                  ),
+                ],
               )
             : RefreshIndicator(
                 onRefresh: () =>
                     ref.refresh(notificationHistoryListProvider.future),
                 child: ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(top: 8, bottom: 24),
                   itemCount: entries.length,
                   itemBuilder: (context, index) {
                     final entry = entries[index];
-                    return Card(
+                    return Container(
                       margin: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 5),
-                      child: ListTile(
+                          horizontal: 20, vertical: 6),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(AppRadii.panel),
+                        boxShadow: AppShadows.compact,
+                      ),
+                      child: Material(
+                        color: AppColors.surfaceCard,
+                        borderRadius: BorderRadius.circular(AppRadii.panel),
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                        contentPadding: const EdgeInsets.all(16),
+                        shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(AppRadii.panel)),
                         leading: const CircleAvatar(
+                          radius: 20,
                           backgroundColor: AppColors.surfacePeach,
                           child: Icon(Icons.notifications_outlined,
                               color: AppColors.secondary, size: 20),
                         ),
                         title: Text(entry.title,
-                            style: theme.textTheme.titleSmall),
-                        subtitle: Text(entry.message,
-                            style: theme.textTheme.bodySmall),
+                            style: theme.textTheme.titleMedium),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(entry.message,
+                              style: theme.textTheme.bodySmall
+                                  ?.copyWith(color: AppColors.outline)),
+                        ),
                         trailing: Text(
                           _timeAgo(entry.createdAt),
                           style: theme.textTheme.labelSmall
                               ?.copyWith(color: AppColors.outline),
                         ),
                         onTap: () => _openRelated(context, ref, entry),
+                      ),
                       ),
                     );
                   },

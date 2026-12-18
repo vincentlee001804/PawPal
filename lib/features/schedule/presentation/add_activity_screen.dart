@@ -205,195 +205,269 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(isEditing ? 'Edit Activity' : 'New Activity')),
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: AppColors.surfaceCard,
+          boxShadow: [
+            BoxShadow(
+                color: Color(0x146B3A43), blurRadius: 16, offset: Offset(0, -4)),
+          ],
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: pets.isEmpty || _isSaving ? null : _save,
+                    icon: _isSaving
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white),
+                          )
+                        : const Icon(Icons.pets, size: 20),
+                    label: Text(
+                        _isSaving
+                            ? 'Saving...'
+                            : isEditing
+                                ? 'Save Changes'
+                                : 'Add to Schedule',
+                        overflow: TextOverflow.ellipsis),
+                  ),
+                ),
+                if (isEditing) ...[
+                  const SizedBox(height: 4),
+                  TextButton.icon(
+                    onPressed: _isSaving ? null : _delete,
+                    icon: const Icon(Icons.delete_outline,
+                        color: AppColors.errorStrong, size: 20),
+                    label: const Text('Delete activity',
+                        style: TextStyle(color: AppColors.errorStrong)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
-            Text('Activity type', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final type in CareActivityType.values)
-                  ChoiceChip(
-                    avatar: Icon(ActivityTypeStyle.icon(type), size: 18),
-                    label: Text(ActivityTypeStyle.label(type)),
-                    selected: _type == type,
-                    onSelected: (_) => setState(() => _type = type),
-                  ),
-              ],
-            ),
-            if (_type == CareActivityType.custom) ...[
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _customType,
-                decoration: const InputDecoration(hintText: 'Custom type name'),
-                validator: (v) => v == null || v.trim().isEmpty
-                    ? 'Name the custom type'
-                    : null,
-              ),
-            ],
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _title,
-              decoration: const InputDecoration(hintText: 'Title'),
-              validator: (v) =>
-                  v == null || v.trim().isEmpty ? 'Title is required' : null,
-            ),
-            if (_type == CareActivityType.medication) ...[
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _medication,
-                decoration:
-                    const InputDecoration(hintText: 'Medication name'),
-              ),
-            ],
-            const SizedBox(height: 16),
-            Text('For', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(
-              isEditing
-                  ? 'Activities are per-pet; each created schedule stays '
-                      'independent.'
-                  : 'Select one or more pets — a schedule is created for '
-                      'each.',
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: AppColors.outline),
-            ),
-            const SizedBox(height: 8),
-            if (pets.isEmpty)
-              Text(
-                'No pets yet — add a pet from the Profile tab first.',
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: AppColors.outline),
-              )
-            else
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+            _FormSection(
+              title: 'Activity details',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final pet in pets)
-                    ChoiceChip(
-                      label: Text(pet.name),
-                      selected: _petIds.contains(pet.id),
-                      onSelected: isEditing
-                          ? null
-                          : (_) => setState(() => _petIds.contains(pet.id)
-                              ? _petIds.remove(pet.id)
-                              : _petIds.add(pet.id)),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final type in CareActivityType.values)
+                        ChoiceChip(
+                          avatar: Icon(ActivityTypeStyle.icon(type), size: 18),
+                          label: Text(ActivityTypeStyle.label(type)),
+                          selected: _type == type,
+                          onSelected: (_) => setState(() => _type = type),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _title,
+                    decoration: const InputDecoration(
+                      hintText: 'Activity title',
+                      prefixIcon: Icon(Icons.edit_outlined),
                     ),
+                    validator: (v) =>
+                        v == null || v.trim().isEmpty ? 'Title is required' : null,
+                  ),
+                  if (_type == CareActivityType.custom) ...[
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _customType,
+                      decoration:
+                          const InputDecoration(hintText: 'Custom type name'),
+                      validator: (v) => v == null || v.trim().isEmpty
+                          ? 'Name the custom type'
+                          : null,
+                    ),
+                  ],
+                  if (_type == CareActivityType.medication) ...[
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _medication,
+                      decoration:
+                          const InputDecoration(hintText: 'Medication name'),
+                    ),
+                  ],
                 ],
               ),
-            const SizedBox(height: 16),
-            Text('Date & time', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _pickDate,
-                    icon: const Icon(Icons.calendar_month_outlined, size: 18),
-                    label: Text(
-                      '${_startsAt.day}/${_startsAt.month}/${_startsAt.year}',
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.onSurface,
-                      side: const BorderSide(color: AppColors.tertiary),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _pickTime,
-                    icon: const Icon(Icons.schedule_outlined, size: 18),
-                    label: Text(
-                      '${_startsAt.hour.toString().padLeft(2, '0')}:${_startsAt.minute.toString().padLeft(2, '0')}',
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.onSurface,
-                      side: const BorderSide(color: AppColors.tertiary),
-                    ),
-                  ),
-                ),
-              ],
             ),
             const SizedBox(height: 16),
-            Text('Repeats', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final r in Recurrence.values)
-                  ChoiceChip(
-                    label: Text(switch (r) {
-                      Recurrence.none => 'One-time',
-                      Recurrence.daily => 'Daily',
-                      Recurrence.weekly => 'Weekly',
-                      Recurrence.monthly => 'Monthly',
-                    }),
-                    selected: _recurrence == r,
-                    onSelected: (_) => setState(() => _recurrence = r),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text('Reminder', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final r in ReminderMinutes.values)
-                  ChoiceChip(
-                    label: Text(switch (r) {
-                      ReminderMinutes.atTime => 'At time',
-                      ReminderMinutes.tenBefore => '10 min before',
-                      ReminderMinutes.thirtyBefore => '30 min before',
-                    }),
-                    selected: _reminder == r,
-                    onSelected: (_) => setState(() => _reminder = r),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _notes,
-              maxLines: 3,
-              decoration: AppTheme.notesInputDecoration(hint: 'Notes (optional)'),
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: pets.isEmpty || _isSaving ? null : _save,
-              child: _isSaving
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white),
+            _FormSection(
+              title: 'For',
+              subtitle: isEditing
+                  ? 'Activities are per-pet; each schedule stays independent.'
+                  : 'Select one or more pets — a schedule is created for each.',
+              child: pets.isEmpty
+                  ? Text(
+                      'No pets yet — add a pet from the Profile tab first.',
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(color: AppColors.outline),
                     )
-                  : Text(isEditing ? 'Save Changes' : 'Add to Schedule'),
+                  : Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final pet in pets)
+                          ChoiceChip(
+                            avatar: const Icon(Icons.pets, size: 16),
+                            label: Text(pet.name),
+                            selected: _petIds.contains(pet.id),
+                            onSelected: isEditing
+                                ? null
+                                : (_) => setState(
+                                    () => _petIds.contains(pet.id)
+                                        ? _petIds.remove(pet.id)
+                                        : _petIds.add(pet.id)),
+                          ),
+                      ],
+                    ),
             ),
-            if (isEditing) ...[
-              const SizedBox(height: 12),
-              Center(
-                child: TextButton.icon(
-                  onPressed: _delete,
-                  icon: const Icon(Icons.delete_outline,
-                      color: AppColors.error, size: 20),
-                  label: const Text('Delete activity',
-                      style: TextStyle(color: AppColors.error)),
-                ),
+            const SizedBox(height: 16),
+            _FormSection(
+              title: 'Schedule & reminders',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Date & time', style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _pickDate,
+                          icon:
+                              const Icon(Icons.calendar_month_outlined, size: 18),
+                          label: Text(
+                            '${_startsAt.day}/${_startsAt.month}/${_startsAt.year}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _pickTime,
+                          icon: const Icon(Icons.schedule_outlined, size: 18),
+                          label: Text(
+                            '${_startsAt.hour.toString().padLeft(2, '0')}:${_startsAt.minute.toString().padLeft(2, '0')}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text('Repeats', style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final r in Recurrence.values)
+                        ChoiceChip(
+                          label: Text(switch (r) {
+                            Recurrence.none => 'One-time',
+                            Recurrence.daily => 'Daily',
+                            Recurrence.weekly => 'Weekly',
+                            Recurrence.monthly => 'Monthly',
+                          }),
+                          selected: _recurrence == r,
+                          onSelected: (_) => setState(() => _recurrence = r),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text('Reminder', style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final r in ReminderMinutes.values)
+                        ChoiceChip(
+                          avatar: const Icon(Icons.notifications_outlined, size: 16),
+                          label: Text(switch (r) {
+                            ReminderMinutes.atTime => 'At time',
+                            ReminderMinutes.tenBefore => '10 min before',
+                            ReminderMinutes.thirtyBefore => '30 min before',
+                          }),
+                          selected: _reminder == r,
+                          onSelected: (_) => setState(() => _reminder = r),
+                        ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-            const SizedBox(height: 32),
+            ),
+            const SizedBox(height: 16),
+            _FormSection(
+              title: 'Notes',
+              child: TextFormField(
+                controller: _notes,
+                maxLines: 3,
+                decoration:
+                    AppTheme.notesInputDecoration(hint: 'Optional notes'),
+              ),
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _FormSection extends StatelessWidget {
+  const _FormSection({required this.title, required this.child, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceCard,
+        borderRadius: BorderRadius.circular(AppRadii.panel),
+        boxShadow: AppShadows.compact,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: text.headlineSmall),
+          if (subtitle != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              subtitle!,
+              style: text.bodySmall?.copyWith(color: AppColors.outline),
+            ),
+          ],
+          const SizedBox(height: 14),
+          child,
+        ],
       ),
     );
   }

@@ -1,70 +1,95 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/core/widgets/pill_badge.dart';
+import 'package:pawpal/core/widgets/pressable_scale.dart';
+import 'package:pawpal/features/profile/domain/pet_model.dart';
 import 'package:pawpal/features/schedule/data/pets_repository.dart';
 import 'package:pawpal/features/schedule/domain/care_activity.dart';
+import 'package:pawpal/features/schedule/presentation/widgets/pet_identity.dart';
 
 /// Type icon + display label (FR-SCH-01/02).
 class ActivityTypeStyle {
   const ActivityTypeStyle._();
 
   static IconData icon(CareActivityType type) => switch (type) {
-        CareActivityType.feeding => Icons.set_meal,
-        CareActivityType.groomingBathing => Icons.shower,
-        CareActivityType.medication => Icons.medication,
-        CareActivityType.exerciseWalking => Icons.directions_walk,
-        CareActivityType.generalCare => Icons.spa,
-        CareActivityType.custom => Icons.edit_note,
-      };
+    CareActivityType.feeding => Icons.set_meal,
+    CareActivityType.groomingBathing => Icons.shower,
+    CareActivityType.medication => Icons.medication,
+    CareActivityType.exerciseWalking => Icons.directions_walk,
+    CareActivityType.generalCare => Icons.spa,
+    CareActivityType.custom => Icons.edit_note,
+  };
 
   static String label(CareActivityType type, {String? customType}) =>
       type == CareActivityType.custom
-          ? (customType?.isNotEmpty == true ? customType! : 'Custom')
-          : switch (type) {
-              CareActivityType.feeding => 'Feeding',
-              CareActivityType.groomingBathing => 'Grooming / Bath',
-              CareActivityType.medication => 'Medication',
-              CareActivityType.exerciseWalking => 'Walk / Exercise',
-              CareActivityType.generalCare => 'General Care',
-              CareActivityType.custom => 'Custom',
-            };
+      ? (customType?.isNotEmpty == true ? customType! : 'Custom')
+      : switch (type) {
+          CareActivityType.feeding => 'Feeding',
+          CareActivityType.groomingBathing => 'Grooming / Bath',
+          CareActivityType.medication => 'Medication',
+          CareActivityType.exerciseWalking => 'Walk / Exercise',
+          CareActivityType.generalCare => 'General Care',
+          CareActivityType.custom => 'Custom',
+        };
 }
 
 /// Status pill semantics per docs/STYLE.md §5 (status cues not colour alone —
 /// FR-SCH-06 labels are always shown).
 class StatusPill extends StatelessWidget {
-  const StatusPill({super.key, required this.status});
+  const StatusPill({super.key, required this.status, this.dueAt});
 
   final OccurrenceStatus status;
 
+  /// Due time of the occurrence; when [status] is pending and this is in
+  /// the past, the pill reads "Past due" instead of "Upcoming".
+  final DateTime? dueAt;
+
   static String label(OccurrenceStatus status) => switch (status) {
-        OccurrenceStatus.pending => 'Upcoming',
-        OccurrenceStatus.completed => 'Done',
-        OccurrenceStatus.missed => 'Missed',
-        OccurrenceStatus.skipped => 'Skipped',
-      };
+    OccurrenceStatus.pending => 'Upcoming',
+    OccurrenceStatus.completed => 'Done',
+    OccurrenceStatus.missed => 'Missed',
+    OccurrenceStatus.skipped => 'Skipped',
+  };
+
+  static bool isPastDue(OccurrenceStatus status, DateTime? dueAt) =>
+      status == OccurrenceStatus.pending &&
+      dueAt != null &&
+      dueAt.isBefore(DateTime.now());
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg) = switch (status) {
-      OccurrenceStatus.pending => (AppColors.tertiary, AppColors.secondary),
-      OccurrenceStatus.completed => (const Color(0xFFE3EFE3), AppColors.success),
-      OccurrenceStatus.missed => (AppColors.errorContainer, AppColors.error),
-      OccurrenceStatus.skipped => (const Color(0xFFFBF0DC), AppColors.warning),
+    final pastDue = isPastDue(status, dueAt);
+    final (bg, fg, icon) = switch (status) {
+      OccurrenceStatus.pending =>
+        pastDue
+            ? (
+                AppColors.warningContainer,
+                AppColors.warningStrong,
+                Icons.history_toggle_off,
+              )
+            : (AppColors.tertiary, AppColors.secondary, Icons.schedule),
+      OccurrenceStatus.completed => (
+        AppColors.successContainer,
+        AppColors.successStrong,
+        Icons.check_circle_outline,
+      ),
+      OccurrenceStatus.missed => (
+        AppColors.errorContainer,
+        AppColors.errorStrong,
+        Icons.error_outline,
+      ),
+      OccurrenceStatus.skipped => (
+        AppColors.warningContainer,
+        AppColors.warningStrong,
+        Icons.skip_next_outlined,
+      ),
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(9999),
-      ),
-      child: Text(
-        label(status),
-        style: Theme.of(context)
-            .textTheme
-            .labelSmall
-            ?.copyWith(color: fg, fontWeight: FontWeight.w700),
-      ),
+    return PillBadge(
+      label: pastDue ? 'Past due' : label(status),
+      background: bg,
+      foreground: fg,
+      icon: icon,
     );
   }
 }
@@ -79,11 +104,16 @@ class OccurrenceTile extends ConsumerWidget {
     required this.occurrence,
     required this.activity,
     required this.onTap,
+    this.pet,
   });
 
   final CareOccurrence occurrence;
   final CareActivity activity;
   final VoidCallback onTap;
+
+  /// When shown under "All Pets", renders an overlapping pet avatar badge
+  /// on the activity icon.
+  final Pet? pet;
 
   static String _timeLabel(DateTime d) {
     // Occurrence times are parsed from UTC ISO strings; .hour/.minute
@@ -98,11 +128,14 @@ class OccurrenceTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final typeLabel = activity.type == CareActivityType.medication &&
+    final typeLabel =
+        activity.type == CareActivityType.medication &&
             activity.medicationName?.isNotEmpty == true
         ? 'Med: ${activity.medicationName}'
-        : ActivityTypeStyle.label(activity.type,
-            customType: activity.customType);
+        : ActivityTypeStyle.label(
+            activity.type,
+            customType: activity.customType,
+          );
 
     final pets = ref.watch(petsProvider).value ?? const [];
     String? petName;
@@ -116,30 +149,95 @@ class OccurrenceTile extends ConsumerWidget {
     final subtitle = <String>[
       _timeLabel(occurrence.dueAt),
       typeLabel,
-      if (petName != null) petName,
+      ?petName,
     ].join(' · ');
 
-    return Card(
-      // Horizontal insets come from the screen (PawPalScaffold 20) — a
-      // second margin here left the card floating narrower than the
-      // headers it sits under (owner-flagged).
-      margin: const EdgeInsets.symmetric(vertical: 5),
-      child: ListTile(
-        onTap: onTap,
-        leading: CircleAvatar(
-          backgroundColor: AppColors.surfacePeach,
-          child: Icon(ActivityTypeStyle.icon(activity.type),
-              color: AppColors.secondary, size: 20),
+    return PressableScale(
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 6),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(AppRadii.panel),
+          boxShadow: AppShadows.compact,
         ),
-        title: Text(activity.title,
-            style: theme.textTheme.titleSmall,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis),
-        subtitle: Text(subtitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall),
-        trailing: StatusPill(status: occurrence.status),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadii.panel),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(AppRadii.panel),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        CircleAvatar(
+                          radius: 20,
+                          backgroundColor: AppColors.surfacePeach,
+                          child: Icon(
+                            ActivityTypeStyle.icon(activity.type),
+                            color: AppColors.secondary,
+                            size: 20,
+                          ),
+                        ),
+                        if (pet != null)
+                          Positioned(
+                            right: -4,
+                            bottom: -4,
+                            child: PetIdentityBadge(pet: pet!),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  activity.title,
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              StatusPill(
+                                status: occurrence.status,
+                                dueAt: occurrence.dueAt,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            subtitle,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.outline,
+                            ),
+                          ),
+                          if (activity.notes?.isNotEmpty == true) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              activity.notes!,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

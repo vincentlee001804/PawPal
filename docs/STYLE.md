@@ -12,19 +12,22 @@ Load fonts and map these once in a central `AppTheme`; never hardcode hex values
 
 | Token | Hex | Use |
 |---|---|---|
-| `primary` | `#E57C58` | Warm Terracotta Coral. Primary CTAs, active chips/tabs, selected states, toggles, progress fills. |
-| `primaryDark` | `#D06744` | Pressed/hover state of primary elements. |
-| `secondary` | `#6B3A43` | Chocolate Plum. Secondary buttons (e.g. Log In), in-progress status panels, high-emphasis icons on light surfaces. |
-| `tertiary` | `#FCD9CC` | Soft Blush Peach. Chip borders, chip unselected fills, subtle card tints, active category tab pills. |
+| `primary` | `#E57C58` | Warm Terracotta Coral. Brand accent: icons, progress fills, selection rings, and decorative highlights. |
+| `primaryStrong` | `#BF4F34` | Accessible Terracotta. Filled primary CTAs, selected chips, inline links, and white-text buttons (4.79:1 on white, 4.59:1 on cream). |
+| `primaryPressed` | `#A8432A` | Pressed state of primary elements. |
+| `secondary` | `#6B3A43` | Chocolate Plum. Secondary buttons (e.g. Log In), in-progress status panels, active nav pills, high-emphasis icons. |
+| `tertiary` | `#FCD9CC` | Soft Blush Peach. Chip borders, unselected fills, subtle card tints, active bottom-nav pill (with `secondary` text/icon, 6.89:1). |
 | `surfacePeach` | `#FDE8E1` | Inset form fields, pill track bases, section tints, sunken surfaces. |
 | `surface` | `#FFF9F6` | App background. Warm milk cream — do not use pure white `#FFFFFF` as a screen background. |
 | `surfaceCard` | `#FFFFFF` | Raised cards, sheets, dialogs. |
 | `onSurface` | `#542B32` | Primary text and line glyphs. Dark Plum Brunette, not black. |
-| `outline` | `#89726B` | Captions, placeholders, dividers, secondary text (use at 60–70% opacity of `onSurface` for hints). |
-| `success` | `#6DA073` | Done / completed / open-now states. |
-| `warning` | `#EBA846` | Attention, upcoming, resend timers. |
-| `error` | `#D65A5A` | Destructive actions (Remove Pet Profile), validation errors. Error container `#FFEBEE`-style tint: `#FFDFDD`. |
+| `outline` | `#755E57` | Captions, placeholders, dividers, secondary text (5.76:1 on cream, 5.09:1 on peach). |
+| `success` / `successStrong` / `successContainer` | `#6DA073` / `#3E7344` / `#E3EFE3` | Done / completed / open-now states. Use `successStrong` for status-pill text (4.74:1). |
+| `warning` / `warningStrong` / `warningContainer` | `#EBA846` / `#8A5A10` / `#FBF0DC` | Attention, upcoming, skipped tasks. Use `warningStrong` for pill text (5.24:1). |
+| `error` / `errorStrong` / `errorContainer` | `#D65A5A` / `#A83838` / `#FFDFDD` | Destructive actions, missed tasks, validation errors. Use `errorStrong` for destructive buttons and pill text (5.13:1 on container). |
 | `focusRing` | `#E57C58` at 2px | Text field focus glow: `0 0 0 2px`. |
+
+> **Contrast note (WCAG AA):** the original Stitch wireframe used `#E57C58` with white text (2.85:1) and light status colors on pastel fills (<3:1). `AppColors` keeps those hues for decoration but adds `primaryStrong` and `*Strong` status foregrounds so text and interactive controls meet the 4.5:1 minimum.
 
 Dark mode: out of MVP scope — build light only.
 
@@ -83,12 +86,12 @@ Prefer tonal layering where possible: white `#FFFFFF` on peach `#FDE8E1` on crea
 
 | Component | Spec |
 |---|---|
-| **Primary button** | Pill, fill `#E57C58`, white `labelLarge` text, height 52dp. Pressed: `#D06744` + brief `scale(0.98)` (150ms). |
+| **Primary button** | Pill, fill `#BF4F34` (`primaryStrong`), white `labelLarge` text, height 52dp. Pressed: `#A8432A` + brief `scale(0.98)` (150ms). |
 | **Secondary button** | Pill, fill `#6B3A43`, white text (e.g. Log In, Medical Passport & Records). |
 | **Ghost button** | Pill, fill `#FCD9CC`, text `#6B3A43` (e.g. "I already have an account", Edit Schedule). |
 | **Text field** | Pill, height 52dp, fill `#FDE8E1` on white cards (or `rgba(255,255,255,0.15)` on plum screens like Sign Up), leading circular outline icon, focus ring 2px `#E57C58`. Placeholders in `outline`. |
-| **Filter chip** | Pill, 36dp, 1.5px border `#FCD9CC`. Unselected: white bg, `#542B32` text. Selected: `#E57C58` bg, white text, optional leading paw dot. |
-| **Status pill** | Small rounded pill, `labelMedium`. Done → `success` tint; In Process → `secondary` fill, white text; Upcoming/Scheduled → `tertiary` fill, `secondary` text; Later → neutral peach. |
+| **Filter chip** | Pill, 36dp, 1.5px border `#FCD9CC`. Unselected: white bg, `#542B32` text. Selected: `#BF4F34` bg, white text, optional leading paw dot. |
+| **Status pill** | Small rounded pill with icon + label. Done → `successStrong` on `successContainer`; Up Next (Home's next pending task today, on the plum highlight card) → `secondary` on `tertiary`; Past due (pending task whose due time has passed) → `warningStrong` on `warningContainer`; Upcoming/Scheduled → `secondary` on `tertiary`; Later → neutral peach. |
 | **Card** | White, radius 32, padding 24, soft pillow shadow (§4). Optional notched tab / overlapping circular badge for pet avatars. |
 | **Progress track** | Pill track `#FDE8E1`, 12dp high, fill coral gradient (e.g. `#E57C58` → `#F09A7C`) for hydration/feeding; plum `#6B3A43` for walk goal. |
 | **Checkbox / radio** | Checkbox: rounded square (radius 8), checked fill `#E57C58`, white tick. Radio: concentric circles, active inner dot `#E57C58`. |

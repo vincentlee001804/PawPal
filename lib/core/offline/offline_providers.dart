@@ -15,10 +15,11 @@ final connectivityProvider = StreamProvider<ConnectivityResult>((ref) =>
 /// True when the device has no network. Repositories check this to choose
 /// between Supabase and the read-only cache (SRS §9.1).
 final isOfflineProvider = Provider<bool>((ref) {
-  // Riverpod 2: `.value` is null until the first connectivity event arrives;
-  // treat that bootstrap window as offline-unknown (reads still work).
+  // `.value` is null until the first connectivity event arrives: during that
+  // bootstrap window let repositories try the network and fall back to cache
+  // on failure, rather than caching an empty offline read (FR-OFF-06).
   final result = ref.watch(connectivityProvider).value;
-  return result == null || result == ConnectivityResult.none;
+  return result == ConnectivityResult.none;
 });
 
 /// Lazily-opened sqflite store (single app cache database).

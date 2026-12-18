@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/core/widgets/empty_state.dart';
 import 'package:pawpal/features/explore/data/explore_repository.dart';
 import 'package:pawpal/features/explore/domain/service_category.dart';
 import 'package:pawpal/features/explore/presentation/widgets/service_card.dart';
@@ -72,12 +73,25 @@ class _ExploreListViewState extends ConsumerState<ExploreListView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Align(
-          alignment: Alignment.centerRight,
-          child: _SortMenu(
-            current: sort,
-            nearestEnabled: hasBasis,
-            onSelected: ref.read(exploreSortProvider.notifier).choose,
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Pet-friendly places',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              _SortMenu(
+                current: sort,
+                nearestEnabled: hasBasis,
+                onSelected: ref.read(exploreSortProvider.notifier).choose,
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -102,10 +116,17 @@ class _ExploreListViewState extends ConsumerState<ExploreListView> {
 
                 if (listed.isEmpty) {
                   final where = townName == null ? '' : ' in $townName';
-                  return _Message(
-                    text: category == null
-                        ? 'No services listed$where yet.'
-                        : 'No services in this category$where yet.',
+                  return ListView(
+                    children: [
+                      const SizedBox(height: 48),
+                      EmptyState(
+                        icon: Icons.storefront_outlined,
+                        title: 'No services found',
+                        message: category == null
+                            ? 'No services listed$where yet.'
+                            : 'No services in this category$where yet.',
+                      ),
+                    ],
                   );
                 }
 

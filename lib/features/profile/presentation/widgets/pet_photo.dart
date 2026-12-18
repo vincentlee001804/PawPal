@@ -28,38 +28,36 @@ class PetPhotoImage extends ConsumerWidget {
     required this.photoPath,
     required this.fallbackSpecies,
     this.borderRadius = BorderRadius.zero,
+    this.emojiSize = 40,
   });
 
   final String? photoPath;
   final String fallbackSpecies;
   final BorderRadius borderRadius;
+  final double emojiSize;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (photoPath == null) {
-      return Center(
-        child: Text(
-          _speciesEmoji(fallbackSpecies),
-          style: const TextStyle(fontSize: 40),
-        ),
-      );
-    }
+    Widget fallback() => Center(
+      child: Text(
+        _speciesEmoji(fallbackSpecies),
+        style: TextStyle(fontSize: emojiSize),
+      ),
+    );
+    if (photoPath == null) return fallback();
     return FutureBuilder<Uint8List?>(
       future: _resolvePhoto(ref, photoPath),
       builder: (context, snapshot) {
         final bytes = snapshot.data;
-        if (bytes == null) {
-          return Center(
-            child: Text(
-              _speciesEmoji(fallbackSpecies),
-              style: const TextStyle(fontSize: 40),
-            ),
-          );
-        }
+        if (bytes == null) return fallback();
         return ClipRRect(
           borderRadius: borderRadius,
-          child: Image.memory(bytes, fit: BoxFit.cover,
-              width: double.infinity, height: double.infinity),
+          child: Image.memory(
+            bytes,
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: double.infinity,
+          ),
         );
       },
     );
@@ -92,8 +90,12 @@ class PetPhotoAvatar extends ConsumerWidget {
           final bytes = snapshot.data;
           if (bytes == null) return child;
           return ClipOval(
-            child: Image.memory(bytes,
-                width: radius * 2, height: radius * 2, fit: BoxFit.cover),
+            child: Image.memory(
+              bytes,
+              width: radius * 2,
+              height: radius * 2,
+              fit: BoxFit.cover,
+            ),
           );
         },
       );

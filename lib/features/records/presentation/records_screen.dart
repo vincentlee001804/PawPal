@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pawpal/core/theme/app_theme.dart';
-import 'package:pawpal/features/records/domain/record_models.dart';
 import 'package:pawpal/features/records/presentation/vaccination_form_screen.dart';
-import 'package:pawpal/features/records/view_model/records_controller.dart';
+import 'package:pawpal/features/records/presentation/widgets/vaccination_list.dart';
 import 'package:pawpal/features/schedule/data/pets_repository.dart';
 
-/// Vaccination records (FR-REC-07..10). Appointments live in the Scheduler
-/// tab instead (FR-REC-01..05 surfaced there); this screen is the medical
-/// history log reached from the Profile tab.
+/// Standalone vaccination history (FR-REC-07..10), reached from notification
+/// deep links. Within a pet's detail page, records are shown directly under
+/// the Medical & Vaccines tab instead.
 class RecordsScreen extends ConsumerStatefulWidget {
   const RecordsScreen({super.key});
 
@@ -24,8 +22,6 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final state = ref.watch(recordsControllerProvider);
     final pets = ref.watch(petsProvider).value ?? const [];
 
     return Scaffold(
@@ -34,113 +30,46 @@ class _RecordsScreenState extends ConsumerState<RecordsScreen> {
         onPressed: () => context.push(VaccinationFormScreen.path),
         child: const Icon(Icons.add),
       ),
-      body: RefreshIndicator(
-        onRefresh: () => ref.read(recordsControllerProvider.notifier).refresh(),
-        child: state.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('Could not load records: $e')),
-          data: (records) => ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            children: [
-              if (pets.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                  child: SizedBox(
-                    height: 40,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ChoiceChip(
-                            label: const Text('All Pets'),
-                            selected: _petFilterId == null,
-                            onSelected: (_) =>
-                                setState(() => _petFilterId = null),
-                          ),
-                        ),
-                        for (final pet in pets)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              label: Text(pet.name),
-                              selected: _petFilterId == pet.id,
-                              onSelected: (_) =>
-                                  setState(() => _petFilterId = pet.id),
-                            ),
-                          ),
-                      ],
+      body: Column(
+        children: [
+          if (pets.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+              child: SizedBox(
+                height: 44,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: const Text('All Pets'),
+                        selected: _petFilterId == null,
+                        onSelected: (_) => setState(() => _petFilterId = null),
+                      ),
                     ),
-                  ),
+                    for (final pet in pets)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(pet.name),
+                          selected: _petFilterId == pet.id,
+                          onSelected: (_) =>
+                              setState(() => _petFilterId = pet.id),
+                        ),
+                      ),
+                  ],
                 ),
-              const SizedBox(height: 8),
-              ..._vaccinationList(records.vaccinations, theme),
-              const SizedBox(height: 96),
-            ],
+              ),
+            ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: VaccinationList(petId: _petFilterId),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
-
-  List<Widget> _vaccinationList(
-      List<VaccinationRecord> records, ThemeData theme) {
-    final filtered = _petFilterId == null
-        ? records
-        : records.where((v) => v.petId == _petFilterId).toList();
-    if (filtered.isEmpty) return [_empty(theme, 'No vaccinations yet.')];
-    return [
-      for (final v in filtered)
-        Card(
-          margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
-          child: ListTile(
-            leading: const CircleAvatar(
-              backgroundColor: AppColors.surfacePeach,
-              child:
-                  Icon(Icons.vaccines, color: AppColors.secondary, size: 20),
-            ),
-            title: Text(v.vaccineName, style: theme.textTheme.titleSmall),
-            subtitle: Text(
-              'Given ${_dateLabel(v.vaccinationDate)}'
-              '${v.nextVaccinationDate != null ? '\nNext: ${_dateLabel(v.nextVaccinationDate!)}' : ''}',
-              style: theme.textTheme.bodySmall,
-            ),
-            isThreeLine: v.nextVaccinationDate != null,
-            trailing: v.reminderEnabled && v.nextVaccinationDate != null
-                ? const Icon(Icons.notifications_active_outlined,
-                    size: 18, color: AppColors.primary)
-                : null,
-            onTap: () =>
-                context.push(VaccinationFormScreen.path, extra: v),
-          ),
-        ),
-      _loadMore(theme, () => ref
-          .read(recordsControllerProvider.notifier)
-          .loadMoreVaccinations()),
-    ];
-  }
-
-  Widget _loadMore(ThemeData theme, Future<void> Function() onPressed) =>
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Center(
-          child: TextButton.icon(
-            onPressed: onPressed,
-            icon: const Icon(Icons.expand_more, size: 18),
-            label: const Text('Load older records'),
-          ),
-        ),
-      );
-
-  Widget _empty(ThemeData theme, String message) => Padding(
-        padding: const EdgeInsets.all(32),
-        child: Text(
-          '$message\nTap + to add one.',
-          style:
-              theme.textTheme.bodyLarge?.copyWith(color: AppColors.outline),
-          textAlign: TextAlign.center,
-        ),
-      );
-
-  static String _dateLabel(DateTime d) => '${d.day}/${d.month}/${d.year}';
 }

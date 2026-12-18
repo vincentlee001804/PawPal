@@ -42,13 +42,15 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           Row(
             children: [
               const LocationPill(),
+              const SizedBox(width: 8),
               const Spacer(),
               SegmentedButton<_ViewMode>(
                 showSelectedIcon: false,
                 style: SegmentedButton.styleFrom(
+                  minimumSize: const Size(48, 48),
                   backgroundColor: AppColors.surfacePeach,
                   foregroundColor: AppColors.onSurface,
-                  selectedBackgroundColor: AppColors.primary,
+                  selectedBackgroundColor: AppColors.primaryStrong,
                   selectedForegroundColor: Colors.white,
                   side: BorderSide.none,
                   shape: const StadiumBorder(),
