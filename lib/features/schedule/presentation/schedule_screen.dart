@@ -305,7 +305,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                     // Horizontal insets come from PawPalScaffold.contentPadding.
                     padding: const EdgeInsets.only(top: 8),
                     child: SizedBox(
-                      height: 40,
+                      height: 48,
                       child: ListView(
                         scrollDirection: Axis.horizontal,
                         children: [
@@ -331,7 +331,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: SizedBox(
-                    height: 40,
+                    height: 48,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       children: [
