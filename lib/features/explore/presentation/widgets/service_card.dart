@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/core/widgets/pill_badge.dart';
 import 'package:pawpal/features/explore/domain/pet_service.dart';
 import 'package:pawpal/features/explore/presentation/widgets/service_contact_actions.dart';
 
@@ -20,17 +21,11 @@ class ServiceCard extends StatelessWidget {
     final hours = service.hours;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surfaceCard,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.secondary.withValues(alpha: 0.08),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadii.panel),
+        boxShadow: AppShadows.compact,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,16 +34,18 @@ class ServiceCard extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _Pill(
+              PillBadge(
                 label: service.categoryName,
                 background: AppColors.tertiary,
                 foreground: AppColors.secondary,
+                icon: Icons.local_offer_outlined,
               ),
               if (hours != null)
-                _Pill(
+                PillBadge(
                   label: hours,
                   background: AppColors.surfacePeach,
                   foreground: AppColors.onSurface,
+                  icon: Icons.schedule,
                 ),
             ],
           ),
@@ -74,39 +71,9 @@ class ServiceCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           ServiceContactActions(service: service),
         ],
-      ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({
-    required this.label,
-    required this.background,
-    required this.foreground,
-  });
-
-  final String label;
-  final Color background;
-  final Color foreground;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(9999),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context)
-            .textTheme
-            .labelMedium
-            ?.copyWith(color: foreground),
       ),
     );
   }

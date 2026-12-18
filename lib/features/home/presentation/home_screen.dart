@@ -1,30 +1,65 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pawpal/core/supabase_provider.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/core/widgets/empty_state.dart';
 import 'package:pawpal/core/widgets/pawpal_scaffold.dart';
+import 'package:pawpal/core/widgets/pill_badge.dart';
+import 'package:pawpal/features/home/presentation/widgets/pet_progress_bar.dart';
+import 'package:pawpal/features/home/presentation/widgets/pet_switcher.dart';
+import 'package:pawpal/features/home/presentation/widgets/timeline_tile.dart';
 import 'package:pawpal/features/home/presentation/widgets/week_strip.dart';
 import 'package:pawpal/features/home/view_model/home_controller.dart';
-import 'package:pawpal/features/schedule/presentation/widgets/appointment_tile.dart';
+import 'package:pawpal/features/profile/view_model/profile_controller.dart';
+import 'package:pawpal/features/schedule/domain/care_activity.dart';
+import 'package:pawpal/features/schedule/presentation/add_activity_screen.dart';
 import 'package:pawpal/features/schedule/presentation/notification_history_screen.dart';
-import 'package:pawpal/features/schedule/presentation/widgets/occurrence_tile.dart';
+import 'package:pawpal/features/schedule/presentation/schedule_screen.dart';
 import 'package:pawpal/features/schedule/view_model/schedule_controller.dart';
 
 /// Home dashboard (FR-DASH-01/05/06). The data comes from
 /// [scheduleControllerProvider] — Home is a second view onto it, so
 /// edits made in the Scheduler appear here without a manual refresh.
-/// Owner (Vincent Sim, #11) owns the visual layer: greeting/display
-/// name, pet switcher chips, timeline styling, quick actions.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   static const path = '/home';
 
+  static String _greeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  static String? _displayName(WidgetRef ref) {
+    final meta = ref
+        .watch(supabaseClientProvider)
+        ?.auth
+        .currentUser
+        ?.userMetadata;
+    final raw = meta?['display_name'] ?? meta?['full_name'];
+    final name = raw is String ? raw.trim() : '';
+    if (name.isEmpty) return null;
+    final first = name.split(RegExp(r'\s+')).first;
+    return first.toUpperCase() == first && first.length > 1
+        ? first[0] + first.substring(1).toLowerCase()
+        : first;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final asyncState = ref.watch(scheduleControllerProvider);
+    final petsAsync = ref.watch(petsListProvider);
+    final pets = petsAsync.value ?? const [];
     final selectedDay = ref.watch(homeSelectedDayProvider);
+    final selectedPetId = ref.watch(homeSelectedPetIdProvider);
+    final effectivePetId = pets.any((p) => p.id == selectedPetId)
+        ? selectedPetId
+        : null;
+    final name = _displayName(ref);
 
     return PawPalScaffold(
       title: 'Home',
@@ -37,61 +72,78 @@ class HomeScreen extends ConsumerWidget {
         ),
       ],
       body: RefreshIndicator(
-        onRefresh: () => ref.read(scheduleControllerProvider.notifier).refresh(),
+        onRefresh: () =>
+            ref.read(scheduleControllerProvider.notifier).refresh(),
         child: asyncState.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.cloud_off_outlined,
-                      size: 48, color: AppColors.outline),
-                  const SizedBox(height: 12),
-                  Text("Couldn't load your day",
-                      style: theme.textTheme.headlineSmall,
-                      textAlign: TextAlign.center),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Check your connection and try again.',
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: AppColors.outline),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    onPressed: () => ref
-                        .read(scheduleControllerProvider.notifier)
-                        .refresh(),
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Retry'),
-                  ),
-                ],
+            child: SingleChildScrollView(
+              child: EmptyState(
+                icon: Icons.cloud_off_outlined,
+                title: "Couldn't load your day",
+                message: 'Check your connection and try again.',
+                actionLabel: 'Retry',
+                actionIcon: Icons.refresh,
+                onAction: () =>
+                    ref.read(scheduleControllerProvider.notifier).refresh(),
               ),
             ),
           ),
           data: (state) {
-            final entries = state.entriesFor(selectedDay);
-            final appointments = state.appointmentsFor(selectedDay);
-            final dayItems = <({DateTime at, Widget tile})>[
+            final petById = {for (final p in pets) p.id: p};
+            final entries = state.entriesFor(
+              selectedDay,
+              petId: effectivePetId,
+            );
+            final appointments = state.appointmentsFor(
+              selectedDay,
+              petId: effectivePetId,
+            );
+            final dayItems = <({DateTime at, DayEntry? entry, Widget tile})>[
               for (final entry in entries)
                 (
                   at: entry.occurrence.dueAt,
-                  tile: OccurrenceTile(
-                    occurrence: entry.occurrence,
-                    activity: entry.activity,
-                    // Status/editing stays in the Scheduler; the owner
-                    // may wire a quick-action sheet here (FR-DASH-01).
-                    onTap: () {},
-                  ),
+                  entry: entry,
+                  tile: const SizedBox(),
                 ),
               for (final a in appointments)
                 (
                   at: a.reminderAnchor,
-                  tile: AppointmentTile(appointment: a, onTap: () {}),
+                  entry: null,
+                  tile: AppointmentTimelineTile(
+                    appointment: a,
+                    isLast: false,
+                    pet: petById[a.petId],
+                  ),
                 ),
             ]..sort((x, y) => x.at.compareTo(y.at));
+
+            final now = DateTime.now();
+            final isToday =
+                selectedDay.year == now.year &&
+                selectedDay.month == now.month &&
+                selectedDay.day == now.day;
+            final completedCount = entries
+                .where((e) => e.occurrence.status == OccurrenceStatus.completed)
+                .length;
+            final totalCount = entries.length;
+            final nextUpIndex = isToday
+                ? dayItems.indexWhere(
+                    (item) =>
+                        item.entry?.occurrence.status ==
+                            OccurrenceStatus.pending &&
+                        item.entry!.occurrence.dueAt.isAfter(now),
+                  )
+                : -1;
+
+            final selectedPet = effectivePetId == null
+                ? null
+                : pets.firstWhere((p) => p.id == effectivePetId);
+            final progressEmoji = switch (selectedPet?.species.toLowerCase()) {
+              'dog' => '🐶',
+              'cat' => '🐱',
+              _ => '🐾',
+            };
 
             return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -100,59 +152,225 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 if (state.fromCache)
                   Container(
-                    margin: const EdgeInsets.only(bottom: 8),
+                    margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.tertiary,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.cloud_off_outlined,
-                            size: 20, color: AppColors.secondary),
+                        const Icon(
+                          Icons.cloud_off_outlined,
+                          size: 20,
+                          color: AppColors.secondary,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            "Can't reach the server — showing your "
-                            'saved data.',
-                            style: theme.textTheme.bodyMedium
-                                ?.copyWith(color: AppColors.secondary),
+                            "Can't reach the server — showing your saved data.",
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: AppColors.secondary,
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                // FR-DASH-01 greeting: display-name wiring is the owner's
-                // polish; no display-name read exists yet.
-                Text('Good morning! 🐾', style: theme.textTheme.headlineSmall),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        '${_greeting()}${name == null ? '' : ', $name'}!',
+                        style: theme.textTheme.headlineMedium?.copyWith(
+                          fontSize: 24,
+                          height: 32 / 24,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Text('🐾', style: TextStyle(fontSize: 22)),
+                  ],
+                ),
                 const SizedBox(height: 4),
-                Text('Here is what your pets need today.',
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: AppColors.outline)),
+                Text(
+                  isToday
+                      ? 'Here is what your pets need today.'
+                      : 'Care plan for ${_dayLabel(selectedDay)}.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: AppColors.outline,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                if (pets.isNotEmpty) ...[
+                  PetSwitcher(
+                    pets: pets,
+                    selectedPetId: effectivePetId,
+                    onSelect: (id) =>
+                        ref.read(homeSelectedPetIdProvider.notifier).select(id),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 WeekStrip(
                   selectedDay: selectedDay,
-                  onSelectDay: (day) => ref
-                      .read(homeSelectedDayProvider.notifier)
-                      .select(day),
+                  onSelectDay: (day) =>
+                      ref.read(homeSelectedDayProvider.notifier).select(day),
                 ),
-                if (dayItems.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Text(
-                      'Nothing scheduled this day.\nTap + in the Scheduler '
-                      'to add a care activity.',
-                      style: theme.textTheme.bodyLarge
-                          ?.copyWith(color: AppColors.outline),
-                      textAlign: TextAlign.center,
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        selectedPet == null
+                            ? 'Daily Tasks'
+                            : 'Daily Tasks for ${selectedPet.name}',
+                        style: theme.textTheme.headlineSmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
+                    TextButton.icon(
+                      onPressed: () => context.go(ScheduleScreen.path),
+                      icon: const Icon(Icons.edit_outlined, size: 16),
+                      label: const Text('Edit Schedule'),
+                    ),
+                  ],
+                ),
+                if (totalCount > 0) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      PillBadge(
+                        label: '$completedCount of $totalCount Completed',
+                        background: completedCount == totalCount
+                            ? AppColors.successContainer
+                            : AppColors.tertiary,
+                        foreground: completedCount == totalCount
+                            ? AppColors.successStrong
+                            : AppColors.secondary,
+                        icon: Icons.pets,
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: PetProgressBar(
+                          progress: completedCount / totalCount,
+                          emoji: progressEmoji,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 16),
+                if (dayItems.isEmpty)
+                  EmptyState(
+                    icon: Icons.event_available_outlined,
+                    title: 'Nothing scheduled this day',
+                    message: 'Tap below to add a feeding, walk, or vet visit.',
+                    actionLabel: 'Add Activity',
+                    onAction: () => context.push(AddActivityScreen.path),
                   )
                 else
-                  for (final item in dayItems) item.tile,
-                const SizedBox(height: 96),
+                  for (var i = 0; i < dayItems.length; i++)
+                    if (dayItems[i].entry case final entry?)
+                      TimelineTile(
+                        key: ValueKey(entry.occurrence.id),
+                        occurrence: entry.occurrence,
+                        activity: entry.activity,
+                        isNext: i == nextUpIndex,
+                        isLast: i == dayItems.length - 1,
+                        pet: petById[entry.occurrence.petId],
+                        onTap: () =>
+                            showHomeTaskActions(context, ref, entry: entry),
+                      )
+                    else
+                      dayItems[i].tile,
+                const SizedBox(height: 8),
+                _QuickAddCard(
+                  onTap: () => context.push(AddActivityScreen.path),
+                ),
+                const SizedBox(height: 24),
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+
+  static String _dayLabel(DateTime d) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${d.day} ${months[d.month - 1]}';
+  }
+}
+
+class _QuickAddCard extends StatelessWidget {
+  const _QuickAddCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadii.panel),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surfacePeach,
+          borderRadius: BorderRadius.circular(AppRadii.panel),
+          border: Border.all(color: AppColors.tertiary),
+        ),
+        child: Row(
+          children: [
+            const CircleAvatar(
+              radius: 20,
+              backgroundColor: AppColors.tertiary,
+              child: Icon(
+                Icons.edit_calendar_outlined,
+                color: AppColors.secondary,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Need to log something new?',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  Text(
+                    'Add meals, walks, meds, or vet visits',
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: AppColors.outline),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton.filled(
+              onPressed: onTap,
+              icon: const Icon(Icons.add),
+              tooltip: 'Add care activity',
+            ),
+          ],
         ),
       ),
     );

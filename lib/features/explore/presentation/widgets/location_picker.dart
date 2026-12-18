@@ -20,33 +20,41 @@ class LocationPill extends ConsumerWidget {
       LocationTown(:final town) => town.town,
     };
 
-    return InkWell(
-      onTap: () => _showPicker(context, ref),
+    return Material(
+      color: AppColors.surfacePeach,
       borderRadius: BorderRadius.circular(9999),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: AppColors.surfacePeach,
-          borderRadius: BorderRadius.circular(9999),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              location is LocationGps ? Icons.my_location : Icons.place,
-              size: 18,
-              color: AppColors.secondary,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-                color: AppColors.onSurface,
+      child: InkWell(
+        onTap: () => _showPicker(context, ref),
+        borderRadius: BorderRadius.circular(9999),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(9999),
+            border: Border.all(color: AppColors.tertiary, width: 1.5),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                location is LocationGps ? Icons.my_location : Icons.place,
+                size: 18,
+                color: AppColors.secondary,
               ),
-            ),
-          ],
+              const SizedBox(width: 6),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 130),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: AppColors.onSurface,
+                      ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

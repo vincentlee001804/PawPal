@@ -17,3 +17,14 @@ class HomeSelectedDay extends Notifier<DateTime> {
   void select(DateTime day) =>
       state = DateTime(day.year, day.month, day.day);
 }
+
+/// Optional pet filter for the Home dashboard (null = all pets).
+final homeSelectedPetIdProvider =
+    NotifierProvider<HomeSelectedPetId, String?>(HomeSelectedPetId.new);
+
+class HomeSelectedPetId extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void select(String? petId) => state = petId;
+}

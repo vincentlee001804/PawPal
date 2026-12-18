@@ -33,6 +33,12 @@ class AuthRepository {
   Future<void> sendPasswordReset(String email) =>
       _client.auth.resetPasswordForEmail(email);
 
+  /// FR-AUTH-07: updates the owner's display name in user metadata.
+  Future<UserResponse> updateDisplayName(String displayName) =>
+      _client.auth.updateUser(
+        UserAttributes(data: {'display_name': displayName}),
+      );
+
   /// Opens the Google OAuth flow; the OS returns to [AppConfig.oauthCallback].
   Future<bool> signInWithGoogle() => _client.auth.signInWithOAuth(
         OAuthProvider.google,

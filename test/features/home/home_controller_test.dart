@@ -29,6 +29,25 @@ class FakeScheduleRepository extends ScheduleRepository {
       occurrences;
 }
 
+class _QuickActionScheduleRepository extends FakeScheduleRepository {
+  OccurrenceStatus? markedStatus;
+
+  @override
+  Future<void> markOccurrence({
+    required String activityId,
+    required DateTime dueAt,
+    required OccurrenceStatus status,
+  }) async {
+    markedStatus = status;
+    occurrences = [
+      for (final o in occurrences)
+        o.activityId == activityId && o.dueAt == dueAt
+            ? o.copyWith(status: status)
+            : o,
+    ];
+  }
+}
+
 class FakeRecordsRepository extends RecordsRepository {
   FakeRecordsRepository() : super(null);
 
@@ -84,12 +103,11 @@ void main() {
           reminderMinutes: ReminderMinutes.tenBefore,
         ),
       ]
-      // Today at 08:00 so the default selected day shows the entry
-      // regardless of which day the test runs on.
+      // Today at 23:59 so it is still ahead ("Up Next") whenever the test runs.
       ..occurrences = [
         occurrence('o1', 'a1',
             DateTime(DateTime.now().year, DateTime.now().month,
-            DateTime.now().day, 8)),
+            DateTime.now().day, 23, 59)),
       ];
     final fakeRecords = FakeRecordsRepository();
 
@@ -102,9 +120,87 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Good morning! 🐾'), findsOneWidget);
+    expect(find.textContaining('Good '), findsOneWidget);
+    expect(find.textContaining('🐾'), findsWidgets);
     expect(find.byType(WeekStrip), findsOneWidget);
     expect(find.text('Morning feeding'), findsOneWidget);
+    expect(find.text('Up Next'), findsOneWidget);
+    expect(find.text('Past due'), findsNothing);
+    expect(find.text('0 of 1 Completed'), findsOneWidget);
+  });
+
+  testWidgets('overdue pending task shows Past due instead of Up Next',
+      (tester) async {
+    final today = DateTime.now();
+    final fake = FakeScheduleRepository()
+      ..activities = [
+        CareActivity(
+          id: 'a1',
+          ownerId: 'u1',
+          petId: 'p1',
+          type: CareActivityType.exerciseWalking,
+          title: 'Jogging',
+          recurrence: Recurrence.daily,
+          startsAt: DateTime(2026, 12, 1, 0, 1),
+          reminderMinutes: ReminderMinutes.tenBefore,
+        ),
+      ]
+      ..occurrences = [
+        occurrence('o1', 'a1', DateTime(today.year, today.month, today.day, 0, 1)),
+      ];
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        scheduleRepositoryProvider.overrideWithValue(fake),
+        recordsRepositoryProvider.overrideWithValue(FakeRecordsRepository()),
+      ],
+      child: const MaterialApp(home: HomeScreen()),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jogging'), findsOneWidget);
+    expect(find.text('Past due'), findsOneWidget);
+    expect(find.text('Up Next'), findsNothing);
+    expect(find.text('In Process'), findsNothing);
+  });
+
+  testWidgets('tapping a timeline entry opens quick actions and marks done',
+      (tester) async {
+    final fake = _QuickActionScheduleRepository()
+      ..activities = [
+        CareActivity(
+          id: 'a1',
+          ownerId: 'u1',
+          petId: 'p1',
+          type: CareActivityType.feeding,
+          title: 'Morning feeding',
+          recurrence: Recurrence.daily,
+          startsAt: DateTime(2026, 12, 1, 8),
+          reminderMinutes: ReminderMinutes.tenBefore,
+        ),
+      ]
+      ..occurrences = [
+        occurrence('o1', 'a1', DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day, 0, 1)),
+      ];
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        scheduleRepositoryProvider.overrideWithValue(fake),
+        recordsRepositoryProvider.overrideWithValue(FakeRecordsRepository()),
+      ],
+      child: const MaterialApp(home: HomeScreen()),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Morning feeding'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mark Completed'), findsOneWidget);
+
+    await tester.tap(find.text('Mark Completed'));
+    await tester.pumpAndSettle();
+
+    expect(fake.markedStatus, OccurrenceStatus.completed);
+    expect(find.text('1 of 1 Completed'), findsOneWidget);
   });
 
   testWidgets('Home reflects Scheduler edits without a manual refresh',

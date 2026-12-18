@@ -14,7 +14,7 @@ class WeekStrip extends StatelessWidget {
   final DateTime selectedDay;
   final ValueChanged<DateTime> onSelectDay;
 
-  static const _weekdayInitials = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  static const _weekdayInitials = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   static bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;

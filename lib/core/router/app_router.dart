@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pawpal/core/config/app_config.dart';
 import 'package:pawpal/core/offline/offline_banner.dart';
+import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/features/auth/presentation/password_recovery_screen.dart';
 import 'package:pawpal/features/auth/presentation/sign_in_screen.dart';
 import 'package:pawpal/features/auth/presentation/sign_up_screen.dart';
@@ -15,6 +16,7 @@ import 'package:pawpal/features/home/presentation/home_screen.dart';
 import 'package:pawpal/features/profile/domain/pet_model.dart';
 import 'package:pawpal/features/profile/presentation/add_pet_screen.dart';
 import 'package:pawpal/features/profile/presentation/edit_pet_screen.dart';
+import 'package:pawpal/features/profile/presentation/pet_detail_screen.dart';
 import 'package:pawpal/features/profile/presentation/profile_screen.dart';
 import 'package:pawpal/features/profile/view_model/profile_controller.dart';
 import 'package:pawpal/features/records/domain/record_models.dart';
@@ -93,8 +95,12 @@ abstract final class AppRouter {
       ),
       GoRoute(
         path: VaccinationFormScreen.path,
-        builder: (context, state) =>
-            VaccinationFormScreen(record: state.extra as VaccinationRecord?),
+        builder: (context, state) => VaccinationFormScreen(
+          record: state.extra is VaccinationRecord
+              ? state.extra as VaccinationRecord
+              : null,
+          initialPetId: state.extra is String ? state.extra as String : null,
+        ),
       ),
       GoRoute(
         path: AddPetScreen.path,
@@ -102,8 +108,14 @@ abstract final class AppRouter {
       ),
       GoRoute(
         path: EditPetScreen.path,
-        builder: (context, state) =>
-            EditPetScreen(pet: state.extra as Pet),
+        builder: (context, state) => EditPetScreen(pet: state.extra as Pet),
+      ),
+      GoRoute(
+        path: '${PetDetailScreen.path}/:petId',
+        builder: (context, state) => PetDetailScreen(
+          petId: state.pathParameters['petId']!,
+          initialPet: state.extra as Pet?,
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -182,8 +194,42 @@ class PawPalShell extends ConsumerWidget {
 
   final StatefulNavigationShell navigationShell;
 
+  void _onTabTap(WidgetRef ref, int index) {
+    navigationShell.goBranch(
+      index,
+      initialLocation: index == navigationShell.currentIndex,
+    );
+    // FR-OFF-06: refresh the tab's data on entry so edits made on
+    // other screens (or connectivity returning) show without a
+    // manual pull-to-refresh.
+    switch (index) {
+      case 0 || 1:
+        ref.invalidate(scheduleControllerProvider);
+      case 2:
+        ref.invalidate(servicesListProvider);
+      case 3:
+        ref.invalidate(petsListProvider);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    const tabs = [
+      (label: 'Home', icon: Icons.home_outlined, activeIcon: Icons.home),
+      (
+        label: 'Schedule',
+        icon: Icons.calendar_month_outlined,
+        activeIcon: Icons.calendar_month,
+      ),
+      (
+        label: 'Service',
+        icon: Icons.medical_services_outlined,
+        activeIcon: Icons.medical_services,
+      ),
+      (label: 'Profile', icon: Icons.person_outline, activeIcon: Icons.person),
+    ];
+    final current = navigationShell.currentIndex;
+
     return Scaffold(
       body: Column(
         children: [
@@ -191,43 +237,75 @@ class PawPalShell extends ConsumerWidget {
           Expanded(child: navigationShell),
         ],
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: navigationShell.currentIndex,
-        onTap: (index) {
-          navigationShell.goBranch(
-            index,
-            initialLocation: index == navigationShell.currentIndex,
-          );
-          // FR-OFF-06: refresh the tab's data on entry so edits made on
-          // other screens (or connectivity returning) show without a
-          // manual pull-to-refresh.
-          switch (index) {
-            case 0 || 1:
-              ref.invalidate(scheduleControllerProvider);
-            case 2:
-              ref.invalidate(servicesListProvider);
-            case 3:
-              ref.invalidate(petsListProvider);
-          }
-        },
-        items: const [
-          BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home),
-              label: 'Home'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.calendar_month_outlined),
-              activeIcon: Icon(Icons.calendar_month),
-              label: 'Scheduler'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.pets_outlined),
-              activeIcon: Icon(Icons.pets),
-              label: 'Services'),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              activeIcon: Icon(Icons.person),
-              label: 'Profile'),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: AppColors.surfaceCard,
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x146B3A43),
+              blurRadius: 16,
+              offset: Offset(0, -4),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                for (var i = 0; i < tabs.length; i++)
+                  Expanded(
+                    child: Semantics(
+                      selected: current == i,
+                      button: true,
+                      label: tabs[i].label,
+                      child: InkWell(
+                        onTap: () => _onTabTap(ref, i),
+                        borderRadius: BorderRadius.circular(9999),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 150),
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          decoration: BoxDecoration(
+                            color: current == i
+                                ? AppColors.tertiary
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(9999),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                current == i
+                                    ? tabs[i].activeIcon
+                                    : tabs[i].icon,
+                                size: 22,
+                                color: current == i
+                                    ? AppColors.secondary
+                                    : AppColors.outline,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                tabs[i].label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.labelMedium
+                                    ?.copyWith(
+                                      color: current == i
+                                          ? AppColors.secondary
+                                          : AppColors.outline,
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

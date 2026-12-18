@@ -89,20 +89,9 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
     return _load();
   }
 
-  /// Cold-start guard: the router's session gate can pass while gotrue
-  /// is still restoring/refreshing the persisted session, and the first
-  /// fetch would then fail auth ("Not signed in") or burn a transient
-  /// token-refresh failure. Wait briefly for the first auth event so the
-  /// initial load doesn't race it; dev mode / signed-out just fall
-  /// through and _load surfaces the real state.
-  Future<void> _settleAuth() async {
-    final client = ref.read(supabaseClientProvider);
-    if (client == null || client.auth.currentUser != null) return;
-    try {
-      await client.auth.onAuthStateChange.first
-          .timeout(const Duration(seconds: 4));
-    } catch (_) {}
-  }
+  /// Cold-start guard: waits for session restoration before the first fetch.
+  Future<void> _settleAuth() =>
+      settleInitialAuth(ref.read(supabaseClientProvider));
 
   Future<ScheduleState> _load() async {
     final now = DateTime.now();

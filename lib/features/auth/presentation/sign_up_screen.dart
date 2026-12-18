@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/features/auth/presentation/sign_in_screen.dart';
+import 'package:pawpal/features/auth/presentation/widgets/auth_error_banner.dart';
 import 'package:pawpal/features/auth/view_model/auth_controller.dart';
 
 /// Register with email/password (FR-AUTH-01). Email is the account identifier
@@ -71,108 +72,138 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         child: SingleChildScrollView(
           // Bottom room so the buttons clear the system navigation bar
           // at large text sizes (agent testers: buttons cut off).
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Join the PawPal family today!',
-                    style: theme.textTheme.headlineMedium),
-                const SizedBox(height: 24),
-                TextFormField(
-                  controller: _name,
-                  decoration: const InputDecoration(
-                    hintText: 'Display name (optional)',
-                    prefixIcon: Icon(Icons.person_outline),
-                  ),
-                ),
                 const SizedBox(height: 16),
-                TextFormField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    hintText: 'Email',
-                    prefixIcon: Icon(Icons.alternate_email),
-                  ),
-                  validator: (v) => v != null && v.contains('@') && v.contains('.')
-                      ? null
-                      : 'Enter a valid email',
+                Text('Join the PawPal family today! 🐾',
+                    style: theme.textTheme.headlineSmall),
+                const SizedBox(height: 4),
+                Text(
+                  'Create an account to manage schedules and vet records.',
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: AppColors.outline),
                 ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _password,
-                  obscureText: _obscure,
-                  decoration: InputDecoration(
-                    hintText: 'Create password',
-                    prefixIcon: const Icon(Icons.lock_outline),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                          _obscure ? Icons.visibility : Icons.visibility_off),
-                      onPressed: () => setState(() => _obscure = !_obscure),
-                    ),
+                const SizedBox(height: 20),
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceCard,
+                    borderRadius: BorderRadius.circular(AppRadii.panel),
+                    boxShadow: AppShadows.card,
                   ),
-                  validator: (v) =>
-                      v != null && v.length >= 6 ? null : 'Min 6 characters',
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Checkbox(
-                      value: _agreed,
-                      onChanged: (v) => setState(() => _agreed = v ?? false),
-                    ),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => setState(() => _agreed = !_agreed),
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: Text(
-                            'I agree to the PawPal Care Terms and promise '
-                            'endless treats!',
-                            style: theme.textTheme.bodyMedium,
-                          ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (authState.hasError)
+                        AuthErrorBanner(error: authState.error!),
+                      TextFormField(
+                        controller: _name,
+                        decoration: const InputDecoration(
+                          hintText: 'Display name (optional)',
+                          prefixIcon: Icon(Icons.person_outline),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: authState.isLoading ? null : _submit,
-                  child: authState.isLoading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Sign up'),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    const Expanded(child: Divider()),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text('or continue with',
-                          style: theme.textTheme.bodySmall),
-                    ),
-                    const Expanded(child: Divider()),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  onPressed: authState.isLoading
-                      ? null
-                      : () => ref
-                          .read(authControllerProvider.notifier)
-                          .signInWithGoogle(),
-                  icon: const Icon(Icons.g_mobiledata, size: 28),
-                  label: const Text('Google'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.onSurface,
-                    side: const BorderSide(color: AppColors.tertiary),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _email,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(
+                          hintText: 'Email',
+                          prefixIcon: Icon(Icons.alternate_email),
+                        ),
+                        validator: (v) =>
+                            v != null && v.contains('@') && v.contains('.')
+                                ? null
+                                : 'Enter a valid email',
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _password,
+                        obscureText: _obscure,
+                        decoration: InputDecoration(
+                          hintText: 'Create password',
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          suffixIcon: IconButton(
+                            tooltip:
+                                _obscure ? 'Show password' : 'Hide password',
+                            icon: Icon(_obscure
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined),
+                            onPressed: () =>
+                                setState(() => _obscure = !_obscure),
+                          ),
+                        ),
+                        validator: (v) =>
+                            v != null && v.length >= 6 ? null : 'Min 6 characters',
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Checkbox(
+                            value: _agreed,
+                            onChanged: (v) =>
+                                setState(() => _agreed = v ?? false),
+                          ),
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => setState(() => _agreed = !_agreed),
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: Text(
+                                  'I agree to the PawPal Care Terms and promise '
+                                  'endless treats!',
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: authState.isLoading ? null : _submit,
+                        child: authState.isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Text('Sign up'),
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        children: [
+                          const Expanded(child: Divider()),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text('or continue with',
+                                style: theme.textTheme.bodySmall
+                                    ?.copyWith(color: AppColors.outline)),
+                          ),
+                          const Expanded(child: Divider()),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      OutlinedButton.icon(
+                        onPressed: authState.isLoading
+                            ? null
+                            : () => ref
+                                .read(authControllerProvider.notifier)
+                                .signInWithGoogle(),
+                        icon: const Icon(Icons.g_mobiledata, size: 28),
+                        label: const Text('Google'),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: AppColors.surfacePeach,
+                          side: BorderSide.none,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 16),

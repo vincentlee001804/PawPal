@@ -1,43 +1,15 @@
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pawpal/core/supabase_provider.dart';
 import 'package:pawpal/features/profile/data/pets_repository.dart';
 import 'package:pawpal/features/profile/domain/pet_model.dart';
 
 /// Provider for the list of pets owned by the current user.
 final petsListProvider = FutureProvider<List<Pet>>((ref) async {
+  await settleInitialAuth(ref.watch(supabaseClientProvider));
   final repo = ref.watch(petsRepositoryProvider);
   return repo.fetchPets();
-});
-
-class SelectedPetIdNotifier extends Notifier<String?> {
-  @override
-  String? build() => null;
-
-  void select(String? id) => state = id;
-}
-
-/// Provider for the ID of the pet currently selected in the UI.
-final selectedPetIdProvider =
-    NotifierProvider<SelectedPetIdNotifier, String?>(SelectedPetIdNotifier.new);
-
-/// Provider returning the active selected [Pet] object (or the first pet if unset).
-final selectedPetProvider = Provider<Pet?>((ref) {
-  final petsAsync = ref.watch(petsListProvider);
-  final selectedId = ref.watch(selectedPetIdProvider);
-
-  return petsAsync.when(
-    data: (pets) {
-      if (pets.isEmpty) return null;
-      if (selectedId == null) return pets.first;
-      return pets.firstWhere(
-        (p) => p.id == selectedId,
-        orElse: () => pets.first,
-      );
-    },
-    loading: () => null,
-    error: (err, stack) => null,
-  );
 });
 
 final profileControllerProvider =
@@ -56,12 +28,11 @@ class ProfileController extends AsyncNotifier<void> {
   }) async {
     state = const AsyncLoading();
     try {
-      final createdPet = await _repo.createPet(
+      await _repo.createPet(
         pet,
         photoBytes: photoBytes,
         photoMimeType: photoMimeType,
       );
-      ref.read(selectedPetIdProvider.notifier).select(createdPet.id);
       ref.invalidate(petsListProvider);
       state = const AsyncData(null);
       return null;
@@ -80,13 +51,12 @@ class ProfileController extends AsyncNotifier<void> {
   }) async {
     state = const AsyncLoading();
     try {
-      final updatedPet = await _repo.updatePet(
+      await _repo.updatePet(
         pet,
         photoBytes: photoBytes,
         photoMimeType: photoMimeType,
         removePhoto: removePhoto,
       );
-      ref.read(selectedPetIdProvider.notifier).select(updatedPet.id);
       ref.invalidate(petsListProvider);
       state = const AsyncData(null);
       return null;
@@ -101,12 +71,6 @@ class ProfileController extends AsyncNotifier<void> {
     state = const AsyncLoading();
     try {
       await _repo.deletePet(petId);
-
-      final currentSelectedId = ref.read(selectedPetIdProvider);
-      if (currentSelectedId == petId) {
-        ref.read(selectedPetIdProvider.notifier).select(null);
-      }
-
       ref.invalidate(petsListProvider);
       state = const AsyncData(null);
       return null;

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/core/widgets/pill_badge.dart';
+import 'package:pawpal/core/widgets/pressable_scale.dart';
+import 'package:pawpal/features/profile/domain/pet_model.dart';
 import 'package:pawpal/features/records/domain/record_models.dart';
+import 'package:pawpal/features/schedule/presentation/widgets/pet_identity.dart';
 
 /// Appointment status pill — same semantics as the schedule [StatusPill]:
 /// colour is never the only cue, the label is always shown (FR-SCH-06).
@@ -10,35 +14,47 @@ class AppointmentStatusPill extends StatelessWidget {
   final AppointmentStatus status;
 
   static String label(AppointmentStatus status) => switch (status) {
-        AppointmentStatus.upcoming => 'Upcoming',
-        AppointmentStatus.confirmed => 'Confirmed',
-        AppointmentStatus.completed => 'Completed',
-        AppointmentStatus.cancelled => 'Cancelled',
-        AppointmentStatus.missed => 'Missed',
-      };
+    AppointmentStatus.upcoming => 'Upcoming',
+    AppointmentStatus.confirmed => 'Confirmed',
+    AppointmentStatus.completed => 'Completed',
+    AppointmentStatus.cancelled => 'Cancelled',
+    AppointmentStatus.missed => 'Missed',
+  };
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg) = switch (status) {
-      AppointmentStatus.upcoming => (AppColors.tertiary, AppColors.secondary),
-      AppointmentStatus.confirmed => (const Color(0xFFE3EFE3), AppColors.success),
-      AppointmentStatus.completed => (const Color(0xFFE3EFE3), AppColors.success),
-      AppointmentStatus.cancelled => (AppColors.errorContainer, AppColors.error),
-      AppointmentStatus.missed => (const Color(0xFFFBF0DC), AppColors.warning),
+    final (bg, fg, icon) = switch (status) {
+      AppointmentStatus.upcoming => (
+        AppColors.tertiary,
+        AppColors.secondary,
+        Icons.schedule,
+      ),
+      AppointmentStatus.confirmed => (
+        AppColors.successContainer,
+        AppColors.successStrong,
+        Icons.check_circle_outline,
+      ),
+      AppointmentStatus.completed => (
+        AppColors.successContainer,
+        AppColors.successStrong,
+        Icons.check_circle,
+      ),
+      AppointmentStatus.cancelled => (
+        AppColors.errorContainer,
+        AppColors.errorStrong,
+        Icons.cancel_outlined,
+      ),
+      AppointmentStatus.missed => (
+        AppColors.warningContainer,
+        AppColors.warningStrong,
+        Icons.error_outline,
+      ),
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(9999),
-      ),
-      child: Text(
-        label(status),
-        style: Theme.of(context)
-            .textTheme
-            .labelSmall
-            ?.copyWith(color: fg, fontWeight: FontWeight.w700),
-      ),
+    return PillBadge(
+      label: label(status),
+      background: bg,
+      foreground: fg,
+      icon: icon,
     );
   }
 }
@@ -51,10 +67,12 @@ class AppointmentTile extends StatelessWidget {
     super.key,
     required this.appointment,
     required this.onTap,
+    this.pet,
   });
 
   final Appointment appointment;
   final VoidCallback onTap;
+  final Pet? pet;
 
   static String _timeLabel(Appointment a) {
     final anchor = a.reminderAnchor;
@@ -66,25 +84,81 @@ class AppointmentTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      // Horizontal insets come from the screen (PawPalScaffold 20) —
-      // same alignment fix as OccurrenceTile.
-      margin: const EdgeInsets.symmetric(vertical: 5),
-      child: ListTile(
-        onTap: onTap,
-        leading: const CircleAvatar(
-          backgroundColor: AppColors.surfacePeach,
-          child: Icon(Icons.medical_services_outlined,
-              color: AppColors.secondary, size: 20),
+    return PressableScale(
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 6),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(AppRadii.panel),
+          boxShadow: AppShadows.compact,
         ),
-        title: Text(appointment.clinicName, style: theme.textTheme.titleSmall),
-        subtitle: Text(
-          '${_timeLabel(appointment)} · Vet appointment'
-          '${appointment.purpose != null ? '\n${appointment.purpose}' : ''}',
-          style: theme.textTheme.bodySmall,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadii.panel),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(AppRadii.panel),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        const CircleAvatar(
+                          radius: 20,
+                          backgroundColor: AppColors.surfacePeach,
+                          child: Icon(
+                            Icons.medical_services_outlined,
+                            color: AppColors.secondary,
+                            size: 20,
+                          ),
+                        ),
+                        if (pet != null)
+                          Positioned(
+                            right: -4,
+                            bottom: -4,
+                            child: PetIdentityBadge(pet: pet!),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  appointment.clinicName,
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              AppointmentStatusPill(status: appointment.status),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            '${_timeLabel(appointment)} · Vet appointment'
+                            '${appointment.purpose != null ? '\n${appointment.purpose}' : ''}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.outline,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
-        isThreeLine: appointment.purpose != null,
-        trailing: AppointmentStatusPill(status: appointment.status),
       ),
     );
   }

@@ -68,7 +68,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString().replaceFirst('StateError: ', '')),
-          backgroundColor: AppColors.error,
+          backgroundColor: AppColors.errorStrong,
         ),
       );
     }
@@ -86,13 +86,9 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'Upload Pet Photo',
-                style: TextStyle(
-                  fontFamily: 'Quicksand',
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 16),
               ListTile(
@@ -162,7 +158,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Welcome to the family, ${pet.name}! 🐾'),
-          backgroundColor: AppColors.success,
+          backgroundColor: AppColors.successStrong,
         ),
       );
       context.pop();
@@ -170,7 +166,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(error),
-          backgroundColor: AppColors.error,
+          backgroundColor: AppColors.errorStrong,
         ),
       );
     }
@@ -178,6 +174,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Add New Pet'),
@@ -185,7 +182,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
           children: [
             // Welcome Banner
             Container(
@@ -194,7 +191,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                 color: AppColors.surfacePeach,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Row(
+              child: Row(
                 children: [
                   Expanded(
                     child: Column(
@@ -202,18 +199,12 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                       children: [
                         Text(
                           'Welcome your fur baby! 🐾',
-                          style: TextStyle(
-                            fontFamily: 'Quicksand',
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.onSurface,
-                          ),
+                          style: theme.textTheme.headlineSmall,
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
                           'Fill in the essentials to start their journey.',
-                          style: TextStyle(
-                            fontSize: 13,
+                          style: theme.textTheme.bodyMedium?.copyWith(
                             color: AppColors.secondary,
                           ),
                         ),
@@ -259,14 +250,9 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Upload Pet Photo',
-                    style: TextStyle(
-                      fontFamily: 'Quicksand',
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.onSurface,
-                    ),
+                    style: theme.textTheme.titleSmall,
                   ),
                   const Text(
                     'Tap camera icon to pick photo',
@@ -281,28 +267,14 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: AppColors.surfaceCard,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x146B3A43),
-                    blurRadius: 16,
-                    offset: Offset(0, 4),
-                  ),
-                ],
+                borderRadius: BorderRadius.circular(AppRadii.panel),
+                boxShadow: AppShadows.compact,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Name
-                  const Text(
-                    "Pet's Name *",
-                    style: TextStyle(
-                      fontFamily: 'Quicksand',
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.onSurface,
-                    ),
-                  ),
+                  Text("Pet's Name *", style: theme.textTheme.titleSmall),
                   const SizedBox(height: 6),
                   TextFormField(
                     controller: _nameController,
@@ -319,15 +291,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                   ),
                   const SizedBox(height: 16),
                   // Species
-                  const Text(
-                    'Species *',
-                    style: TextStyle(
-                      fontFamily: 'Quicksand',
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.onSurface,
-                    ),
-                  ),
+                  Text('Species *', style: theme.textTheme.titleSmall),
                   const SizedBox(height: 8),
                   // The chips are Expanded to share the row width — that is
                   // only legal in a bounded Row, so this must NOT go in a
@@ -343,15 +307,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                   ),
                   const SizedBox(height: 16),
                   // Breed
-                  const Text(
-                    'Breed or Mix',
-                    style: TextStyle(
-                      fontFamily: 'Quicksand',
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.onSurface,
-                    ),
-                  ),
+                  Text('Breed or Mix', style: theme.textTheme.titleSmall),
                   const SizedBox(height: 6),
                   TextFormField(
                     controller: _breedController,
@@ -362,15 +318,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                   ),
                   const SizedBox(height: 16),
                   // Gender
-                  const Text(
-                    'Gender *',
-                    style: TextStyle(
-                      fontFamily: 'Quicksand',
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.onSurface,
-                    ),
-                  ),
+                  Text('Gender *', style: theme.textTheme.titleSmall),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -383,15 +331,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                   ),
                   const SizedBox(height: 16),
                   // Date of birth / Age
-                  const Text(
-                    'Date of Birth / Age',
-                    style: TextStyle(
-                      fontFamily: 'Quicksand',
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.onSurface,
-                    ),
-                  ),
+                  Text('Date of Birth / Age', style: theme.textTheme.titleSmall),
                   const SizedBox(height: 6),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
@@ -400,7 +340,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                         ChoiceChip(
                           label: const Text('Exact Date'),
                           selected: _dobType == 'exact',
-                          selectedColor: AppColors.primary,
+                          selectedColor: AppColors.primaryStrong,
                           labelStyle: TextStyle(
                             color: _dobType == 'exact' ? Colors.white : AppColors.onSurface,
                             fontWeight: FontWeight.bold,
@@ -411,7 +351,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                         ChoiceChip(
                           label: const Text('Estimated Age'),
                           selected: _dobType == 'estimated',
-                          selectedColor: AppColors.primary,
+                          selectedColor: AppColors.primaryStrong,
                           labelStyle: TextStyle(
                             color: _dobType == 'estimated' ? Colors.white : AppColors.onSurface,
                             fontWeight: FontWeight.bold,
@@ -422,7 +362,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                         ChoiceChip(
                           label: const Text('Unknown'),
                           selected: _dobType == 'unknown',
-                          selectedColor: AppColors.primary,
+                          selectedColor: AppColors.primaryStrong,
                           labelStyle: TextStyle(
                             color: _dobType == 'unknown' ? Colors.white : AppColors.onSurface,
                             fontWeight: FontWeight.bold,
@@ -505,27 +445,13 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: AppColors.surfaceCard,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x146B3A43),
-                    blurRadius: 16,
-                    offset: Offset(0, 4),
-                  ),
-                ],
+                borderRadius: BorderRadius.circular(AppRadii.panel),
+                boxShadow: AppShadows.compact,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Care & Medical Notes',
-                    style: TextStyle(
-                      fontFamily: 'Quicksand',
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.onSurface,
-                    ),
-                  ),
+                  Text('Care & Medical Notes', style: theme.textTheme.titleSmall),
                   const SizedBox(height: 6),
                   TextFormField(
                     controller: _notesController,
@@ -543,12 +469,6 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
             SizedBox(
               height: 52,
               child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  shape: const StadiumBorder(),
-                  elevation: 4,
-                ),
                 icon: _isSaving
                     ? const SizedBox(
                         width: 20,
@@ -583,23 +503,28 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
   Widget _buildSpeciesChip(String value, String label) {
     final isSelected = _selectedSpecies == value;
     return Expanded(
-      child: InkWell(
-        onTap: () => setState(() => _selectedSpecies = value),
-        borderRadius: BorderRadius.circular(16),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.primary : AppColors.surfacePeach,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 13,
-              color: isSelected ? Colors.white : AppColors.onSurface,
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: label,
+        child: InkWell(
+          onTap: () => setState(() => _selectedSpecies = value),
+          borderRadius: BorderRadius.circular(16),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            decoration: BoxDecoration(
+              color: isSelected ? AppColors.primaryStrong : AppColors.surfacePeach,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+                color: isSelected ? Colors.white : AppColors.onSurface,
+              ),
             ),
           ),
         ),
@@ -610,23 +535,28 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
   Widget _buildGenderChip(String value, String label) {
     final isSelected = _selectedGender == value;
     return Expanded(
-      child: InkWell(
-        onTap: () => setState(() => _selectedGender = value),
-        borderRadius: BorderRadius.circular(16),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.secondary : AppColors.surfacePeach,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
-              color: isSelected ? Colors.white : AppColors.onSurface,
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: label,
+        child: InkWell(
+          onTap: () => setState(() => _selectedGender = value),
+          borderRadius: BorderRadius.circular(16),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            decoration: BoxDecoration(
+              color: isSelected ? AppColors.secondary : AppColors.surfacePeach,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+                color: isSelected ? Colors.white : AppColors.onSurface,
+              ),
             ),
           ),
         ),

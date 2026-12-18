@@ -100,4 +100,35 @@ void main() {
         '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
     expect(find.textContaining(expected), findsOneWidget);
   });
+
+  testWidgets('pending pill reads Past due only when dueAt is in the past',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: Column(
+          children: [
+            StatusPill(status: OccurrenceStatus.pending),
+            StatusPill(
+                status: OccurrenceStatus.pending, dueAt: null),
+          ],
+        ),
+      ),
+    ));
+    expect(find.text('Upcoming'), findsNWidgets(2));
+
+    final past = DateTime.now().subtract(const Duration(hours: 1));
+    final future = DateTime.now().add(const Duration(hours: 1));
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Column(
+          children: [
+            StatusPill(status: OccurrenceStatus.pending, dueAt: past),
+            StatusPill(status: OccurrenceStatus.pending, dueAt: future),
+          ],
+        ),
+      ),
+    ));
+    expect(find.text('Past due'), findsOneWidget);
+    expect(find.text('Upcoming'), findsOneWidget);
+  });
 }

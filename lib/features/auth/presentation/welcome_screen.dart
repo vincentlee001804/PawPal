@@ -116,30 +116,42 @@ class WelcomeScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => context.push(SignUpScreen.path),
-                  icon: const Icon(Icons.pets),
-                  label: const Text('Get Started Free'),
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceCard,
+                  borderRadius: BorderRadius.circular(AppRadii.panel),
+                  boxShadow: AppShadows.card,
                 ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () => context.push(SignInScreen.path),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.tertiary,
-                    foregroundColor: AppColors.secondary,
-                  ),
-                  child: const Text('I already have an account'),
+                child: Column(
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () => context.push(SignUpScreen.path),
+                        icon: const Icon(Icons.pets),
+                        label: const Text('Get Started Free'),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: () => context.push(SignInScreen.path),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.tertiary,
+                          foregroundColor: AppColors.secondary,
+                        ),
+                        child: const Text('I already have an account'),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    TextButton(
+                      onPressed: () => context.push(PasswordRecoveryScreen.path),
+                      child: const Text('Forgot password?'),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => context.push(PasswordRecoveryScreen.path),
-                child: const Text('Forgot password?'),
               ),
               const SizedBox(height: 8),
             ],

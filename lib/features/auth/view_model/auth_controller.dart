@@ -77,6 +77,16 @@ class AuthController extends AsyncNotifier<void> {
   Future<void> sendPasswordReset(String email) =>
       _run(() => _repo.sendPasswordReset(email));
 
+  /// FR-AUTH-07: returns null on success, or a friendly error message.
+  Future<String?> updateDisplayName(String displayName) async {
+    try {
+      await _repo.updateDisplayName(displayName);
+      return null;
+    } catch (e) {
+      return friendlyAuthError(e);
+    }
+  }
+
   Future<void> signInWithGoogle() =>
       _run(() => _repo.signInWithGoogle(), resetData: true);
 

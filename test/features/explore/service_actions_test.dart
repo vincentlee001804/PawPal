@@ -100,24 +100,43 @@ void main() {
     });
   });
 
-  testWidgets('actions row renders exactly the available actions',
-      (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: ServiceContactActions(
-          service: service(
-            phone: '082-555010',
-            websiteUrl: 'https://a.example',
+  for (final scale in [1.0, 1.3]) {
+    testWidgets('4 actions stay on a single row at ${scale}x text',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 700);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          child: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(20),
+              child: ServiceContactActions(
+                service: service(
+                  phone: '082-555010',
+                  whatsapp: '012-5550110',
+                  websiteUrl: 'https://a.example',
+                ),
+              ),
+            ),
           ),
         ),
-      ),
-    ));
-    await tester.pumpAndSettle();
+      ));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Call'), findsOneWidget);
-    expect(find.text('Directions'), findsOneWidget);
-    expect(find.text('Website'), findsOneWidget);
-    expect(find.text('WhatsApp'), findsNothing);
-    expect(find.text('Social'), findsNothing);
-  });
+      expect(tester.takeException(), isNull);
+      expect(find.text('Call'), findsOneWidget);
+      expect(find.text('WhatsApp'), findsOneWidget);
+      expect(find.text('Website'), findsOneWidget);
+      expect(find.text('Directions'), findsOneWidget);
+      expect(find.text('Social'), findsNothing);
+
+      final callTop = tester.getTopLeft(find.text('Call')).dy;
+      expect(tester.getTopLeft(find.text('WhatsApp')).dy, callTop);
+      expect(tester.getTopLeft(find.text('Website')).dy, callTop);
+      expect(tester.getTopLeft(find.text('Directions')).dy, callTop);
+    });
+  }
 }

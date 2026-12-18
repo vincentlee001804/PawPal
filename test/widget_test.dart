@@ -7,6 +7,7 @@ import 'package:pawpal/features/records/data/records_repository.dart';
 import 'package:pawpal/features/records/domain/record_models.dart';
 import 'package:pawpal/features/schedule/data/schedule_repository.dart';
 import 'package:pawpal/features/schedule/domain/care_activity.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _CountingScheduleRepository extends ScheduleRepository {
   _CountingScheduleRepository() : super.dummy();
@@ -42,6 +43,7 @@ class _EmptyRecordsRepository extends RecordsRepository {
 void main() {
   testWidgets('App boots in dev mode onto the shell with the 4-tab navigation',
       (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
     // No --dart-define in tests → dev mode: no auth gate, no backend needed.
     // connectivity_plus has no plugin in tests, so feed a fake online state.
     await tester.pumpWidget(ProviderScope(
@@ -54,13 +56,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsWidgets);
-    expect(find.text('Scheduler'), findsOneWidget);
-    expect(find.text('Services'), findsOneWidget);
+    expect(find.text('Schedule'), findsOneWidget);
+    expect(find.text('Service'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
   });
 
-  testWidgets('tapping the Scheduler tab refreshes its data (FR-OFF-06)',
+  testWidgets('tapping the Schedule tab refreshes its data (FR-OFF-06)',
       (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
     final counting = _CountingScheduleRepository();
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -79,7 +82,7 @@ void main() {
     // causing a fresh fetch without a manual pull-to-refresh.
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Scheduler'));
+    await tester.tap(find.text('Schedule'));
     await tester.pumpAndSettle();
 
     expect(counting.fetchCount, greaterThan(initialFetches));
