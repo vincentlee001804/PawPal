@@ -57,7 +57,11 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
     _medication = TextEditingController(text: a?.medicationName ?? '');
     _notes = TextEditingController(text: a?.notes ?? '');
     _type = a?.type ?? CareActivityType.feeding;
-    _startsAt = a?.startsAt ?? DateTime.now().add(const Duration(hours: 1));
+    // .toLocal(): startsAt may be UTC-flagged when editing (parsed from
+    // the API response); the pickers and labels must work in local time
+    // (a real-device bug: edits showed shifted hours on non-UTC devices).
+    _startsAt = (a?.startsAt ?? DateTime.now().add(const Duration(hours: 1)))
+        .toLocal();
     _recurrence = a?.recurrence ?? Recurrence.none;
     _reminder = a?.reminderMinutes ?? ReminderMinutes.atTime;
     if (a != null) _petIds.add(a.petId);
