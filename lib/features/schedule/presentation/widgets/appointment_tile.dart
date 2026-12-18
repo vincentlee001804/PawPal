@@ -67,7 +67,9 @@ class AppointmentTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+      // Horizontal insets come from the screen (PawPalScaffold 20) —
+      // same alignment fix as OccurrenceTile.
+      margin: const EdgeInsets.symmetric(vertical: 5),
       child: ListTile(
         onTap: onTap,
         leading: const CircleAvatar(

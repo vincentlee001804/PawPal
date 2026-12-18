@@ -120,7 +120,10 @@ class OccurrenceTile extends ConsumerWidget {
     ].join(' · ');
 
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+      // Horizontal insets come from the screen (PawPalScaffold 20) — a
+      // second margin here left the card floating narrower than the
+      // headers it sits under (owner-flagged).
+      margin: const EdgeInsets.symmetric(vertical: 5),
       child: ListTile(
         onTap: onTap,
         leading: CircleAvatar(
@@ -132,7 +135,10 @@ class OccurrenceTile extends ConsumerWidget {
             style: theme.textTheme.titleSmall,
             maxLines: 2,
             overflow: TextOverflow.ellipsis),
-        subtitle: Text(subtitle, style: theme.textTheme.bodySmall),
+        subtitle: Text(subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall),
         trailing: StatusPill(status: occurrence.status),
       ),
     );
