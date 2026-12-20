@@ -25,28 +25,28 @@ class AppointmentStatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, fg, icon) = switch (status) {
       AppointmentStatus.upcoming => (
-        AppColors.tertiary,
-        AppColors.secondary,
+        context.appColors.tertiary,
+        context.appColors.secondary,
         Icons.schedule,
       ),
       AppointmentStatus.confirmed => (
-        AppColors.successContainer,
-        AppColors.successStrong,
+        context.appColors.successContainer,
+        context.appColors.successStrong,
         Icons.check_circle_outline,
       ),
       AppointmentStatus.completed => (
-        AppColors.successContainer,
-        AppColors.successStrong,
+        context.appColors.successContainer,
+        context.appColors.successStrong,
         Icons.check_circle,
       ),
       AppointmentStatus.cancelled => (
-        AppColors.errorContainer,
-        AppColors.errorStrong,
+        context.appColors.errorContainer,
+        context.appColors.errorStrong,
         Icons.cancel_outlined,
       ),
       AppointmentStatus.missed => (
-        AppColors.warningContainer,
-        AppColors.warningStrong,
+        context.appColors.warningContainer,
+        context.appColors.warningStrong,
         Icons.error_outline,
       ),
     };
@@ -88,9 +88,9 @@ class AppointmentTile extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 6),
         decoration: BoxDecoration(
-          color: AppColors.surfaceCard,
+          color: context.appColors.surfaceCard,
           borderRadius: BorderRadius.circular(AppRadii.panel),
-          boxShadow: AppShadows.compact,
+          boxShadow: context.appColors.shadowCompact,
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(AppRadii.panel),
@@ -107,12 +107,12 @@ class AppointmentTile extends StatelessWidget {
                     Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        const CircleAvatar(
+                        CircleAvatar(
                           radius: 20,
-                          backgroundColor: AppColors.surfacePeach,
+                          backgroundColor: context.appColors.surfacePeach,
                           child: Icon(
                             Icons.medical_services_outlined,
-                            color: AppColors.secondary,
+                            color: context.appColors.secondary,
                             size: 20,
                           ),
                         ),
@@ -147,7 +147,7 @@ class AppointmentTile extends StatelessWidget {
                             '${_timeLabel(appointment)} · Vet appointment'
                             '${appointment.purpose != null ? '\n${appointment.purpose}' : ''}',
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: AppColors.outline,
+                              color: context.appColors.outline,
                             ),
                           ),
                         ],

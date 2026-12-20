@@ -238,13 +238,13 @@ class PawPalShell extends ConsumerWidget {
         ],
       ),
       bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppColors.surfaceCard,
+        decoration: BoxDecoration(
+          color: context.appColors.surfaceCard,
           boxShadow: [
             BoxShadow(
-              color: Color(0x146B3A43),
+              color: context.appColors.outlineVariant.withValues(alpha: 0.35),
               blurRadius: 16,
-              offset: Offset(0, -4),
+              offset: const Offset(0, -4),
             ),
           ],
         ),
@@ -268,7 +268,7 @@ class PawPalShell extends ConsumerWidget {
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           decoration: BoxDecoration(
                             color: current == i
-                                ? AppColors.tertiary
+                                ? context.appColors.tertiary
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(9999),
                           ),
@@ -281,8 +281,8 @@ class PawPalShell extends ConsumerWidget {
                                     : tabs[i].icon,
                                 size: 22,
                                 color: current == i
-                                    ? AppColors.secondary
-                                    : AppColors.outline,
+                                    ? Theme.of(context).colorScheme.onSurface
+                                    : context.appColors.outline,
                               ),
                               const SizedBox(height: 2),
                               Text(
@@ -292,8 +292,10 @@ class PawPalShell extends ConsumerWidget {
                                 style: Theme.of(context).textTheme.labelMedium
                                     ?.copyWith(
                                       color: current == i
-                                          ? AppColors.secondary
-                                          : AppColors.outline,
+                                          ? Theme.of(context)
+                                              .colorScheme
+                                              .onSurface
+                                          : context.appColors.outline,
                                     ),
                               ),
                             ],

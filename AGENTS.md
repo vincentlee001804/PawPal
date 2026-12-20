@@ -29,6 +29,7 @@ Design & UI documentation (separate roles — do not merge):
 | Maps | `flutter_map` + OpenStreetMap with a tile provider whose terms permit this use (Google Maps is out of scope) |
 | Notifications | `flutter_local_notifications` (local only; FCM/push is out of scope) |
 | Connectivity | `connectivity_plus` plus real network-error handling |
+| Theming | Light + dark `ThemeData` built from one token set (`AppColors`/`AppDarkColors` → `AppThemeColors` ThemeExtension, read via `context.appColors`); theme mode (system/light/dark) is a device-scoped preference persisted with `shared_preferences` (`lib/core/theme/theme_controller.dart`) — it survives logout and is never cleared with account data |
 | Web admin panel | React + Material UI, responsive sidebar/collapsible navigation |
 | Language | English only in MVP |
 
@@ -39,7 +40,7 @@ Design & UI documentation (separate roles — do not merge):
 3. **Hardware-limitations constraint** (assigned project constraint): compress images before upload, use thumbnails/progressive loading/pagination for long lists, avoid unnecessary animations and background work, no continuous GPS tracking, and load map resources only when the Explore map opens.
 4. **Offline behaviour is read-only.** Create/edit/delete require internet. Cached data expires after 7 days, is account-scoped (never visible to another account after logout), and is cleared on account deletion. When connectivity returns, refresh relevant data automatically and support pull-to-refresh.
 5. **The six compulsory CSS3344 features must all be demonstrable**: secure authentication; MVVM/BLoC reactive dashboard; location-aware feature; interactive data submission with camera/gallery upload; local offline caching (SQLite); asynchronous notifications. See SRS Section 13 for traceability.
-6. **Stay inside MVP scope.** Do not build: Pet Journal, ratings/reviews, provider accounts or portal, online booking, FCM push, Google Maps, mandatory OCR (OCR is optional only), offline write/sync, iOS, multilingual UI, payments, AI diagnosis/treatment, telemedicine, wearables. See SRS Appendix B.
+6. **Stay inside MVP scope.** Do not build: Pet Journal, ratings/reviews, provider accounts or portal, online booking, FCM push, Google Maps, mandatory OCR (OCR is optional only), offline write/sync, iOS, multilingual UI, payments, AI diagnosis/treatment, telemedicine, wearables. See SRS Appendix B. (Dark mode was approved as an SRS amendment and ships in-app — Profile → Appearance.)
 7. **Admin accounts are created/activated/deactivated only by the development team through Supabase** — there is no public or in-panel admin registration. Google sign-in alone never grants admin privileges.
 8. **Deletion cascades are required**: deleting a pet removes its schedules, reminders, records, attachments and photos; deleting an account removes all associated data and local cache, including Storage cleanup.
 9. **Retention limits**: mobile notification history 30 days; admin notification history 7 days; SQLite cache 7 days.

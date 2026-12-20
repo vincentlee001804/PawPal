@@ -22,7 +22,7 @@ class ServiceContactActions extends StatelessWidget {
       children: [
         Divider(
           height: 1,
-          color: AppColors.outlineVariant.withValues(alpha: 0.6),
+          color: context.appColors.outlineVariant.withValues(alpha: 0.6),
         ),
         const SizedBox(height: 10),
         Row(
@@ -73,7 +73,7 @@ class _ActionButton extends StatelessWidget {
       button: true,
       label: action.label,
       child: Material(
-        color: isDirections ? AppColors.tertiary : AppColors.surfacePeach.withValues(alpha: 0.55),
+        color: isDirections ? context.appColors.tertiary : context.appColors.surfacePeach.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: onTap,
@@ -84,7 +84,7 @@ class _ActionButton extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isDirections ? AppColors.tertiary : AppColors.surfacePeach,
+                color: isDirections ? context.appColors.tertiary : context.appColors.surfacePeach,
               ),
             ),
             child: Column(
@@ -93,7 +93,7 @@ class _ActionButton extends StatelessWidget {
                 Icon(
                   ServiceContactActions._icon(action),
                   size: 19,
-                  color: AppColors.secondary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
                 const SizedBox(height: 3),
                 Text(
@@ -101,7 +101,7 @@ class _ActionButton extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: AppColors.secondary,
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
                       ),
                 ),

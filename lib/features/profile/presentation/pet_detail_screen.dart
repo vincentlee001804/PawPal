@@ -70,8 +70,8 @@ class _PetDetailScreenState extends ConsumerState<PetDetailScreen> {
             Container(
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppColors.tertiary, AppColors.surfacePeach],
+                gradient: LinearGradient(
+                  colors: [context.appColors.tertiary, context.appColors.surfacePeach],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 ),
@@ -87,15 +87,19 @@ class _PetDetailScreenState extends ConsumerState<PetDetailScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.9),
+                        // surfaceContainerLowest = white in light, dark plum
+                        // in dark — a readable pill on the gradient in both.
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerLowest,
                         borderRadius: BorderRadius.circular(9999),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.pets,
-                            color: AppColors.primary,
+                            color: context.appColors.primary,
                             size: 14,
                           ),
                           const SizedBox(width: 4),
@@ -125,7 +129,7 @@ class _PetDetailScreenState extends ConsumerState<PetDetailScreen> {
                     Text(
                       pet.breed!,
                       style: text.bodyMedium?.copyWith(
-                        color: AppColors.secondary,
+                        color: context.appColors.secondary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -139,10 +143,11 @@ class _PetDetailScreenState extends ConsumerState<PetDetailScreen> {
                 showSelectedIcon: false,
                 style: SegmentedButton.styleFrom(
                   minimumSize: const Size(48, 46),
-                  backgroundColor: AppColors.surfacePeach,
-                  foregroundColor: AppColors.onSurface,
-                  selectedBackgroundColor: AppColors.primaryStrong,
-                  selectedForegroundColor: Colors.white,
+                  backgroundColor: context.appColors.surfacePeach,
+                  foregroundColor: context.appColors.onSurface,
+                  selectedBackgroundColor: context.appColors.primaryStrong,
+                  selectedForegroundColor:
+                      Theme.of(context).colorScheme.onPrimary,
                   side: BorderSide.none,
                   shape: const StadiumBorder(),
                 ),
@@ -170,7 +175,7 @@ class _PetDetailScreenState extends ConsumerState<PetDetailScreen> {
                   Expanded(
                     child: _VitalPill(
                       icon: Icons.cake,
-                      iconColor: AppColors.secondary,
+                      iconColor: context.appColors.secondary,
                       label: 'Age',
                       value: pet.formattedAge,
                     ),
@@ -183,7 +188,7 @@ class _PetDetailScreenState extends ConsumerState<PetDetailScreen> {
                         'male' => Icons.male,
                         _ => Icons.help_outline,
                       },
-                      iconColor: AppColors.primary,
+                      iconColor: context.appColors.primary,
                       label: 'Gender',
                       value: pet.gender,
                     ),
@@ -230,7 +235,7 @@ class _PetDetailScreenState extends ConsumerState<PetDetailScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.surfacePeach,
+                    color: context.appColors.surfacePeach,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Column(
@@ -238,16 +243,16 @@ class _PetDetailScreenState extends ConsumerState<PetDetailScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.notes,
                             size: 16,
-                            color: AppColors.secondary,
+                            color: context.appColors.secondary,
                           ),
                           const SizedBox(width: 6),
                           Text(
                             'Care & Medical Notes',
                             style: text.labelMedium?.copyWith(
-                              color: AppColors.secondary,
+                              color: context.appColors.secondary,
                             ),
                           ),
                         ],
@@ -304,7 +309,7 @@ class _VitalPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
       decoration: BoxDecoration(
-        color: AppColors.surfacePeach,
+        color: context.appColors.surfacePeach,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -316,7 +321,7 @@ class _VitalPill extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 label,
-                style: text.bodySmall?.copyWith(color: AppColors.outline),
+                style: text.bodySmall?.copyWith(color: context.appColors.outline),
               ),
             ],
           ),
@@ -345,12 +350,12 @@ class _InfoRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.surfacePeach.withValues(alpha: 0.5),
+        color: context.appColors.surfacePeach.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: AppColors.outline),
+          Icon(icon, size: 18, color: context.appColors.outline),
           const SizedBox(width: 8),
           Expanded(child: Text(label, style: text.bodyMedium)),
           const SizedBox(width: 8),

@@ -49,9 +49,9 @@ class MonthCalendar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceCard,
+        color: context.appColors.surfaceCard,
         borderRadius: BorderRadius.circular(AppRadii.panel),
-        boxShadow: AppShadows.card,
+        boxShadow: context.appColors.shadowCard,
       ),
       child: Column(
         children: [
@@ -86,7 +86,7 @@ class MonthCalendar extends StatelessWidget {
                   child: Center(
                     child: Text(d,
                         style: theme.textTheme.labelSmall
-                            ?.copyWith(color: AppColors.outline)),
+                            ?.copyWith(color: context.appColors.outline)),
                   ),
                 ),
             ],
@@ -113,7 +113,7 @@ class MonthCalendar extends StatelessWidget {
                               gridStart.add(Duration(days: row * 7 + col)))] ??
                           (markedDayKeys.contains(dayKey(
                                   gridStart.add(Duration(days: row * 7 + col))))
-                              ? const [AppColors.primary]
+                              ? [context.appColors.primary]
                               : const []),
                       onTap: onSelectDay,
                     ),
@@ -166,9 +166,9 @@ class _DayCell extends StatelessWidget {
                 height: 36,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: selected ? AppColors.primaryStrong : Colors.transparent,
+                  color: selected ? context.appColors.primaryStrong : Colors.transparent,
                   border: isToday && !selected
-                      ? Border.all(color: AppColors.secondary, width: 1.5)
+                      ? Border.all(color: context.appColors.secondary, width: 1.5)
                       : null,
                 ),
                 alignment: Alignment.center,
@@ -176,10 +176,10 @@ class _DayCell extends StatelessWidget {
                   '${date.day}',
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         color: !inMonth
-                            ? AppColors.outlineVariant
+                            ? context.appColors.outlineVariant
                             : selected
-                                ? Colors.white
-                                : AppColors.onSurface,
+                                ? Theme.of(context).colorScheme.onPrimary
+                                : context.appColors.onSurface,
                       ),
                 ),
               ),

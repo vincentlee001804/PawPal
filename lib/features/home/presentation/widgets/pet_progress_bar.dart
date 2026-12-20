@@ -46,7 +46,7 @@ class PetProgressBar extends StatelessWidget {
                       height: 10,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(9999),
-                        child: const ColoredBox(color: AppColors.surfacePeach),
+                        child: ColoredBox(color: context.appColors.surfacePeach),
                       ),
                     ),
                     Positioned(
@@ -57,11 +57,14 @@ class PetProgressBar extends StatelessWidget {
                       height: 10,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(9999),
-                        child: const DecoratedBox(
+                        child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: AppColors.primary,
+                            color: context.appColors.primary,
                             gradient: LinearGradient(
-                              colors: [AppColors.primary, Color(0xFFF09A7C)],
+                              colors: [
+                                context.appColors.primary,
+                                context.appColors.primary.withValues(alpha: 0.65),
+                              ],
                             ),
                           ),
                         ),
@@ -75,9 +78,9 @@ class PetProgressBar extends StatelessWidget {
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: AppColors.surfaceCard,
-                          border: Border.all(color: AppColors.primary, width: 1.5),
-                          boxShadow: AppShadows.compact,
+                          color: context.appColors.surfaceCard,
+                          border: Border.all(color: context.appColors.primary, width: 1.5),
+                          boxShadow: context.appColors.shadowCompact,
                         ),
                         child: Center(
                           child: Text(emoji, style: const TextStyle(fontSize: 16)),

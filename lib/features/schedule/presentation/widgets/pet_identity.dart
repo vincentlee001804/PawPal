@@ -19,16 +19,16 @@ class PetIdentityBadge extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.surfaceCard,
-        border: Border.all(color: AppColors.surfaceCard, width: 2),
-        boxShadow: AppShadows.compact,
+        color: context.appColors.surfaceCard,
+        border: Border.all(color: context.appColors.surfaceCard, width: 2),
+        boxShadow: context.appColors.shadowCompact,
       ),
       child: ClipOval(
         child: SizedBox(
           width: size - 4,
           height: size - 4,
           child: ColoredBox(
-            color: AppColors.surfacePeach,
+            color: context.appColors.surfacePeach,
             child: PetPhotoImage(
               photoPath: pet.photoPath,
               fallbackSpecies: pet.species,

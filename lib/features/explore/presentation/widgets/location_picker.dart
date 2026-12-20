@@ -21,7 +21,7 @@ class LocationPill extends ConsumerWidget {
     };
 
     return Material(
-      color: AppColors.surfacePeach,
+      color: context.appColors.surfacePeach,
       borderRadius: BorderRadius.circular(9999),
       child: InkWell(
         onTap: () => _showPicker(context, ref),
@@ -31,7 +31,7 @@ class LocationPill extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(9999),
-            border: Border.all(color: AppColors.tertiary, width: 1.5),
+            border: Border.all(color: context.appColors.tertiary, width: 1.5),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -39,7 +39,7 @@ class LocationPill extends ConsumerWidget {
               Icon(
                 location is LocationGps ? Icons.my_location : Icons.place,
                 size: 18,
-                color: AppColors.secondary,
+                color: context.appColors.secondary,
               ),
               const SizedBox(width: 6),
               ConstrainedBox(
@@ -49,7 +49,7 @@ class LocationPill extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: AppColors.onSurface,
+                        color: context.appColors.onSurface,
                       ),
                 ),
               ),
@@ -71,9 +71,9 @@ class LocationPill extends ConsumerWidget {
           children: [
             const SizedBox(height: 8),
             ListTile(
-              leading: const CircleAvatar(
-                backgroundColor: AppColors.surfacePeach,
-                child: Icon(Icons.my_location, color: AppColors.primary),
+              leading: CircleAvatar(
+                backgroundColor: context.appColors.surfacePeach,
+                child: Icon(Icons.my_location, color: context.appColors.primary),
               ),
               title: const Text('Use my current location'),
               subtitle: const Text('Used just this once — PawPal never '

@@ -41,7 +41,7 @@ class PetSwitcher extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 8),
                 child: _PetOption(
                   pet: pets[i],
-                  accentColor: AppColors.petAccent(i),
+                  accentColor: context.appColors.petAccent(i),
                   selected: selectedPetId == pets[i].id,
                   onTap: () =>
                       onSelect(selectedPetId == pets[i].id ? null : pets[i].id),
@@ -51,7 +51,7 @@ class PetSwitcher extends StatelessWidget {
               Center(
                 child: Text(
                   'Add a pet from the Profile tab to get started.',
-                  style: text.bodyMedium?.copyWith(color: AppColors.outline),
+                  style: text.bodyMedium?.copyWith(color: context.appColors.outline),
                 ),
               ),
           ],
@@ -70,7 +70,7 @@ class _AllPetsChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? AppColors.primaryStrong : AppColors.surfaceCard,
+      color: selected ? context.appColors.primaryStrong : context.appColors.surfaceCard,
       borderRadius: BorderRadius.circular(9999),
       child: InkWell(
         onTap: onTap,
@@ -80,7 +80,7 @@ class _AllPetsChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(9999),
             border: Border.all(
-              color: selected ? AppColors.primaryStrong : AppColors.tertiary,
+              color: selected ? context.appColors.primaryStrong : context.appColors.tertiary,
               width: 1.5,
             ),
           ),
@@ -90,13 +90,17 @@ class _AllPetsChip extends StatelessWidget {
               Icon(
                 Icons.pets,
                 size: 18,
-                color: selected ? Colors.white : AppColors.secondary,
+                color: selected
+                    ? Theme.of(context).colorScheme.onPrimary
+                    : context.appColors.secondary,
               ),
               const SizedBox(width: 6),
               Text(
                 'All Pets',
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: selected ? Colors.white : AppColors.onSurface,
+                  color: selected
+                      ? Theme.of(context).colorScheme.onPrimary
+                      : context.appColors.onSurface,
                 ),
               ),
             ],
@@ -127,7 +131,7 @@ class _PetOption extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(1) <= 1.15 &&
         pet.breed?.isNotEmpty == true;
     return Material(
-      color: selected ? AppColors.primaryStrong : AppColors.surfaceCard,
+      color: selected ? context.appColors.primaryStrong : context.appColors.surfaceCard,
       borderRadius: BorderRadius.circular(9999),
       child: InkWell(
         onTap: onTap,
@@ -137,7 +141,7 @@ class _PetOption extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(9999),
             border: Border.all(
-              color: selected ? AppColors.primaryStrong : AppColors.tertiary,
+              color: selected ? context.appColors.primaryStrong : context.appColors.tertiary,
               width: 1.5,
             ),
           ),
@@ -146,7 +150,7 @@ class _PetOption extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 18,
-                backgroundColor: AppColors.surfacePeach,
+                backgroundColor: context.appColors.surfacePeach,
                 child: ClipOval(
                   child: SizedBox(
                     width: 36,
@@ -176,8 +180,8 @@ class _PetOption extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: text.labelLarge?.copyWith(
                               color: selected
-                                  ? Colors.white
-                                  : AppColors.onSurface,
+                                  ? Theme.of(context).colorScheme.onPrimary
+                                  : context.appColors.onSurface,
                               height: 1.2,
                             ),
                           ),
@@ -191,7 +195,13 @@ class _PetOption extends StatelessWidget {
                             shape: BoxShape.circle,
                             color: accentColor,
                             border: selected
-                                ? Border.all(color: Colors.white70, width: 1)
+                                ? Border.all(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onPrimary
+                                        .withValues(alpha: 0.7),
+                                    width: 1,
+                                  )
                                 : null,
                           ),
                         ),
@@ -203,7 +213,12 @@ class _PetOption extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: text.labelSmall?.copyWith(
-                          color: selected ? Colors.white70 : AppColors.outline,
+                          color: selected
+                              ? Theme.of(context)
+                                  .colorScheme
+                                  .onPrimary
+                                  .withValues(alpha: 0.8)
+                              : context.appColors.outline,
                           height: 1.2,
                         ),
                       ),
@@ -212,7 +227,11 @@ class _PetOption extends StatelessWidget {
               ),
               if (selected) ...[
                 const SizedBox(width: 6),
-                const Icon(Icons.check_circle, color: Colors.white, size: 16),
+                Icon(
+                  Icons.check_circle,
+                  color: Theme.of(context).colorScheme.onPrimary,
+                  size: 16,
+                ),
               ],
             ],
           ),

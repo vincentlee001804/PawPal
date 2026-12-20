@@ -56,10 +56,10 @@ class VaccinationCards extends ConsumerWidget {
                 margin: const EdgeInsets.symmetric(vertical: 6),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppRadii.panel),
-                  boxShadow: AppShadows.compact,
+                  boxShadow: context.appColors.shadowCompact,
                 ),
                 child: Material(
-                  color: AppColors.surfaceCard,
+                  color: context.appColors.surfaceCard,
                   borderRadius: BorderRadius.circular(AppRadii.panel),
                   clipBehavior: Clip.antiAlias,
                   child: ListTile(
@@ -67,12 +67,12 @@ class VaccinationCards extends ConsumerWidget {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadii.panel),
                     ),
-                    leading: const CircleAvatar(
+                    leading: CircleAvatar(
                       radius: 20,
-                      backgroundColor: AppColors.surfacePeach,
+                      backgroundColor: context.appColors.surfacePeach,
                       child: Icon(
                         Icons.vaccines,
-                        color: AppColors.secondary,
+                        color: context.appColors.secondary,
                         size: 20,
                       ),
                     ),
@@ -86,16 +86,16 @@ class VaccinationCards extends ConsumerWidget {
                         'Given ${_dateLabel(v.vaccinationDate)}'
                         '${v.nextVaccinationDate != null ? '\nNext: ${_dateLabel(v.nextVaccinationDate!)}' : ''}',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.outline,
+                          color: context.appColors.outline,
                         ),
                       ),
                     ),
                     isThreeLine: v.nextVaccinationDate != null,
                     trailing: v.reminderEnabled && v.nextVaccinationDate != null
-                        ? const Icon(
+                        ? Icon(
                             Icons.notifications_active_outlined,
                             size: 20,
-                            color: AppColors.primaryStrong,
+                            color: context.appColors.primaryStrong,
                           )
                         : null,
                     onTap: () =>

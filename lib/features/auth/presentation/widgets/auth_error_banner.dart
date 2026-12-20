@@ -15,15 +15,15 @@ class AuthErrorBanner extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.errorContainer,
+        color: context.appColors.errorContainer,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.errorStrong.withValues(alpha: 0.3)),
+        border: Border.all(color: context.appColors.errorStrong.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline,
-              size: 18, color: AppColors.errorStrong),
+          Icon(Icons.error_outline,
+              size: 18, color: context.appColors.onErrorContainer),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -31,7 +31,7 @@ class AuthErrorBanner extends StatelessWidget {
               style: Theme.of(context)
                   .textTheme
                   .bodyMedium
-                  ?.copyWith(color: AppColors.errorStrong),
+                  ?.copyWith(color: context.appColors.onErrorContainer),
             ),
           ),
         ],

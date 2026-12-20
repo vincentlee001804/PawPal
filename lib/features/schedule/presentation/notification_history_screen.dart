@@ -52,10 +52,10 @@ class NotificationHistoryScreen extends ConsumerWidget {
                           horizontal: 20, vertical: 6),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(AppRadii.panel),
-                        boxShadow: AppShadows.compact,
+                        boxShadow: context.appColors.shadowCompact,
                       ),
                       child: Material(
-                        color: AppColors.surfaceCard,
+                        color: context.appColors.surfaceCard,
                         borderRadius: BorderRadius.circular(AppRadii.panel),
                         clipBehavior: Clip.antiAlias,
                         child: ListTile(
@@ -63,11 +63,11 @@ class NotificationHistoryScreen extends ConsumerWidget {
                         shape: RoundedRectangleBorder(
                             borderRadius:
                                 BorderRadius.circular(AppRadii.panel)),
-                        leading: const CircleAvatar(
+                        leading: CircleAvatar(
                           radius: 20,
-                          backgroundColor: AppColors.surfacePeach,
+                          backgroundColor: context.appColors.surfacePeach,
                           child: Icon(Icons.notifications_outlined,
-                              color: AppColors.secondary, size: 20),
+                              color: context.appColors.secondary, size: 20),
                         ),
                         title: Text(entry.title,
                             style: theme.textTheme.titleMedium),
@@ -75,12 +75,12 @@ class NotificationHistoryScreen extends ConsumerWidget {
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(entry.message,
                               style: theme.textTheme.bodySmall
-                                  ?.copyWith(color: AppColors.outline)),
+                                  ?.copyWith(color: context.appColors.outline)),
                         ),
                         trailing: Text(
                           _timeAgo(entry.createdAt),
                           style: theme.textTheme.labelSmall
-                              ?.copyWith(color: AppColors.outline),
+                              ?.copyWith(color: context.appColors.outline),
                         ),
                         onTap: () => _openRelated(context, ref, entry),
                       ),

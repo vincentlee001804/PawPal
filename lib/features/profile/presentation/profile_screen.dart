@@ -26,19 +26,19 @@ class ProfileScreen extends ConsumerWidget {
     return PawPalScaffold(
       title: 'Profile',
       body: petsAsync.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
+        loading: () => Center(
+          child: CircularProgressIndicator(color: context.appColors.primary),
         ),
         error: (err, stack) => Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.error_outline, size: 48, color: AppColors.error),
+              Icon(Icons.error_outline, size: 48, color: context.appColors.error),
               const SizedBox(height: 12),
               Text(
                 'Could not load pets: $err',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.onSurface),
+                style: TextStyle(color: context.appColors.onSurface),
               ),
               const SizedBox(height: 16),
               ElevatedButton(
@@ -50,7 +50,7 @@ class ProfileScreen extends ConsumerWidget {
         ),
         data: (pets) {
           return RefreshIndicator(
-            color: AppColors.primary,
+            color: context.appColors.primary,
             onRefresh: () async => ref.invalidate(petsListProvider),
             child: ListView(
               // Bottom room so the last card/buttons clear the bottom
@@ -85,7 +85,7 @@ class ProfileScreen extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.pets, color: AppColors.primary, size: 20),
+                Icon(Icons.pets, color: context.appColors.primary, size: 20),
                 const SizedBox(width: 8),
                 Text(
                   'My Furry Family',
@@ -96,13 +96,13 @@ class ProfileScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: AppColors.surfacePeach,
+                color: context.appColors.surfacePeach,
                 borderRadius: BorderRadius.circular(9999),
               ),
               child: Text(
                 '${pets.length} Registered',
                 style: Theme.of(context).textTheme.labelMedium
-                    ?.copyWith(color: AppColors.secondary),
+                    ?.copyWith(color: context.appColors.secondary),
               ),
             ),
           ],
@@ -133,21 +133,21 @@ class ProfileScreen extends ConsumerWidget {
         onTap: () => context.push(AddPetScreen.path),
         borderRadius: BorderRadius.circular(AppRadii.cardCompact),
         child: DashedBorder(
-          color: AppColors.outlineVariant,
+          color: context.appColors.outlineVariant,
           radius: AppRadii.cardCompact,
           child: Container(
             constraints: const BoxConstraints(minHeight: 64),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
-              color: AppColors.surfaceCard.withValues(alpha: 0.55),
+              color: context.appColors.surfaceCard.withValues(alpha: 0.55),
               borderRadius: BorderRadius.circular(AppRadii.cardCompact),
             ),
             child: Row(
               children: [
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 18,
-                  backgroundColor: AppColors.surfacePeach,
-                  child: Icon(Icons.add, color: AppColors.secondary, size: 22),
+                  backgroundColor: context.appColors.surfacePeach,
+                  child: Icon(Icons.add, color: context.appColors.secondary, size: 22),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -162,12 +162,12 @@ class ProfileScreen extends ConsumerWidget {
                       Text(
                         'Add another furry friend to your family',
                         style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: AppColors.outline),
+                            ?.copyWith(color: context.appColors.outline),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: AppColors.outline),
+                Icon(Icons.chevron_right, color: context.appColors.outline),
               ],
             ),
           ),
@@ -180,7 +180,7 @@ class ProfileScreen extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.surfaceCard,
+        color: context.appColors.surfaceCard,
         borderRadius: BorderRadius.circular(32),
       ),
       child: Column(
@@ -196,7 +196,7 @@ class ProfileScreen extends ConsumerWidget {
             'Welcome your fur baby! Fill in their details to get started.',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: AppColors.outline),
+                ?.copyWith(color: context.appColors.outline),
           ),
           const SizedBox(height: 16),
           ElevatedButton.icon(
@@ -229,9 +229,9 @@ class _PetCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.surfaceCard,
+              color: context.appColors.surfaceCard,
               borderRadius: BorderRadius.circular(AppRadii.panel),
-              boxShadow: AppShadows.compact,
+              boxShadow: context.appColors.shadowCompact,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,7 +242,7 @@ class _PetCard extends StatelessWidget {
                       Container(
                         width: double.infinity,
                         decoration: BoxDecoration(
-                          color: AppColors.surfacePeach,
+                          color: context.appColors.surfacePeach,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: PetPhotoImage(
@@ -264,7 +264,7 @@ class _PetCard extends StatelessWidget {
                               _ => Icons.help_outline,
                             },
                             size: 14,
-                            color: AppColors.secondary,
+                            color: context.appColors.secondary,
                           ),
                         ),
                       ),
@@ -283,10 +283,10 @@ class _PetCard extends StatelessWidget {
                         style: text.titleMedium,
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right,
                       size: 18,
-                      color: AppColors.outline,
+                      color: context.appColors.outline,
                     ),
                   ],
                 ),
@@ -297,13 +297,13 @@ class _PetCard extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surfacePeach,
+                    color: context.appColors.surfacePeach,
                     borderRadius: BorderRadius.circular(9999),
                   ),
                   child: Text(
                     pet.formattedAge,
                     style: text.labelSmall?.copyWith(
-                      color: AppColors.secondary,
+                      color: context.appColors.secondary,
                     ),
                   ),
                 ),

@@ -30,8 +30,8 @@ class EmptyState extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 36,
-            backgroundColor: AppColors.surfacePeach,
-            child: Icon(icon, size: 32, color: AppColors.secondary),
+            backgroundColor: context.appColors.surfacePeach,
+            child: Icon(icon, size: 32, color: context.appColors.secondary),
           ),
           const SizedBox(height: 16),
           Text(
@@ -42,7 +42,7 @@ class EmptyState extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             message,
-            style: text.bodyMedium?.copyWith(color: AppColors.outline),
+            style: text.bodyMedium?.copyWith(color: context.appColors.outline),
             textAlign: TextAlign.center,
           ),
           if (actionLabel != null && onAction != null) ...[

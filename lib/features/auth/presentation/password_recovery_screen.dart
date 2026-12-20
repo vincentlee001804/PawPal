@@ -60,17 +60,17 @@ class _PasswordRecoveryScreenState
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceCard,
+                    color: context.appColors.surfaceCard,
                     borderRadius: BorderRadius.circular(AppRadii.panel),
-                    boxShadow: AppShadows.card,
+                    boxShadow: context.appColors.shadowCard,
                   ),
                   child: Column(
                     children: [
-                      const CircleAvatar(
+                      CircleAvatar(
                         radius: 36,
-                        backgroundColor: AppColors.successContainer,
+                        backgroundColor: context.appColors.successContainer,
                         child: Icon(Icons.mark_email_read_outlined,
-                            size: 32, color: AppColors.successStrong),
+                            size: 32, color: context.appColors.successStrong),
                       ),
                       const SizedBox(height: 16),
                       Text('Check your inbox',
@@ -88,9 +88,9 @@ class _PasswordRecoveryScreenState
               : Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceCard,
+                    color: context.appColors.surfaceCard,
                     borderRadius: BorderRadius.circular(AppRadii.panel),
-                    boxShadow: AppShadows.card,
+                    boxShadow: context.appColors.shadowCard,
                   ),
                   child: Form(
                     key: _formKey,
@@ -104,7 +104,7 @@ class _PasswordRecoveryScreenState
                           'Enter your registered email and we will send you '
                           'a reset link.',
                           style: theme.textTheme.bodyMedium
-                              ?.copyWith(color: AppColors.outline),
+                              ?.copyWith(color: context.appColors.outline),
                         ),
                         const SizedBox(height: 20),
                         if (authState.hasError)

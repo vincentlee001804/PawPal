@@ -48,7 +48,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(error ?? 'Display name updated'),
-        backgroundColor: error == null ? null : AppColors.errorStrong,
+        backgroundColor: error == null ? null : context.appColors.errorStrong,
       ),
     );
     if (error == null) Navigator.of(context).pop();
@@ -84,11 +84,11 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
               children: [
                 CircleAvatar(
                   radius: 28,
-                  backgroundColor: AppColors.tertiary,
+                  backgroundColor: context.appColors.tertiary,
                   child: Text(
                     initial,
                     style: theme.textTheme.headlineMedium
-                        ?.copyWith(color: AppColors.secondary),
+                        ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -106,7 +106,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
                       Text(
                         email,
                         style: theme.textTheme.bodySmall
-                            ?.copyWith(color: AppColors.outline),
+                            ?.copyWith(color: context.appColors.outline),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -121,7 +121,7 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
             Text(
               'Used in your Home greeting.',
               style: theme.textTheme.bodySmall
-                  ?.copyWith(color: AppColors.outline),
+                  ?.copyWith(color: context.appColors.outline),
             ),
             const SizedBox(height: 10),
             TextField(
@@ -137,11 +137,12 @@ class _AccountSheetState extends ConsumerState<AccountSheet> {
             FilledButton.icon(
               onPressed: _saving || currentName.isEmpty ? null : _save,
               icon: _saving
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white),
+                          strokeWidth: 2,
+                          color: Theme.of(context).colorScheme.onPrimary),
                     )
                   : const Icon(Icons.check, size: 20),
               label: Text(_saving ? 'Saving...' : 'Save name'),
