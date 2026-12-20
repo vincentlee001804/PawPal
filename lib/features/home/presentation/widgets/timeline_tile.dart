@@ -54,6 +54,8 @@ class TimelineTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
+    final appColors = context.appColors;
+    final colorScheme = Theme.of(context).colorScheme;
     final isDone = occurrence.status == OccurrenceStatus.completed;
     final isPastDue = StatusPill.isPastDue(occurrence.status, occurrence.dueAt);
     final typeLabel =
@@ -84,10 +86,10 @@ class TimelineTile extends ConsumerWidget {
                 textAlign: TextAlign.right,
                 style: text.labelSmall?.copyWith(
                   color: isNext
-                      ? AppColors.secondary
+                      ? appColors.secondary
                       : isPastDue
-                      ? AppColors.warningStrong
-                      : AppColors.outline,
+                      ? appColors.warningStrong
+                      : appColors.outline,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -103,8 +105,8 @@ class TimelineTile extends ConsumerWidget {
             connectorColor: isLast
                 ? null
                 : isDone
-                ? AppColors.success
-                : AppColors.tertiary,
+                ? appColors.success
+                : appColors.tertiary,
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -112,7 +114,9 @@ class TimelineTile extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: 12),
               child: PressableScale(
                 child: Material(
-                  color: isNext ? AppColors.secondary : AppColors.surfaceCard,
+                  color: isNext
+                      ? colorScheme.inverseSurface
+                      : appColors.surfaceCard,
                   borderRadius: BorderRadius.circular(AppRadii.panel),
                   child: InkWell(
                     onTap: onTap,
@@ -124,15 +128,15 @@ class TimelineTile extends ConsumerWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(AppRadii.panel),
                           boxShadow: isNext
-                              ? AppShadows.card
-                              : AppShadows.compact,
+                              ? appColors.shadowCard
+                              : appColors.shadowCompact,
                           border: isNext
                               ? null
                               : Border.all(
                                   color: isPastDue
-                                      ? AppColors.warning.withValues(alpha: 0.6)
+                                      ? appColors.warning.withValues(alpha: 0.6)
                                       : isDone
-                                      ? AppColors.success.withValues(alpha: 0.3)
+                                      ? appColors.success.withValues(alpha: 0.3)
                                       : Colors.transparent,
                                 ),
                         ),
@@ -148,18 +152,19 @@ class TimelineTile extends ConsumerWidget {
                                     CircleAvatar(
                                       radius: 15,
                                       backgroundColor: isNext
-                                          ? Colors.white.withValues(alpha: 0.16)
+                                          ? colorScheme.onInverseSurface
+                                              .withValues(alpha: 0.16)
                                           : isPastDue
-                                          ? AppColors.warningContainer
-                                          : AppColors.surfacePeach,
+                                          ? appColors.warningContainer
+                                          : appColors.surfacePeach,
                                       child: Icon(
                                         ActivityTypeStyle.icon(activity.type),
                                         size: 15,
                                         color: isNext
-                                            ? Colors.white
+                                            ? colorScheme.onInverseSurface
                                             : isPastDue
-                                            ? AppColors.warningStrong
-                                            : AppColors.secondary,
+                                            ? appColors.warningStrong
+                                            : appColors.secondary,
                                       ),
                                     ),
                                     if (pet != null)
@@ -181,17 +186,17 @@ class TimelineTile extends ConsumerWidget {
                                     overflow: TextOverflow.ellipsis,
                                     style: text.titleMedium?.copyWith(
                                       color: isNext
-                                          ? Colors.white
-                                          : AppColors.onSurface,
+                                          ? colorScheme.onInverseSurface
+                                          : appColors.onSurface,
                                     ),
                                   ),
                                 ),
                                 const SizedBox(width: 6),
                                 if (isNext)
-                                  const PillBadge(
+                                  PillBadge(
                                     label: 'Up Next',
-                                    background: AppColors.tertiary,
-                                    foreground: AppColors.secondary,
+                                    background: colorScheme.primaryContainer,
+                                    foreground: colorScheme.onPrimaryContainer,
                                     icon: Icons.upcoming_outlined,
                                   )
                                 else
@@ -208,8 +213,9 @@ class TimelineTile extends ConsumerWidget {
                               overflow: TextOverflow.ellipsis,
                               style: text.bodySmall?.copyWith(
                                 color: isNext
-                                    ? AppColors.tertiary
-                                    : AppColors.outline,
+                                    ? colorScheme.onInverseSurface
+                                        .withValues(alpha: 0.8)
+                                    : appColors.outline,
                               ),
                             ),
                             if (activity.notes?.isNotEmpty == true) ...[
@@ -220,8 +226,9 @@ class TimelineTile extends ConsumerWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: text.bodySmall?.copyWith(
                                   color: isNext
-                                      ? Colors.white.withValues(alpha: 0.85)
-                                      : AppColors.onSurface,
+                                      ? colorScheme.onInverseSurface
+                                          .withValues(alpha: 0.85)
+                                      : appColors.onSurface,
                                 ),
                               ),
                             ],
@@ -267,6 +274,7 @@ class AppointmentTimelineTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final appColors = context.appColors;
     final anchor = appointment.reminderAnchor;
     return IntrinsicHeight(
       child: Row(
@@ -280,7 +288,7 @@ class AppointmentTimelineTile extends StatelessWidget {
                 _timeLabel(anchor),
                 textAlign: TextAlign.right,
                 style: text.labelSmall?.copyWith(
-                  color: AppColors.outline,
+                  color: appColors.outline,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -288,23 +296,23 @@ class AppointmentTimelineTile extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           _TimelineRail(
-            node: const CircleAvatar(
+            node: CircleAvatar(
               radius: 11,
-              backgroundColor: AppColors.secondary,
+              backgroundColor: appColors.secondary,
               child: Icon(
                 Icons.medical_services_outlined,
                 size: 12,
                 color: Colors.white,
               ),
             ),
-            connectorColor: isLast ? null : AppColors.tertiary,
+            connectorColor: isLast ? null : appColors.tertiary,
           ),
           const SizedBox(width: 6),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Material(
-                color: AppColors.surfaceCard,
+                color: appColors.surfaceCard,
                 borderRadius: BorderRadius.circular(AppRadii.panel),
                 child: InkWell(
                   onTap: () => context.push(
@@ -318,7 +326,7 @@ class AppointmentTimelineTile extends StatelessWidget {
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(AppRadii.panel),
-                        boxShadow: AppShadows.compact,
+                        boxShadow: appColors.shadowCompact,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -328,13 +336,13 @@ class AppointmentTimelineTile extends StatelessWidget {
                               Stack(
                                 clipBehavior: Clip.none,
                                 children: [
-                                  const CircleAvatar(
+                                  CircleAvatar(
                                     radius: 15,
-                                    backgroundColor: AppColors.surfacePeach,
+                                    backgroundColor: appColors.surfacePeach,
                                     child: Icon(
                                       Icons.medical_services_outlined,
                                       size: 15,
-                                      color: AppColors.secondary,
+                                      color: appColors.secondary,
                                     ),
                                   ),
                                   if (pet != null)
@@ -369,7 +377,7 @@ class AppointmentTimelineTile extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: text.bodySmall?.copyWith(
-                              color: AppColors.outline,
+                              color: appColors.outline,
                             ),
                           ),
                         ],
@@ -435,10 +443,11 @@ class _Node extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final appColors = context.appColors;
     if (status == OccurrenceStatus.completed) {
-      return const CircleAvatar(
+      return CircleAvatar(
         radius: 11,
-        backgroundColor: AppColors.successStrong,
+        backgroundColor: appColors.successStrong,
         child: Icon(Icons.check, size: 14, color: Colors.white),
       );
     }
@@ -449,26 +458,26 @@ class _Node extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: isNext
-            ? AppColors.tertiary
+            ? appColors.tertiary
             : isPastDue
-            ? AppColors.warningContainer
-            : AppColors.surfacePeach,
+            ? appColors.warningContainer
+            : appColors.surfacePeach,
         border: Border.all(
           color: isNext
-              ? AppColors.primary
+              ? appColors.primary
               : isPastDue
-              ? AppColors.warning
-              : AppColors.tertiary,
+              ? appColors.warning
+              : appColors.tertiary,
           width: 1.5,
         ),
       ),
       child: CircleAvatar(
         radius: 4,
         backgroundColor: isNext
-            ? AppColors.primaryStrong
+            ? appColors.primaryStrong
             : isPastDue
-            ? AppColors.warningStrong
-            : AppColors.outline,
+            ? appColors.warningStrong
+            : appColors.outline,
       ),
     );
   }
@@ -482,6 +491,7 @@ Future<void> showHomeTaskActions(
   required DayEntry entry,
 }) async {
   final controller = ref.read(scheduleControllerProvider.notifier);
+  final appColors = context.appColors;
   void showResult(String? message) {
     if (message != null && context.mounted) {
       ScaffoldMessenger.of(context)
@@ -511,15 +521,15 @@ Future<void> showHomeTaskActions(
             ('Mark Skipped', 'skipped', Icons.skip_next_outlined),
           ])
             ListTile(
-              leading: Icon(icon, color: AppColors.secondary),
+              leading: Icon(icon, color: appColors.secondary),
               title: Text(label),
               onTap: () => Navigator.pop(sheetContext, value),
             ),
           const Divider(height: 1),
           ListTile(
-            leading: const Icon(
+            leading: Icon(
               Icons.edit_outlined,
-              color: AppColors.secondary,
+              color: appColors.secondary,
             ),
             title: const Text('Edit activity'),
             onTap: () => Navigator.pop(sheetContext, 'edit'),
@@ -573,6 +583,7 @@ Future<void> confirmDeleteHomeActivity(
   required DayEntry entry,
 }) async {
   final controller = ref.read(scheduleControllerProvider.notifier);
+  final appColors = context.appColors;
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
@@ -588,7 +599,7 @@ Future<void> confirmDeleteHomeActivity(
         ),
         FilledButton(
           onPressed: () => Navigator.pop(dialogContext, true),
-          style: FilledButton.styleFrom(backgroundColor: AppColors.errorStrong),
+          style: FilledButton.styleFrom(backgroundColor: appColors.errorStrong),
           child: const Text('Delete'),
         ),
       ],

@@ -48,10 +48,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 showSelectedIcon: false,
                 style: SegmentedButton.styleFrom(
                   minimumSize: const Size(48, 48),
-                  backgroundColor: AppColors.surfacePeach,
-                  foregroundColor: AppColors.onSurface,
-                  selectedBackgroundColor: AppColors.primaryStrong,
-                  selectedForegroundColor: Colors.white,
+                  backgroundColor: context.appColors.surfacePeach,
+                  foregroundColor: context.appColors.onSurface,
+                  selectedBackgroundColor: context.appColors.primaryStrong,
+                  selectedForegroundColor:
+                      Theme.of(context).colorScheme.onPrimary,
                   side: BorderSide.none,
                   shape: const StadiumBorder(),
                 ),

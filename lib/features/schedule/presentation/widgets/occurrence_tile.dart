@@ -64,24 +64,24 @@ class StatusPill extends StatelessWidget {
       OccurrenceStatus.pending =>
         pastDue
             ? (
-                AppColors.warningContainer,
-                AppColors.warningStrong,
+                context.appColors.warningContainer,
+                context.appColors.warningStrong,
                 Icons.history_toggle_off,
               )
-            : (AppColors.tertiary, AppColors.secondary, Icons.schedule),
+            : (context.appColors.tertiary, context.appColors.secondary, Icons.schedule),
       OccurrenceStatus.completed => (
-        AppColors.successContainer,
-        AppColors.successStrong,
+        context.appColors.successContainer,
+        context.appColors.successStrong,
         Icons.check_circle_outline,
       ),
       OccurrenceStatus.missed => (
-        AppColors.errorContainer,
-        AppColors.errorStrong,
+        context.appColors.errorContainer,
+        context.appColors.errorStrong,
         Icons.error_outline,
       ),
       OccurrenceStatus.skipped => (
-        AppColors.warningContainer,
-        AppColors.warningStrong,
+        context.appColors.warningContainer,
+        context.appColors.warningStrong,
         Icons.skip_next_outlined,
       ),
     };
@@ -156,9 +156,9 @@ class OccurrenceTile extends ConsumerWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 6),
         decoration: BoxDecoration(
-          color: AppColors.surfaceCard,
+          color: context.appColors.surfaceCard,
           borderRadius: BorderRadius.circular(AppRadii.panel),
-          boxShadow: AppShadows.compact,
+          boxShadow: context.appColors.shadowCompact,
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(AppRadii.panel),
@@ -177,10 +177,10 @@ class OccurrenceTile extends ConsumerWidget {
                       children: [
                         CircleAvatar(
                           radius: 20,
-                          backgroundColor: AppColors.surfacePeach,
+                          backgroundColor: context.appColors.surfacePeach,
                           child: Icon(
                             ActivityTypeStyle.icon(activity.type),
-                            color: AppColors.secondary,
+                            color: context.appColors.secondary,
                             size: 20,
                           ),
                         ),
@@ -217,7 +217,7 @@ class OccurrenceTile extends ConsumerWidget {
                           Text(
                             subtitle,
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: AppColors.outline,
+                              color: context.appColors.outline,
                             ),
                           ),
                           if (activity.notes?.isNotEmpty == true) ...[

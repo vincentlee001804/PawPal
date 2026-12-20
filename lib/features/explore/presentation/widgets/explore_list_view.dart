@@ -206,20 +206,20 @@ class _SortMenu extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: AppColors.surfacePeach,
+              color: context.appColors.surfacePeach,
               borderRadius: BorderRadius.circular(9999),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.sort, size: 18, color: AppColors.secondary),
+                Icon(Icons.sort, size: 18, color: context.appColors.secondary),
                 const SizedBox(width: 6),
                 Text(
                   'Sort: ${current.label}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
-                    color: AppColors.onSurface,
+                    color: context.appColors.onSurface,
                   ),
                 ),
               ],

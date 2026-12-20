@@ -86,7 +86,7 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString().replaceFirst('StateError: ', '')),
-          backgroundColor: AppColors.errorStrong,
+          backgroundColor: context.appColors.errorStrong,
         ),
       );
     }
@@ -110,9 +110,9 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
               ),
               const SizedBox(height: 16),
               ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: AppColors.surfacePeach,
-                  child: Icon(Icons.camera_alt, color: AppColors.primary),
+                leading: CircleAvatar(
+                  backgroundColor: context.appColors.surfacePeach,
+                  child: Icon(Icons.camera_alt, color: context.appColors.primary),
                 ),
                 title: const Text('Take Photo'),
                 subtitle: const Text('Capture a candid moment'),
@@ -122,9 +122,9 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                 },
               ),
               ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: AppColors.surfacePeach,
-                  child: Icon(Icons.photo_library, color: AppColors.secondary),
+                leading: CircleAvatar(
+                  backgroundColor: context.appColors.surfacePeach,
+                  child: Icon(Icons.photo_library, color: context.appColors.secondary),
                 ),
                 title: const Text('Upload from Gallery'),
                 subtitle: const Text('Pick photo from library'),
@@ -135,13 +135,13 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
               ),
               if (widget.pet.photoPath != null || _photoBytes != null)
                 ListTile(
-                  leading: const CircleAvatar(
-                    backgroundColor: AppColors.errorContainer,
-                    child: Icon(Icons.delete, color: AppColors.errorStrong),
+                  leading: CircleAvatar(
+                    backgroundColor: context.appColors.errorContainer,
+                    child: Icon(Icons.delete, color: context.appColors.errorStrong),
                   ),
-                  title: const Text(
+                  title: Text(
                     'Remove Photo',
-                    style: TextStyle(color: AppColors.errorStrong),
+                    style: TextStyle(color: context.appColors.errorStrong),
                   ),
                   onTap: () {
                     Navigator.pop(context);
@@ -191,9 +191,9 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
 
     if (error == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Profile updated with love!'),
-          backgroundColor: AppColors.successStrong,
+        SnackBar(
+          content: const Text('Profile updated with love!'),
+          backgroundColor: context.appColors.successStrong,
         ),
       );
       context.pop();
@@ -201,7 +201,7 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(error),
-          backgroundColor: AppColors.errorStrong,
+          backgroundColor: context.appColors.errorStrong,
         ),
       );
     }
@@ -216,8 +216,8 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
       builder: (dialogContext) => AlertDialog(
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded,
-                color: AppColors.errorStrong, size: 28),
+            Icon(Icons.warning_amber_rounded,
+                color: context.appColors.errorStrong, size: 28),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -241,7 +241,7 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.errorStrong,
+              backgroundColor: context.appColors.errorStrong,
             ),
             onPressed: () async {
               nav.pop();
@@ -265,7 +265,7 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                 messenger.showSnackBar(
                   SnackBar(
                     content: Text(error),
-                    backgroundColor: AppColors.errorStrong,
+                    backgroundColor: context.appColors.errorStrong,
                   ),
                 );
               }
@@ -303,7 +303,7 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                     children: [
                       CircleAvatar(
                         radius: 54,
-                        backgroundColor: AppColors.surfacePeach,
+                        backgroundColor: context.appColors.surfacePeach,
                         backgroundImage: imageProvider,
                         child: imageProvider == null
                             ? PetPhotoAvatar(
@@ -316,12 +316,12 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                       ),
                       CircleAvatar(
                         radius: 18,
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: context.appColors.primary,
                         child: IconButton(
                           padding: EdgeInsets.zero,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.photo_camera,
-                            color: Colors.white,
+                            color: Theme.of(context).colorScheme.onPrimary,
                             size: 18,
                           ),
                           onPressed: _showPhotoOptionsSheet,
@@ -332,11 +332,11 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                   const SizedBox(height: 8),
                   TextButton.icon(
                     onPressed: _showPhotoOptionsSheet,
-                    icon: const Icon(Icons.edit, size: 16, color: AppColors.primary),
-                    label: const Text(
+                    icon: Icon(Icons.edit, size: 16, color: context.appColors.primary),
+                    label: Text(
                       'Change Photo',
                       style: TextStyle(
-                        color: AppColors.primary,
+                        color: context.appColors.primary,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -349,9 +349,9 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppColors.surfaceCard,
+                color: context.appColors.surfaceCard,
                 borderRadius: BorderRadius.circular(AppRadii.panel),
-                boxShadow: AppShadows.compact,
+                boxShadow: context.appColors.shadowCompact,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -361,8 +361,8 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                   const SizedBox(height: 6),
                   TextFormField(
                     controller: _nameController,
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.badge_outlined, color: AppColors.outline),
+                    decoration: InputDecoration(
+                      prefixIcon: Icon(Icons.badge_outlined, color: context.appColors.outline),
                     ),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
@@ -393,8 +393,8 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                   const SizedBox(height: 6),
                   TextFormField(
                     controller: _breedController,
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.category_outlined, color: AppColors.outline),
+                    decoration: InputDecoration(
+                      prefixIcon: Icon(Icons.category_outlined, color: context.appColors.outline),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -421,9 +421,11 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                         ChoiceChip(
                           label: const Text('Exact Date'),
                           selected: _dobType == 'exact',
-                          selectedColor: AppColors.primaryStrong,
+                          selectedColor: context.appColors.primaryStrong,
                           labelStyle: TextStyle(
-                            color: _dobType == 'exact' ? Colors.white : AppColors.onSurface,
+                            color: _dobType == 'exact'
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : context.appColors.onSurface,
                             fontWeight: FontWeight.bold,
                           ),
                           onSelected: (_) => setState(() => _dobType = 'exact'),
@@ -432,9 +434,11 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                         ChoiceChip(
                           label: const Text('Estimated Age'),
                           selected: _dobType == 'estimated',
-                          selectedColor: AppColors.primaryStrong,
+                          selectedColor: context.appColors.primaryStrong,
                           labelStyle: TextStyle(
-                            color: _dobType == 'estimated' ? Colors.white : AppColors.onSurface,
+                            color: _dobType == 'estimated'
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : context.appColors.onSurface,
                             fontWeight: FontWeight.bold,
                           ),
                           onSelected: (_) => setState(() => _dobType = 'estimated'),
@@ -443,9 +447,11 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                         ChoiceChip(
                           label: const Text('Unknown'),
                           selected: _dobType == 'unknown',
-                          selectedColor: AppColors.primaryStrong,
+                          selectedColor: context.appColors.primaryStrong,
                           labelStyle: TextStyle(
-                            color: _dobType == 'unknown' ? Colors.white : AppColors.onSurface,
+                            color: _dobType == 'unknown'
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : context.appColors.onSurface,
                             fontWeight: FontWeight.bold,
                           ),
                           onSelected: (_) => setState(() => _dobType = 'unknown'),
@@ -456,13 +462,13 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                   const SizedBox(height: 8),
                   if (_dobType == 'exact')
                     Material(
-                      color: AppColors.surfacePeach,
+                      color: context.appColors.surfacePeach,
                       borderRadius: BorderRadius.circular(16),
                       child: ListTile(
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        leading: const Icon(Icons.calendar_today, color: AppColors.primary),
+                        leading: Icon(Icons.calendar_today, color: context.appColors.primary),
                         title: Text(
                           _selectedDob != null
                               ? '${_selectedDob!.day}/${_selectedDob!.month}/${_selectedDob!.year}'
@@ -513,7 +519,7 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                           style: Theme.of(context)
                               .textTheme
                               .bodySmall
-                              ?.copyWith(color: AppColors.outline),
+                              ?.copyWith(color: context.appColors.outline),
                         ),
                       ],
                     ),
@@ -525,9 +531,9 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppColors.surfaceCard,
+                color: context.appColors.surfaceCard,
                 borderRadius: BorderRadius.circular(AppRadii.panel),
-                boxShadow: AppShadows.compact,
+                boxShadow: context.appColors.shadowCompact,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -538,6 +544,7 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                     controller: _notesController,
                     maxLines: 3,
                     decoration: AppTheme.notesInputDecoration(
+                      context,
                       hint: 'Allergies, food routines, personality notes...',
                     ),
                   ),
@@ -549,9 +556,9 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFDFDD).withValues(alpha: 0.6),
+                color: context.appColors.errorContainer.withValues(alpha: 0.6),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+                border: Border.all(color: context.appColors.error.withValues(alpha: 0.3)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -559,12 +566,12 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                   Text(
                     'Danger Zone',
                     style: theme.textTheme.titleSmall
-                        ?.copyWith(color: AppColors.errorStrong),
+                        ?.copyWith(color: context.appColors.errorStrong),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Removing a pet profile will cascade and delete all associated schedules, reminders, and records (FR-PET-10).',
-                    style: TextStyle(fontSize: 12, color: AppColors.onSurface),
+                    style: TextStyle(fontSize: 12, color: context.appColors.onSurface),
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
@@ -572,16 +579,16 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                     height: 48,
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.error,
-                        side: const BorderSide(color: AppColors.error),
+                        foregroundColor: context.appColors.error,
+                        side: BorderSide(color: context.appColors.error),
                         shape: const StadiumBorder(),
                       ),
                       icon: _isDeleting
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
-                                  color: AppColors.error, strokeWidth: 2),
+                                  color: context.appColors.error, strokeWidth: 2),
                             )
                           : const Icon(Icons.delete_outline, size: 20),
                       label: Text(_isDeleting ? 'Deleting...' : 'Remove Pet Profile'),
@@ -631,7 +638,7 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
             duration: const Duration(milliseconds: 150),
             padding: const EdgeInsets.symmetric(vertical: 16),
             decoration: BoxDecoration(
-              color: isSelected ? AppColors.primaryStrong : AppColors.surfacePeach,
+              color: isSelected ? context.appColors.primaryStrong : context.appColors.surfacePeach,
               borderRadius: BorderRadius.circular(16),
             ),
             alignment: Alignment.center,
@@ -640,7 +647,9 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
-                color: isSelected ? Colors.white : AppColors.onSurface,
+                color: isSelected
+                    ? Theme.of(context).colorScheme.onPrimary
+                    : context.appColors.onSurface,
               ),
             ),
           ),
@@ -663,7 +672,7 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
             duration: const Duration(milliseconds: 150),
             padding: const EdgeInsets.symmetric(vertical: 16),
             decoration: BoxDecoration(
-              color: isSelected ? AppColors.secondary : AppColors.surfacePeach,
+              color: isSelected ? context.appColors.secondary : context.appColors.surfacePeach,
               borderRadius: BorderRadius.circular(16),
             ),
             alignment: Alignment.center,
@@ -672,7 +681,9 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 12,
-                color: isSelected ? Colors.white : AppColors.onSurface,
+                color: isSelected
+                    ? Theme.of(context).colorScheme.onSecondary
+                    : context.appColors.onSurface,
               ),
             ),
           ),

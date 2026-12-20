@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/app.dart';
 import 'package:pawpal/core/config/app_config.dart';
 import 'package:pawpal/core/notifications/notification_service.dart';
+import 'package:pawpal/core/theme/theme_controller.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
@@ -31,6 +32,10 @@ Future<void> main() async {
     debugPrint('PawPal: SUPABASE_URL / SUPABASE_ANON_KEY not set — '
         'running in dev mode (no auth gate, no backend).');
   }
+
+  // Seed the theme mode from the persisted preference so the first frame
+  // already renders in the saved mode (no light flash on a dark cold start).
+  ThemeModeController.seed = await loadSavedThemeMode();
 
   runApp(const ProviderScope(child: PawPalApp()));
 }

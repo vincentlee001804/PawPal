@@ -70,15 +70,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 Text(
                   'Sign in to keep your furry family on track.',
                   style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: AppColors.outline),
+                      ?.copyWith(color: context.appColors.outline),
                 ),
                 const SizedBox(height: 20),
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceCard,
+                    color: context.appColors.surfaceCard,
                     borderRadius: BorderRadius.circular(AppRadii.panel),
-                    boxShadow: AppShadows.card,
+                    boxShadow: context.appColors.shadowCard,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -129,7 +129,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       FilledButton(
                         onPressed: authState.isLoading ? null : _submit,
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.secondary,
+                          backgroundColor: context.appColors.secondary,
+                          foregroundColor:
+                              Theme.of(context).colorScheme.onSecondary,
                         ),
                         child: authState.isLoading
                             ? const SizedBox(
@@ -148,7 +150,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             child: Text('or continue with',
                                 style: theme.textTheme.bodySmall
-                                    ?.copyWith(color: AppColors.outline)),
+                                    ?.copyWith(color: context.appColors.outline)),
                           ),
                           const Expanded(child: Divider()),
                         ],
@@ -163,7 +165,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         icon: const Icon(Icons.g_mobiledata, size: 28),
                         label: const Text('Google'),
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: AppColors.surfacePeach,
+                          backgroundColor: context.appColors.surfacePeach,
                           side: BorderSide.none,
                         ),
                       ),

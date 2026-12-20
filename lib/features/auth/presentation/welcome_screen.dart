@@ -35,7 +35,7 @@ class WelcomeScreen extends StatelessWidget {
                       Flexible(
                         child: Text('100% Loving',
                             style: theme.textTheme.labelMedium
-                                ?.copyWith(color: AppColors.secondary),
+                                ?.copyWith(color: context.appColors.secondary),
                             overflow: TextOverflow.ellipsis),
                       ),
                     ],
@@ -51,7 +51,7 @@ class WelcomeScreen extends StatelessWidget {
                               style: theme.textTheme.headlineMedium),
                           Text('WELLNESS & CARE',
                               style: theme.textTheme.labelSmall
-                                  ?.copyWith(color: AppColors.outline)),
+                                  ?.copyWith(color: context.appColors.outline)),
                         ],
                       ),
                     ],
@@ -81,14 +81,18 @@ class WelcomeScreen extends StatelessWidget {
                 height: 200,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.surfacePeach,
-                  border: Border.all(color: AppColors.tertiary, width: 14),
+                  color: context.appColors.surfacePeach,
+                  border: Border.all(color: context.appColors.tertiary, width: 14),
                 ),
-                child: const Center(
+                child: Center(
                   child: CircleAvatar(
                     radius: 72,
-                    backgroundColor: AppColors.primary,
-                    child: Icon(Icons.pets, size: 72, color: Colors.white),
+                    backgroundColor: context.appColors.primary,
+                    child: Icon(
+                      Icons.pets,
+                      size: 72,
+                      color: Theme.of(context).colorScheme.onPrimary,
+                    ),
                   ),
                 ),
               ),
@@ -101,7 +105,7 @@ class WelcomeScreen extends StatelessWidget {
                 'All-in-one gentle health, feeding & daily tracking '
                 'for your beloved dogs & cats.',
                 style: theme.textTheme.bodyLarge
-                    ?.copyWith(color: AppColors.outline),
+                    ?.copyWith(color: context.appColors.outline),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
@@ -119,9 +123,9 @@ class WelcomeScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceCard,
+                  color: context.appColors.surfaceCard,
                   borderRadius: BorderRadius.circular(AppRadii.panel),
-                  boxShadow: AppShadows.card,
+                  boxShadow: context.appColors.shadowCard,
                 ),
                 child: Column(
                   children: [
@@ -139,8 +143,10 @@ class WelcomeScreen extends StatelessWidget {
                       child: FilledButton(
                         onPressed: () => context.push(SignInScreen.path),
                         style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.tertiary,
-                          foregroundColor: AppColors.secondary,
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primaryContainer,
+                          foregroundColor:
+                              Theme.of(context).colorScheme.onPrimaryContainer,
                         ),
                         child: const Text('I already have an account'),
                       ),
@@ -167,9 +173,9 @@ class _BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const CircleAvatar(
-      backgroundColor: AppColors.secondary,
-      child: Icon(Icons.pets, color: Colors.white),
+    return CircleAvatar(
+      backgroundColor: context.appColors.secondary,
+      child: Icon(Icons.pets, color: Theme.of(context).colorScheme.onSecondary),
     );
   }
 }
@@ -183,7 +189,7 @@ class _FeatureChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Chip(
-      avatar: Icon(icon, size: 16, color: AppColors.secondary),
+      avatar: Icon(icon, size: 16, color: context.appColors.secondary),
       label: Text(label),
     );
   }

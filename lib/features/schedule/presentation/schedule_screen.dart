@@ -71,7 +71,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
               ('Mark Skipped', 'skipped', Icons.skip_next_outlined),
             ])
               ListTile(
-                leading: Icon(icon, color: AppColors.secondary),
+                leading: Icon(icon, color: context.appColors.secondary),
                 title: Text(label),
                 onTap: () => Navigator.pop(context, value),
               ),
@@ -82,13 +82,13 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
               onTap: () => Navigator.pop(context, 'edit'),
             ),
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.delete_outline,
-                color: AppColors.errorStrong,
+                color: context.appColors.errorStrong,
               ),
-              title: const Text(
+              title: Text(
                 'Delete',
-                style: TextStyle(color: AppColors.errorStrong),
+                style: TextStyle(color: context.appColors.errorStrong),
               ),
               onTap: () => Navigator.pop(context, 'delete'),
             ),
@@ -137,7 +137,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surfaceCard,
+        backgroundColor: context.appColors.surfaceCard,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
         title: Text(
           'Delete "${entry.activity.title}"?',
@@ -155,7 +155,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.errorStrong,
+              backgroundColor: context.appColors.errorStrong,
             ),
             child: const Text('Delete'),
           ),
@@ -180,6 +180,11 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
       ),
     );
   }
+
+  FloatingActionButton _addFab() => FloatingActionButton(
+        onPressed: _onAdd,
+        child: const Icon(Icons.add),
+      );
 
   Future<void> _onAdd() async {
     final choice = await showModalBottomSheet<String>(
@@ -226,9 +231,28 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
     return PawPalScaffold(
       title: 'Scheduler',
       actions: const [_ReminderToggle(), _HistoryButton()],
-      floatingActionButton: FloatingActionButton(
-        onPressed: _onAdd,
-        child: const Icon(Icons.add),
+      floatingActionButton: asyncState.maybeWhen(
+        // When the selected day is empty the empty state already shows an
+        // "Add Event" CTA — a second floating + would be redundant and
+        // crowds the copy (agent testers).
+        data: (state) {
+          final hasItems =
+              state
+                  .entriesFor(
+                    state.selectedDay,
+                    petId: _petFilterId,
+                    status: _statusFilter,
+                  )
+                  .isNotEmpty ||
+              state
+                  .appointmentsFor(
+                    state.selectedDay,
+                    petId: _petFilterId,
+                  )
+                  .isNotEmpty;
+          return hasItems ? _addFab() : null;
+        },
+        orElse: _addFab,
       ),
       body: RefreshIndicator(
         onRefresh: () =>
@@ -255,7 +279,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
             };
             final petById = {for (final p in pets) p.id: p};
             Color accentOf(String petId) =>
-                AppColors.petAccent(petIndex[petId] ?? 0);
+                context.appColors.petAccent(petIndex[petId] ?? 0);
 
             final dayColors = <String, List<Color>>{};
             void addDayColor(DateTime day, String petId) {
@@ -323,15 +347,15 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                         vertical: 12,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.tertiary,
+                        color: context.appColors.tertiary,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.cloud_off_outlined,
                             size: 20,
-                            color: AppColors.secondary,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -339,7 +363,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                               "Can't reach the server — showing your "
                               'saved data.',
                               style: theme.textTheme.bodyMedium?.copyWith(
-                                color: AppColors.secondary,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ),
@@ -387,7 +411,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                                     width: 24,
                                     height: 24,
                                     child: ColoredBox(
-                                      color: AppColors.surfacePeach,
+                                      color: context.appColors.surfacePeach,
                                       child: PetPhotoImage(
                                         photoPath: pet.photoPath,
                                         fallbackSpecies: pet.species,
@@ -466,7 +490,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                 // Room for the FAB over the last entry; 96 was not
                 // enough at 1.3x text (agent testers: FAB overlaps the
                 // filter chips / final card).
-                const SizedBox(height: 128),
+                const SizedBox(height: 160),
               ],
             );
           },
@@ -553,7 +577,9 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? Colors.white : AppColors.onSurface;
+    final fg = selected
+        ? Theme.of(context).colorScheme.onPrimary
+        : context.appColors.onSurface;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: ChoiceChip(
@@ -564,7 +590,9 @@ class _FilterChip extends StatelessWidget {
                 : Icon(
                     icon,
                     size: 17,
-                    color: selected ? Colors.white : AppColors.secondary,
+                    color: selected
+                        ? Theme.of(context).colorScheme.onPrimary
+                        : context.appColors.secondary,
                   )),
         label: Row(
           mainAxisSize: MainAxisSize.min,
@@ -579,7 +607,13 @@ class _FilterChip extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: accentDot,
                   border: selected
-                      ? Border.all(color: Colors.white70, width: 1)
+                      ? Border.all(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onPrimary
+                              .withValues(alpha: 0.7),
+                          width: 1,
+                        )
                       : null,
                 ),
               ),

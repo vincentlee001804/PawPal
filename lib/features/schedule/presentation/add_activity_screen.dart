@@ -206,11 +206,14 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(isEditing ? 'Edit Activity' : 'New Activity')),
       bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppColors.surfaceCard,
+        decoration: BoxDecoration(
+          color: context.appColors.surfaceCard,
           boxShadow: [
             BoxShadow(
-                color: Color(0x146B3A43), blurRadius: 16, offset: Offset(0, -4)),
+              color: context.appColors.outlineVariant.withValues(alpha: 0.35),
+              blurRadius: 16,
+              offset: const Offset(0, -4),
+            ),
           ],
         ),
         child: SafeArea(
@@ -225,11 +228,12 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
                   child: FilledButton.icon(
                     onPressed: pets.isEmpty || _isSaving ? null : _save,
                     icon: _isSaving
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white),
+                                strokeWidth: 2,
+                                color: Theme.of(context).colorScheme.onPrimary),
                           )
                         : const Icon(Icons.pets, size: 20),
                     label: Text(
@@ -245,10 +249,10 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
                   const SizedBox(height: 4),
                   TextButton.icon(
                     onPressed: _isSaving ? null : _delete,
-                    icon: const Icon(Icons.delete_outline,
-                        color: AppColors.errorStrong, size: 20),
-                    label: const Text('Delete activity',
-                        style: TextStyle(color: AppColors.errorStrong)),
+                    icon: Icon(Icons.delete_outline,
+                        color: context.appColors.errorStrong, size: 20),
+                    label: Text('Delete activity',
+                        style: TextStyle(color: context.appColors.errorStrong)),
                   ),
                 ],
               ],
@@ -321,7 +325,7 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
                   ? Text(
                       'No pets yet — add a pet from the Profile tab first.',
                       style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: AppColors.outline),
+                          ?.copyWith(color: context.appColors.outline),
                     )
                   : Wrap(
                       spacing: 8,
@@ -425,8 +429,10 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
               child: TextFormField(
                 controller: _notes,
                 maxLines: 3,
-                decoration:
-                    AppTheme.notesInputDecoration(hint: 'Optional notes'),
+                decoration: AppTheme.notesInputDecoration(
+                  context,
+                  hint: 'Optional notes',
+                ),
               ),
             ),
           ],
@@ -450,9 +456,9 @@ class _FormSection extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surfaceCard,
+        color: context.appColors.surfaceCard,
         borderRadius: BorderRadius.circular(AppRadii.panel),
-        boxShadow: AppShadows.compact,
+        boxShadow: context.appColors.shadowCompact,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -462,7 +468,7 @@ class _FormSection extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               subtitle!,
-              style: text.bodySmall?.copyWith(color: AppColors.outline),
+              style: text.bodySmall?.copyWith(color: context.appColors.outline),
             ),
           ],
           const SizedBox(height: 14),

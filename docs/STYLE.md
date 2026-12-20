@@ -27,9 +27,35 @@ Load fonts and map these once in a central `AppTheme`; never hardcode hex values
 | `error` / `errorStrong` / `errorContainer` | `#D65A5A` / `#A83838` / `#FFDFDD` | Destructive actions, missed tasks, validation errors. Use `errorStrong` for destructive buttons and pill text (5.13:1 on container). |
 | `focusRing` | `#E57C58` at 2px | Text field focus glow: `0 0 0 2px`. |
 
-> **Contrast note (WCAG AA):** the original Stitch wireframe used `#E57C58` with white text (2.85:1) and light status colors on pastel fills (<3:1). `AppColors` keeps those hues for decoration but adds `primaryStrong` and `*Strong` status foregrounds so text and interactive controls meet the 4.5:1 minimum.
+Dark mode (approved SRS amendment; ships as a Profile → Appearance setting):
+widgets never read `AppColors` directly — they read the theme-resolved
+`AppThemeColors` extension via `context.appColors`
+(`lib/core/theme/app_theme.dart`), which is `AppThemeColors.light` under the
+light theme and `AppThemeColors.dark` under the dark theme. The dark palette
+keeps the warm brand hues on deep plum-brown surfaces:
 
-Dark mode: out of MVP scope — build light only.
+| Token | Dark hex | Notes |
+|---|---|---|
+| `primary` | `#F2997A` | Decorative terracotta accent. |
+| `primaryStrong` | `#EF9A7B` | Button/link fill; dark text `#4A1F10` on it is 6.4:1, on the dark surface 7.8:1. |
+| `secondary` | `#C9A2A9` | Lightened plum — icon/emphasis colour (6:1 on cards, 5.4:1 on the background). |
+| `tertiary` | `#6E4A53` | Muted blush: chip borders, banner fills, active nav pill. Text on it uses `onSurface`. |
+| `surfacePeach` | `#2E1B21` | Sunken/inset surfaces (form fields) — the step between background and cards. |
+| `surface` | `#1F1014` | App background — deep warm near-black plum so cards read as lighter steps above it. |
+| `surfaceCard` | `#40262F` | Raised cards, sheets, dialogs — lightest surface step (1.35:1 vs background). |
+| `onSurface` | `#F6E8E4` | Warm off-white text (>12:1 on surfaces). |
+| `outline` | `#E5D2CC` | Captions, placeholders, secondary text (12.8:1) — muted warm hues read dimmer than neutral grays, so this sits well above the WCAG floor. |
+| `outlineVariant` | `#5E434D` | Borders and dividers (1.8:1 on cards — visible without glowing). |
+| `petAccents` (dark) | `#E88A66` / `#8BB492` / `#B08590` / `#E0A94F` / `#D48FA0` | Higher-luminance pet hues for dark cards. |
+
+Dark shadows: card/compact shadows are empty (`[]`); depth comes from tonal
+contrast (§4). The FAB keeps a soft terracotta glow. The Explore map uses the
+OSMF standard tiles in both themes; dark mode applies flutter_map's invert +
+hue-rotate matrix per tile (`darkModeTileBuilder`) because CARTO's dark
+basemap now requires an API key — a keyed production provider (CARTO/
+MapTiler) is still the pre-release todo (SRS §12).
+
+> **Contrast note (WCAG AA):** the original Stitch wireframe used `#E57C58` with white text (2.85:1) and light status colors on pastel fills (<3:1). `AppColors` keeps those hues for decoration but adds `primaryStrong` and `*Strong` status foregrounds so text and interactive controls meet the 4.5:1 minimum. The same rule governs `AppDarkColors`; `test/theme_controller_test.dart` smoke-tests the key pairs.
 
 ## 2. Typography
 
@@ -121,7 +147,7 @@ These appear in the wireframes but are **out of MVP scope**; do not build or sty
 - No "Book Visit" / online booking UI — appointment records only.
 - No push-notification styling or copy implying SMS/push delivery ("PawAlert™ Smart Push") — local notifications only.
 - No turn-by-turn GPS navigation screen — static route preview at most.
-- No dark theme, no multilingual text.
+- No multilingual text. (Dark mode ships via Profile → Appearance; it was approved as an SRS amendment — see §1.)
 - Location is Sarawak towns/cities only (Kuching, etc.) — never free-text, never foreign defaults like "Sunnyvale, CA".
 
 ## 9. Quick do / don't

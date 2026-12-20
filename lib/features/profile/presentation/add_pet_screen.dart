@@ -68,7 +68,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.toString().replaceFirst('StateError: ', '')),
-          backgroundColor: AppColors.errorStrong,
+          backgroundColor: context.appColors.errorStrong,
         ),
       );
     }
@@ -92,9 +92,9 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
               ),
               const SizedBox(height: 16),
               ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: AppColors.surfacePeach,
-                  child: Icon(Icons.camera_alt, color: AppColors.primary),
+                leading: CircleAvatar(
+                  backgroundColor: context.appColors.surfacePeach,
+                  child: Icon(Icons.camera_alt, color: context.appColors.primary),
                 ),
                 title: const Text('Take Photo'),
                 subtitle: const Text('Capture a moment using camera'),
@@ -104,9 +104,9 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                 },
               ),
               ListTile(
-                leading: const CircleAvatar(
-                  backgroundColor: AppColors.surfacePeach,
-                  child: Icon(Icons.photo_library, color: AppColors.secondary),
+                leading: CircleAvatar(
+                  backgroundColor: context.appColors.surfacePeach,
+                  child: Icon(Icons.photo_library, color: context.appColors.secondary),
                 ),
                 title: const Text('Choose from Gallery'),
                 subtitle: const Text('Pick a picture from library'),
@@ -158,7 +158,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Welcome to the family, ${pet.name}! 🐾'),
-          backgroundColor: AppColors.successStrong,
+          backgroundColor: context.appColors.successStrong,
         ),
       );
       context.pop();
@@ -166,7 +166,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(error),
-          backgroundColor: AppColors.errorStrong,
+          backgroundColor: context.appColors.errorStrong,
         ),
       );
     }
@@ -188,7 +188,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.surfacePeach,
+                color: context.appColors.surfacePeach,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -205,7 +205,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                         Text(
                           'Fill in the essentials to start their journey.',
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: AppColors.secondary,
+                            color: context.appColors.secondary,
                           ),
                         ),
                       ],
@@ -226,7 +226,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                       children: [
                         CircleAvatar(
                           radius: 54,
-                          backgroundColor: AppColors.surfacePeach,
+                          backgroundColor: context.appColors.surfacePeach,
                           backgroundImage: _photoBytes != null
                               ? MemoryImage(_photoBytes!)
                               : null,
@@ -237,12 +237,12 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                                 )
                               : null,
                         ),
-                        const CircleAvatar(
+                        CircleAvatar(
                           radius: 18,
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: context.appColors.primary,
                           child: Icon(
                             Icons.photo_camera,
-                            color: Colors.white,
+                            color: Theme.of(context).colorScheme.onPrimary,
                             size: 18,
                           ),
                         ),
@@ -254,9 +254,9 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                     'Upload Pet Photo',
                     style: theme.textTheme.titleSmall,
                   ),
-                  const Text(
+                  Text(
                     'Tap camera icon to pick photo',
-                    style: TextStyle(fontSize: 12, color: AppColors.outline),
+                    style: TextStyle(fontSize: 12, color: context.appColors.outline),
                   ),
                 ],
               ),
@@ -266,9 +266,9 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppColors.surfaceCard,
+                color: context.appColors.surfaceCard,
                 borderRadius: BorderRadius.circular(AppRadii.panel),
-                boxShadow: AppShadows.compact,
+                boxShadow: context.appColors.shadowCompact,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,9 +278,9 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                   const SizedBox(height: 6),
                   TextFormField(
                     controller: _nameController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'e.g. Luna, Cooper, Mochi',
-                      prefixIcon: Icon(Icons.badge_outlined, color: AppColors.outline),
+                      prefixIcon: Icon(Icons.badge_outlined, color: context.appColors.outline),
                     ),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
@@ -311,9 +311,9 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                   const SizedBox(height: 6),
                   TextFormField(
                     controller: _breedController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'e.g. Golden Retriever, Mixed',
-                      prefixIcon: Icon(Icons.cruelty_free_outlined, color: AppColors.outline),
+                      prefixIcon: Icon(Icons.cruelty_free_outlined, color: context.appColors.outline),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -340,9 +340,11 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                         ChoiceChip(
                           label: const Text('Exact Date'),
                           selected: _dobType == 'exact',
-                          selectedColor: AppColors.primaryStrong,
+                          selectedColor: context.appColors.primaryStrong,
                           labelStyle: TextStyle(
-                            color: _dobType == 'exact' ? Colors.white : AppColors.onSurface,
+                            color: _dobType == 'exact'
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : context.appColors.onSurface,
                             fontWeight: FontWeight.bold,
                           ),
                           onSelected: (_) => setState(() => _dobType = 'exact'),
@@ -351,9 +353,11 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                         ChoiceChip(
                           label: const Text('Estimated Age'),
                           selected: _dobType == 'estimated',
-                          selectedColor: AppColors.primaryStrong,
+                          selectedColor: context.appColors.primaryStrong,
                           labelStyle: TextStyle(
-                            color: _dobType == 'estimated' ? Colors.white : AppColors.onSurface,
+                            color: _dobType == 'estimated'
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : context.appColors.onSurface,
                             fontWeight: FontWeight.bold,
                           ),
                           onSelected: (_) => setState(() => _dobType = 'estimated'),
@@ -362,9 +366,11 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                         ChoiceChip(
                           label: const Text('Unknown'),
                           selected: _dobType == 'unknown',
-                          selectedColor: AppColors.primaryStrong,
+                          selectedColor: context.appColors.primaryStrong,
                           labelStyle: TextStyle(
-                            color: _dobType == 'unknown' ? Colors.white : AppColors.onSurface,
+                            color: _dobType == 'unknown'
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : context.appColors.onSurface,
                             fontWeight: FontWeight.bold,
                           ),
                           onSelected: (_) => setState(() => _dobType = 'unknown'),
@@ -375,13 +381,13 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                   const SizedBox(height: 8),
                   if (_dobType == 'exact')
                     Material(
-                      color: AppColors.surfacePeach,
+                      color: context.appColors.surfacePeach,
                       borderRadius: BorderRadius.circular(16),
                       child: ListTile(
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        leading: const Icon(Icons.calendar_today, color: AppColors.primary),
+                        leading: Icon(Icons.calendar_today, color: context.appColors.primary),
                         title: Text(
                           _selectedDob != null
                               ? '${_selectedDob!.day}/${_selectedDob!.month}/${_selectedDob!.year}'
@@ -432,7 +438,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                           style: Theme.of(context)
                               .textTheme
                               .bodySmall
-                              ?.copyWith(color: AppColors.outline),
+                              ?.copyWith(color: context.appColors.outline),
                         ),
                       ],
                     ),
@@ -444,9 +450,9 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppColors.surfaceCard,
+                color: context.appColors.surfaceCard,
                 borderRadius: BorderRadius.circular(AppRadii.panel),
-                boxShadow: AppShadows.compact,
+                boxShadow: context.appColors.shadowCompact,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -457,6 +463,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                     controller: _notesController,
                     maxLines: 3,
                     decoration: AppTheme.notesInputDecoration(
+                      context,
                       hint: 'Allergies, food preferences, personality '
                           'notes...',
                     ),
@@ -488,9 +495,9 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
               height: 52,
               child: TextButton(
                 onPressed: () => context.pop(),
-                child: const Text(
+                child: Text(
                   'Cancel',
-                  style: TextStyle(color: AppColors.outline, fontSize: 15),
+                  style: TextStyle(color: context.appColors.outline, fontSize: 15),
                 ),
               ),
             ),
@@ -514,7 +521,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
             duration: const Duration(milliseconds: 150),
             padding: const EdgeInsets.symmetric(vertical: 16),
             decoration: BoxDecoration(
-              color: isSelected ? AppColors.primaryStrong : AppColors.surfacePeach,
+              color: isSelected ? context.appColors.primaryStrong : context.appColors.surfacePeach,
               borderRadius: BorderRadius.circular(16),
             ),
             alignment: Alignment.center,
@@ -523,7 +530,9 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
-                color: isSelected ? Colors.white : AppColors.onSurface,
+                color: isSelected
+                    ? Theme.of(context).colorScheme.onPrimary
+                    : context.appColors.onSurface,
               ),
             ),
           ),
@@ -546,7 +555,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
             duration: const Duration(milliseconds: 150),
             padding: const EdgeInsets.symmetric(vertical: 16),
             decoration: BoxDecoration(
-              color: isSelected ? AppColors.secondary : AppColors.surfacePeach,
+              color: isSelected ? context.appColors.secondary : context.appColors.surfacePeach,
               borderRadius: BorderRadius.circular(16),
             ),
             alignment: Alignment.center,
@@ -555,7 +564,9 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 12,
-                color: isSelected ? Colors.white : AppColors.onSurface,
+                color: isSelected
+                    ? Theme.of(context).colorScheme.onSecondary
+                    : context.appColors.onSurface,
               ),
             ),
           ),

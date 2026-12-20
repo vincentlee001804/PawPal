@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pawpal/core/config/app_config.dart';
 import 'package:pawpal/core/supabase_provider.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/core/theme/theme_controller.dart';
 import 'package:pawpal/features/auth/presentation/widgets/account_sheet.dart';
 import 'package:pawpal/features/auth/view_model/auth_controller.dart';
 import 'package:pawpal/features/schedule/data/reminder_scheduler.dart';
@@ -30,14 +31,15 @@ class ProfileSettingsSection extends ConsumerWidget {
         ? name[0].toUpperCase()
         : (email?.isNotEmpty == true ? email![0].toUpperCase() : '?');
     final remindersOn = ref.watch(remindersEnabledProvider).value ?? true;
+    final themeMode = ref.watch(themeModeProvider);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            const Icon(Icons.settings_outlined,
-                color: AppColors.primary, size: 20),
+            Icon(Icons.settings_outlined,
+                color: context.appColors.primary, size: 20),
             const SizedBox(width: 8),
             Text('Account & Settings', style: text.headlineSmall),
           ],
@@ -53,11 +55,11 @@ class ProfileSettingsSection extends ConsumerWidget {
                 children: [
                   CircleAvatar(
                     radius: 26,
-                    backgroundColor: AppColors.tertiary,
+                    backgroundColor: context.appColors.tertiary,
                     child: Text(
                       initial,
                       style: text.headlineSmall
-                          ?.copyWith(color: AppColors.secondary),
+                          ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -75,7 +77,7 @@ class ProfileSettingsSection extends ConsumerWidget {
                         Text(
                           email ?? 'Tap to manage your profile',
                           style: text.bodySmall
-                              ?.copyWith(color: AppColors.outline),
+                              ?.copyWith(color: context.appColors.outline),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -83,7 +85,7 @@ class ProfileSettingsSection extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Icon(Icons.chevron_right, color: AppColors.outline),
+                  Icon(Icons.chevron_right, color: context.appColors.outline),
                 ],
               ),
             ),
@@ -94,6 +96,22 @@ class ProfileSettingsSection extends ConsumerWidget {
           child: Column(
             children: [
               _SettingsRow(
+                icon: Icons.dark_mode_outlined,
+                title: 'Appearance',
+                subtitle: 'App theme',
+                trailing: Text(
+                  switch (themeMode) {
+                    ThemeMode.system => 'System',
+                    ThemeMode.light => 'Light',
+                    ThemeMode.dark => 'Dark',
+                  },
+                  style: text.bodySmall
+                      ?.copyWith(color: context.appColors.outline),
+                ),
+                onTap: () => _showAppearanceSheet(context, ref),
+              ),
+              const Divider(height: 1, indent: 68),
+              _SettingsRow(
                 icon: remindersOn
                     ? Icons.notifications_active_outlined
                     : Icons.notifications_off_outlined,
@@ -101,8 +119,6 @@ class ProfileSettingsSection extends ConsumerWidget {
                 subtitle: 'Local alerts for meals, walks & meds',
                 trailing: Switch(
                   value: remindersOn,
-                  activeThumbColor: Colors.white,
-                  activeTrackColor: AppColors.primaryStrong,
                   onChanged: (value) => setCareRemindersEnabled(
                     context,
                     ref,
@@ -121,19 +137,19 @@ class ProfileSettingsSection extends ConsumerWidget {
                 title: 'Notification history',
                 subtitle: 'Reminders from the last 30 days',
                 trailing:
-                    const Icon(Icons.chevron_right, color: AppColors.outline),
+                    Icon(Icons.chevron_right, color: context.appColors.outline),
                 onTap: () => context.push(NotificationHistoryScreen.path),
               ),
               if (AppConfig.hasSupabase) ...[
                 const Divider(height: 1, indent: 68),
                 _SettingsRow(
                   icon: Icons.logout,
-                  iconColor: AppColors.errorStrong,
-                  iconBackground: AppColors.errorContainer,
+                  iconColor: context.appColors.onErrorContainer,
+                  iconBackground: context.appColors.errorContainer,
                   title: 'Log out',
                   subtitle: 'Sign out of this device',
                   trailing:
-                      const Icon(Icons.chevron_right, color: AppColors.outline),
+                      Icon(Icons.chevron_right, color: context.appColors.outline),
                   onTap: () =>
                       ref.read(authControllerProvider.notifier).signOut(),
                 ),
@@ -142,16 +158,76 @@ class ProfileSettingsSection extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 24),
-        Text(
-          'PawPal v$appVersion\nOrganisational tool — not veterinary advice.',
-          textAlign: TextAlign.center,
-          style: text.bodySmall?.copyWith(
-            color: AppColors.outline,
-            height: 1.5,
+        Center(
+          child: Text(
+            'PawPal v$appVersion\nOrganisational tool — not veterinary advice.',
+            textAlign: TextAlign.center,
+            style: text.bodySmall?.copyWith(
+              color: context.appColors.outline,
+              height: 1.5,
+            ),
           ),
         ),
       ],
     );
+  }
+
+  /// Light / Dark / System picker. The choice is device-scoped: it survives
+  /// logout and is not part of the account-scoped offline cache.
+  Future<void> _showAppearanceSheet(
+      BuildContext context, WidgetRef ref) async {
+    final current = ref.read(themeModeProvider);
+    final choice = await showModalBottomSheet<ThemeMode>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Appearance',
+                  style: Theme.of(sheetContext).textTheme.headlineSmall,
+                ),
+              ),
+            ),
+            for (final (mode, label, subtitle) in [
+              (
+                ThemeMode.system,
+                'System',
+                'Follows your phone settings',
+              ),
+              (ThemeMode.light, 'Light', 'Warm cream palette'),
+              (ThemeMode.dark, 'Dark', 'Warm plum palette'),
+            ])
+              ListTile(
+                leading: Icon(
+                  switch (mode) {
+                    ThemeMode.system => Icons.settings_suggest_outlined,
+                    ThemeMode.light => Icons.light_mode_outlined,
+                    ThemeMode.dark => Icons.dark_mode_outlined,
+                  },
+                  color: Theme.of(sheetContext).colorScheme.onSurface,
+                ),
+                title: Text(label),
+                subtitle: Text(subtitle),
+                trailing: mode == current
+                    ? Icon(
+                        Icons.check_circle,
+                        color: Theme.of(sheetContext).colorScheme.primary,
+                      )
+                    : null,
+                onTap: () => Navigator.pop(sheetContext, mode),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (choice != null) {
+      await ref.read(themeModeProvider.notifier).setMode(choice);
+    }
   }
 }
 
@@ -165,10 +241,10 @@ class _Card extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadii.panel),
-        boxShadow: AppShadows.compact,
+        boxShadow: context.appColors.shadowCompact,
       ),
       child: Material(
-        color: AppColors.surfaceCard,
+        color: context.appColors.surfaceCard,
         borderRadius: BorderRadius.circular(AppRadii.panel),
         clipBehavior: Clip.antiAlias,
         child: child,
@@ -184,8 +260,8 @@ class _SettingsRow extends StatelessWidget {
     required this.subtitle,
     required this.trailing,
     required this.onTap,
-    this.iconColor = AppColors.secondary,
-    this.iconBackground = AppColors.surfacePeach,
+    this.iconColor,
+    this.iconBackground,
   });
 
   final IconData icon;
@@ -193,8 +269,8 @@ class _SettingsRow extends StatelessWidget {
   final String subtitle;
   final Widget trailing;
   final VoidCallback onTap;
-  final Color iconColor;
-  final Color iconBackground;
+  final Color? iconColor;
+  final Color? iconBackground;
 
   @override
   Widget build(BuildContext context) {
@@ -205,13 +281,14 @@ class _SettingsRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadii.panel)),
       leading: CircleAvatar(
         radius: 20,
-        backgroundColor: iconBackground,
-        child: Icon(icon, size: 20, color: iconColor),
+        backgroundColor:
+            iconBackground ?? context.appColors.surfacePeach,
+        child: Icon(icon, size: 20, color: iconColor ?? context.appColors.secondary),
       ),
       title: Text(title, style: text.titleSmall),
       subtitle: Text(
         subtitle,
-        style: text.bodySmall?.copyWith(color: AppColors.outline),
+        style: text.bodySmall?.copyWith(color: context.appColors.outline),
       ),
       trailing: trailing,
       onTap: onTap,

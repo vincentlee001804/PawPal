@@ -85,15 +85,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 Text(
                   'Create an account to manage schedules and vet records.',
                   style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: AppColors.outline),
+                      ?.copyWith(color: context.appColors.outline),
                 ),
                 const SizedBox(height: 20),
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceCard,
+                    color: context.appColors.surfaceCard,
                     borderRadius: BorderRadius.circular(AppRadii.panel),
-                    boxShadow: AppShadows.card,
+                    boxShadow: context.appColors.shadowCard,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -184,7 +184,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             child: Text('or continue with',
                                 style: theme.textTheme.bodySmall
-                                    ?.copyWith(color: AppColors.outline)),
+                                    ?.copyWith(color: context.appColors.outline)),
                           ),
                           const Expanded(child: Divider()),
                         ],
@@ -199,7 +199,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         icon: const Icon(Icons.g_mobiledata, size: 28),
                         label: const Text('Google'),
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: AppColors.surfacePeach,
+                          backgroundColor: context.appColors.surfacePeach,
                           side: BorderSide.none,
                         ),
                       ),

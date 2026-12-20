@@ -28,7 +28,7 @@ class _ScopeDialogState extends State<_ScopeDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AlertDialog(
-      backgroundColor: AppColors.surfaceCard,
+      backgroundColor: context.appColors.surfaceCard,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
       title: Text('${widget.action} recurring activity',
           style: theme.textTheme.headlineSmall),
@@ -46,7 +46,7 @@ class _ScopeDialogState extends State<_ScopeDialog> {
               RadioListTile<EditScope>(
                 value: scope,
                 title: Text(label, style: theme.textTheme.bodyMedium),
-                activeColor: AppColors.primary,
+                activeColor: context.appColors.primary,
                 contentPadding: EdgeInsets.zero,
               ),
           ],
@@ -60,7 +60,9 @@ class _ScopeDialogState extends State<_ScopeDialog> {
         FilledButton(
           onPressed: () => Navigator.pop(context, _scope),
           style: FilledButton.styleFrom(
-              backgroundColor: AppColors.secondary),
+            backgroundColor: context.appColors.secondary,
+            foregroundColor: Theme.of(context).colorScheme.onSecondary,
+          ),
           child: Text(widget.action),
         ),
       ],

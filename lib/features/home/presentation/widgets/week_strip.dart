@@ -72,23 +72,25 @@ class _DayCell extends StatelessWidget {
           children: [
             Text(weekdayInitial,
                 style: textStyle.labelSmall
-                    ?.copyWith(color: AppColors.outline)),
+                    ?.copyWith(color: context.appColors.outline)),
             const SizedBox(height: 4),
             Container(
               width: 36,
               height: 36,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: selected ? AppColors.secondary : Colors.transparent,
+                color: selected ? context.appColors.secondary : Colors.transparent,
                 borderRadius: BorderRadius.circular(9999),
                 border: !selected && isToday
-                    ? Border.all(color: AppColors.primary, width: 1.5)
+                    ? Border.all(color: context.appColors.primary, width: 1.5)
                     : null,
               ),
               child: Text(
                 '${date.day}',
                 style: textStyle.labelLarge?.copyWith(
-                  color: selected ? Colors.white : AppColors.onSurface,
+                  color: selected
+                      ? Theme.of(context).colorScheme.onSecondary
+                      : context.appColors.onSurface,
                 ),
               ),
             ),

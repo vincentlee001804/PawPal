@@ -128,7 +128,7 @@ class _AppointmentFormScreenState
             if (pets.isEmpty)
               Text('No pets yet — add a pet from the Profile tab first.',
                   style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: AppColors.outline))
+                      ?.copyWith(color: context.appColors.outline))
             else
               Wrap(
                 spacing: 8,
@@ -160,8 +160,8 @@ class _AppointmentFormScreenState
                     label: Text(
                         '${_date.day}/${_date.month}/${_date.year}'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.onSurface,
-                      side: const BorderSide(color: AppColors.tertiary),
+                      foregroundColor: context.appColors.onSurface,
+                      side: BorderSide(color: context.appColors.tertiary),
                     ),
                   ),
                 ),
@@ -180,8 +180,8 @@ class _AppointmentFormScreenState
                         ? 'Time (optional)'
                         : _time!.format(context)),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.onSurface,
-                      side: const BorderSide(color: AppColors.tertiary),
+                      foregroundColor: context.appColors.onSurface,
+                      side: BorderSide(color: context.appColors.tertiary),
                     ),
                   ),
                 ),
@@ -225,10 +225,10 @@ class _AppointmentFormScreenState
               Center(
                 child: TextButton.icon(
                   onPressed: _delete,
-                  icon: const Icon(Icons.delete_outline,
-                      color: AppColors.error, size: 20),
-                  label: const Text('Delete appointment',
-                      style: TextStyle(color: AppColors.error)),
+                  icon: Icon(Icons.delete_outline,
+                      color: context.appColors.error, size: 20),
+                  label: Text('Delete appointment',
+                      style: TextStyle(color: context.appColors.error)),
                 ),
               ),
             ],

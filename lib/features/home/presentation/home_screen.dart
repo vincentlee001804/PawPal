@@ -158,22 +158,22 @@ class HomeScreen extends ConsumerWidget {
                       vertical: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.tertiary,
+                      color: context.appColors.tertiary,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.cloud_off_outlined,
                           size: 20,
-                          color: AppColors.secondary,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             "Can't reach the server — showing your saved data.",
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: AppColors.secondary,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ),
@@ -201,7 +201,7 @@ class HomeScreen extends ConsumerWidget {
                       ? 'Here is what your pets need today.'
                       : 'Care plan for ${_dayLabel(selectedDay)}.',
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.outline,
+                    color: context.appColors.outline,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -232,11 +232,16 @@ class HomeScreen extends ConsumerWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    TextButton.icon(
-                      onPressed: () => context.go(ScheduleScreen.path),
-                      icon: const Icon(Icons.edit_outlined, size: 16),
-                      label: const Text('Edit Schedule'),
-                    ),
+                    // Hidden on an empty day so "+ Add Activity" stays the
+                    // single call-to-action. When tasks exist this is a
+                    // navigation link to the Scheduler, not an editor.
+                    if (dayItems.isNotEmpty)
+                      TextButton.icon(
+                        onPressed: () => context.go(ScheduleScreen.path),
+                        icon: const Icon(Icons.calendar_month_outlined,
+                            size: 16),
+                        label: const Text('View Schedule'),
+                      ),
                   ],
                 ),
                 if (totalCount > 0) ...[
@@ -246,11 +251,11 @@ class HomeScreen extends ConsumerWidget {
                       PillBadge(
                         label: '$completedCount of $totalCount Completed',
                         background: completedCount == totalCount
-                            ? AppColors.successContainer
-                            : AppColors.tertiary,
+                            ? context.appColors.successContainer
+                            : context.appColors.tertiary,
                         foreground: completedCount == totalCount
-                            ? AppColors.successStrong
-                            : AppColors.secondary,
+                            ? context.appColors.successStrong
+                            : context.appColors.secondary,
                         icon: Icons.pets,
                       ),
                       const SizedBox(width: 14),
@@ -287,10 +292,15 @@ class HomeScreen extends ConsumerWidget {
                       )
                     else
                       dayItems[i].tile,
-                const SizedBox(height: 8),
-                _QuickAddCard(
-                  onTap: () => context.push(AddActivityScreen.path),
-                ),
+                // The quick-add card is the single primary add action when
+                // the day has tasks; an empty day's EmptyState already
+                // carries its own "+ Add Activity" CTA.
+                if (dayItems.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  _QuickAddCard(
+                    onTap: () => context.push(AddActivityScreen.path),
+                  ),
+                ],
                 const SizedBox(height: 24),
               ],
             );
@@ -332,18 +342,18 @@ class _QuickAddCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.surfacePeach,
+          color: context.appColors.surfacePeach,
           borderRadius: BorderRadius.circular(AppRadii.panel),
-          border: Border.all(color: AppColors.tertiary),
+          border: Border.all(color: context.appColors.tertiary),
         ),
         child: Row(
           children: [
-            const CircleAvatar(
+            CircleAvatar(
               radius: 20,
-              backgroundColor: AppColors.tertiary,
+              backgroundColor: context.appColors.tertiary,
               child: Icon(
                 Icons.edit_calendar_outlined,
-                color: AppColors.secondary,
+                color: context.appColors.secondary,
                 size: 20,
               ),
             ),
@@ -359,7 +369,7 @@ class _QuickAddCard extends StatelessWidget {
                   Text(
                     'Add meals, walks, meds, or vet visits',
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: AppColors.outline),
+                        ?.copyWith(color: context.appColors.outline),
                   ),
                 ],
               ),

@@ -130,7 +130,7 @@ class _VaccinationFormScreenState extends ConsumerState<VaccinationFormScreen> {
               Text(
                 'No pets yet — add a pet from the Profile tab first.',
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: AppColors.outline,
+                  color: context.appColors.outline,
                 ),
               )
             else
@@ -164,8 +164,8 @@ class _VaccinationFormScreenState extends ConsumerState<VaccinationFormScreen> {
                 'Vaccinated on ${_vaccinationDate.day}/${_vaccinationDate.month}/${_vaccinationDate.year}',
               ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.onSurface,
-                side: const BorderSide(color: AppColors.tertiary),
+                foregroundColor: context.appColors.onSurface,
+                side: BorderSide(color: context.appColors.tertiary),
               ),
             ),
             const SizedBox(height: 8),
@@ -186,8 +186,8 @@ class _VaccinationFormScreenState extends ConsumerState<VaccinationFormScreen> {
                     : 'Next: ${_nextDate!.day}/${_nextDate!.month}/${_nextDate!.year}',
               ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.onSurface,
-                side: const BorderSide(color: AppColors.tertiary),
+                foregroundColor: context.appColors.onSurface,
+                side: BorderSide(color: context.appColors.tertiary),
               ),
             ),
             if (_nextDate != null) ...[
@@ -198,7 +198,7 @@ class _VaccinationFormScreenState extends ConsumerState<VaccinationFormScreen> {
                   'A local reminder before the next vaccination (FR-REC-09)',
                 ),
                 value: _reminderEnabled,
-                activeThumbColor: AppColors.primary,
+                activeThumbColor: context.appColors.primary,
                 onChanged: (v) => setState(() => _reminderEnabled = v),
               ),
               if (_reminderEnabled) ...[
@@ -241,14 +241,14 @@ class _VaccinationFormScreenState extends ConsumerState<VaccinationFormScreen> {
               Center(
                 child: TextButton.icon(
                   onPressed: _delete,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.delete_outline,
-                    color: AppColors.error,
+                    color: context.appColors.error,
                     size: 20,
                   ),
-                  label: const Text(
+                  label: Text(
                     'Delete record',
-                    style: TextStyle(color: AppColors.error),
+                    style: TextStyle(color: context.appColors.error),
                   ),
                 ),
               ),

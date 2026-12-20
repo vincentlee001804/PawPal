@@ -10,9 +10,11 @@ import 'package:pawpal/features/explore/view_model/explore_location_controller.d
 
 /// OSM map of the Explore directory (FR-EXP-20/03).
 ///
-/// Tile provider: the OpenStreetMap Foundation's own tile server,
-/// permitted for lightly-used, non-heavy apps (a class MVP demo)
-/// with attribution. SRS §12 open item stands: confirm/replace with a
+/// Tile provider: the OpenStreetMap Foundation's own tile server in both
+/// themes. CARTO's dark basemap now requires an API key (the keyless
+/// endpoint renders "API KEY REQUIRED" tiles), so dark mode keeps the OSM
+/// tiles and applies flutter_map's invert + hue-rotate matrix per tile
+/// (`darkModeTileBuilder`) instead. SRS §12 open item stands: confirm a
 /// production provider (CARTO/MapTiler with a free API key) before any
 /// store release.
 ///
@@ -31,6 +33,7 @@ class ExploreMapView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final servicesAsync = ref.watch(servicesListProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     // Centre on the user's location basis when one is chosen
     // (FR-EXP-09); default to Kuching, the directory's primary town.
@@ -51,8 +54,8 @@ class ExploreMapView extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.map_outlined,
-                  size: 48, color: AppColors.outline),
+              Icon(Icons.map_outlined,
+                  size: 48, color: context.appColors.outline),
               const SizedBox(height: 12),
               Text("Couldn't load the map",
                   style: Theme.of(context).textTheme.headlineSmall,
@@ -83,11 +86,14 @@ class ExploreMapView extends ConsumerWidget {
               ),
               children: [
                 TileLayer(
-                  // OSMF tile server: OK for a lightly-used demo app with
-                  // attribution; replace with a keyed production provider
-                  // before store release (SRS §12 open item).
+                  // OSMF tiles in both themes; dark mode applies the
+                  // invert + hue-rotate matrix per tile (CARTO's dark
+                  // basemap needs an API key — see the class doc). Replace
+                  // with a keyed production provider before store release
+                  // (SRS §12 open item).
                   urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                   userAgentPackageName: 'com.pawpal.pawpal',
+                  tileBuilder: isDark ? darkModeTileBuilder : null,
                 ),
                 MarkerLayer(
                   markers: [
@@ -104,8 +110,8 @@ class ExploreMapView extends ConsumerWidget {
                             Icons.location_pin,
                             size: 40,
                             color: service.isRecommended
-                                ? AppColors.primary
-                                : AppColors.secondary,
+                                ? context.appColors.primary
+                                : context.appColors.secondary,
                           ),
                         ),
                       ),
@@ -114,7 +120,7 @@ class ExploreMapView extends ConsumerWidget {
               ],
             ),
             // Tile attribution required by the OSM tile usage policy.
-            const Positioned(
+            Positioned(
               right: 8,
               bottom: 8,
               child: Card(
@@ -123,7 +129,7 @@ class ExploreMapView extends ConsumerWidget {
                   padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   child: Text(
                     '© OpenStreetMap contributors',
-                    style: TextStyle(fontSize: 10, color: AppColors.outline),
+                    style: TextStyle(fontSize: 10, color: context.appColors.outline),
                   ),
                 ),
               ),
@@ -156,7 +162,7 @@ class ExploreMapView extends ConsumerWidget {
                   style: Theme.of(context)
                       .textTheme
                       .bodyMedium
-                      ?.copyWith(color: AppColors.outline)),
+                      ?.copyWith(color: context.appColors.outline)),
               const SizedBox(height: 12),
               Text(service.address),
               if (service.phone != null) ...[
@@ -166,7 +172,7 @@ class ExploreMapView extends ConsumerWidget {
               if (service.hours != null) ...[
                 const SizedBox(height: 4),
                 Text(service.hours!,
-                    style: const TextStyle(color: AppColors.outline)),
+                    style: TextStyle(color: context.appColors.outline)),
               ],
               const SizedBox(height: 12),
               ServiceContactActions(service: service),

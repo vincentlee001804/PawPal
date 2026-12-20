@@ -102,7 +102,7 @@ class PetPhotoAvatar extends ConsumerWidget {
     }
     return CircleAvatar(
       radius: radius,
-      backgroundColor: AppColors.surfacePeach,
+      backgroundColor: context.appColors.surfacePeach,
       child: child,
     );
   }

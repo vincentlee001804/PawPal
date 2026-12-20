@@ -23,9 +23,9 @@ class ServiceCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.surfaceCard,
+        color: context.appColors.surfaceCard,
         borderRadius: BorderRadius.circular(AppRadii.panel),
-        boxShadow: AppShadows.compact,
+        boxShadow: context.appColors.shadowCompact,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,15 +36,15 @@ class ServiceCard extends StatelessWidget {
             children: [
               PillBadge(
                 label: service.categoryName,
-                background: AppColors.tertiary,
-                foreground: AppColors.secondary,
+                background: context.appColors.tertiary,
+                foreground: context.appColors.secondary,
                 icon: Icons.local_offer_outlined,
               ),
               if (hours != null)
                 PillBadge(
                   label: hours,
-                  background: AppColors.surfacePeach,
-                  foreground: AppColors.onSurface,
+                  background: context.appColors.surfacePeach,
+                  foreground: context.appColors.onSurface,
                   icon: Icons.schedule,
                 ),
             ],
@@ -55,10 +55,10 @@ class ServiceCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 2),
                 child: Icon(Icons.location_on_outlined,
-                    size: 16, color: AppColors.outline),
+                    size: 16, color: context.appColors.outline),
               ),
               const SizedBox(width: 4),
               Expanded(
@@ -66,7 +66,7 @@ class ServiceCard extends StatelessWidget {
                   distanceKm == null
                       ? service.address
                       : '${distanceKm!.toStringAsFixed(1)} km · ${service.address}',
-                  style: text.bodyMedium?.copyWith(color: AppColors.outline),
+                  style: text.bodyMedium?.copyWith(color: context.appColors.outline),
                 ),
               ),
             ],

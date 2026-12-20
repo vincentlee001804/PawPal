@@ -78,12 +78,12 @@ class _AttachmentSectionState extends ConsumerState<AttachmentSection> {
               if (items.isEmpty)
                 Text('No attachments yet.',
                     style: theme.textTheme.bodySmall
-                        ?.copyWith(color: AppColors.outline)),
+                        ?.copyWith(color: context.appColors.outline)),
               for (final item in items)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.image_outlined,
-                      color: AppColors.secondary),
+                  leading: Icon(Icons.image_outlined,
+                      color: context.appColors.secondary),
                   title: Text(item.fileName,
                       style: theme.textTheme.bodyMedium,
                       overflow: TextOverflow.ellipsis),
@@ -91,8 +91,8 @@ class _AttachmentSectionState extends ConsumerState<AttachmentSection> {
                       '${(item.sizeBytes / 1024).toStringAsFixed(0)} KB',
                       style: theme.textTheme.bodySmall),
                   trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline,
-                        color: AppColors.error, size: 20),
+                    icon: Icon(Icons.delete_outline,
+                        color: context.appColors.error, size: 20),
                     onPressed: () => _remove(item),
                   ),
                 ),
