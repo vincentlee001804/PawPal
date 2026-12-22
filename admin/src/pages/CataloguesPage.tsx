@@ -42,7 +42,10 @@ export default function CataloguesPage() {
   const load = async () => {
     setError(null);
     const [{ data: catRows, error: loadError }, { data: services }] = await Promise.all([
-      supabase.from(table).select('id, name, town, is_active').order(labelField),
+      supabase
+        .from(table)
+        .select(tab === 0 ? 'id, name, is_active' : 'id, town, is_active')
+        .order(labelField),
       supabase.from('pet_services').select(fkColumn),
     ]);
     if (loadError) setError(loadError.message);
