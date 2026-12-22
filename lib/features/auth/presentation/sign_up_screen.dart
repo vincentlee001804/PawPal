@@ -243,17 +243,28 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      OutlinedButton.icon(
+                      OutlinedButton(
                         onPressed: authState.isLoading
                             ? null
                             : () => ref
                                 .read(authControllerProvider.notifier)
                                 .signInWithGoogle(),
-                        icon: const GoogleLogo(size: 20),
-                        label: const Text('Google'),
                         style: OutlinedButton.styleFrom(
                           backgroundColor: context.appColors.surfacePeach,
                           side: BorderSide.none,
+                        ),
+                        // Explicit centered row instead of
+                        // OutlinedButton.icon so the logo sits precisely
+                        // on the label's vertical centre with an even gap.
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            GoogleLogo(size: 20),
+                            SizedBox(width: 12),
+                            Text('Google'),
+                          ],
                         ),
                       ),
                     ],
