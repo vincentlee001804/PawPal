@@ -5,16 +5,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pawpal/features/auth/presentation/sign_in_screen.dart';
 import 'package:pawpal/features/auth/presentation/sign_up_screen.dart';
 import 'package:pawpal/features/auth/presentation/welcome_screen.dart';
-import 'package:pawpal/features/auth/presentation/widgets/google_logo.dart';
 
 void main() {
   testWidgets('Welcome screen: no premature Forgot password link',
           (tester) async {
+        // Fixed (non-scrolling) layout — use a realistic phone surface; the
+        // default 800x600 test viewport is shorter than any phone.
+        await tester.binding.setSurfaceSize(const Size(412, 915));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
         await tester.pumpWidget(const MaterialApp(home: WelcomeScreen()));
 
         expect(find.text('Get Started Free'), findsOneWidget);
         expect(find.text('I already have an account'), findsOneWidget);
         expect(find.text('Forgot password?'), findsNothing);
+        // Branding moved under the paw; header row and badge are gone.
+        expect(find.text('100% Loving'), findsNothing);
+        expect(find.text('PawPal'), findsOneWidget);
+        expect(find.text('WELLNESS & CARE'), findsOneWidget);
       });
 
   testWidgets('Sign In screen: Sign In label, Email hint, multi-color logo',
@@ -28,9 +35,8 @@ void main() {
         // The email placeholder now matches Sign Up.
         expect(find.widgetWithText(TextFormField, 'Email'), findsOneWidget);
         expect(find.text('Log In'), findsNothing);
-        // Multi-color brand logo, not the monochrome G icon.
-        expect(find.byType(GoogleLogo), findsOneWidget);
-        expect(find.byIcon(Icons.g_mobiledata), findsNothing);
+        // Monochrome G icon, squarely centered with the label.
+        expect(find.byIcon(Icons.g_mobiledata), findsOneWidget);
         expect(find.text("Don't have an account? Sign Up"), findsOneWidget);
       });
 
@@ -42,7 +48,7 @@ void main() {
 
         expect(find.text('Sign Up'), findsNWidgets(2)); // app bar + button
         expect(find.widgetWithText(TextFormField, 'Email'), findsOneWidget);
-        expect(find.byType(GoogleLogo), findsOneWidget);
+        expect(find.byIcon(Icons.g_mobiledata), findsOneWidget);
 
         // Checkbox is unchecked by default (FR-AUTH-01 gate stays explicit).
         final checkbox = tester.widget<Checkbox>(find.byType(Checkbox));

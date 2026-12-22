@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/features/auth/presentation/sign_in_screen.dart';
 import 'package:pawpal/features/auth/presentation/widgets/auth_error_banner.dart';
-import 'package:pawpal/features/auth/presentation/widgets/google_logo.dart';
 import 'package:pawpal/features/auth/view_model/auth_controller.dart';
 
 /// Register with email/password (FR-AUTH-01). Email is the account identifier
@@ -262,16 +261,14 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                                   backgroundColor: context.appColors.surfacePeach,
                                   side: BorderSide.none,
                                 ),
-                                // Explicit centered row instead of
-                                // OutlinedButton.icon so the logo sits
-                                // precisely on the label's vertical centre
-                                // with an even gap.
+                                // Centered row so the monochrome G sits
+                                // squarely on the label's vertical centre.
                                 child: const Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   mainAxisSize: MainAxisSize.min,
                                   crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    GoogleLogo(size: 20),
+                                    Icon(Icons.g_mobiledata, size: 28),
                                     SizedBox(width: 12),
                                     Text('Google'),
                                   ],
