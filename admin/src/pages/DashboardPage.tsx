@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  Alert,
   Box,
+  Button,
   Card,
   CardContent,
   Chip,
@@ -46,6 +48,8 @@ function rangeStart(key: RangeKey): Date | null {
 export default function DashboardPage() {
   const [range, setRange] = useState<RangeKey>('30d');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
   const [registrations, setRegistrations] = useState<{ day: string; count: number }[]>([]);
   const [categoryCounts, setCategoryCounts] = useState<{ name: string; count: number }[]>([]);
   const [totals, setTotals] = useState({ users: 0, pets: 0, listings: 0, inactiveUsers: 0 });
@@ -65,6 +69,15 @@ export default function DashboardPage() {
         supabase.from('pets').select('id').gte('created_at', sinceIso),
         supabase.from('pet_services').select('category_id').gte('created_at', sinceIso),
       ]);
+
+      const failed = profiles.error ?? pets.error ?? services.error;
+      if (failed) {
+        // Never render errored queries as zeros — show a failure instead.
+        setError(failed.message);
+        setLoading(false);
+        return;
+      }
+      setError(null);
 
       // Registration trend bucketed by day.
       const buckets = new Map<string, number>();
@@ -89,9 +102,14 @@ export default function DashboardPage() {
       // Popular categories over the same window.
       const categoryIds = (services.data ?? []).map((s) => s.category_id);
       if (categoryIds.length > 0) {
-        const { data: cats } = await supabase
+        const { data: cats, error: catsError } = await supabase
           .from('service_categories')
           .select('id, name');
+        if (catsError) {
+          setError(catsError.message);
+          setLoading(false);
+          return;
+        }
         const names = new Map((cats ?? []).map((c) => [c.id, c.name]));
         const counts = new Map<string, number>();
         categoryIds.forEach((id) => {
@@ -109,7 +127,7 @@ export default function DashboardPage() {
       setLoading(false);
     };
     load();
-  }, [range]);
+  }, [range, reload]);
 
   const statCards = useMemo(
     () => [
@@ -142,6 +160,19 @@ export default function DashboardPage() {
         <Box sx={{ display: 'grid', placeItems: 'center', py: 10 }}>
           <CircularProgress />
         </Box>
+      ) : error ? (
+        <Alert
+          severity="error"
+          sx={{ mb: 3 }}
+          action={
+            <Button color="inherit" size="small" onClick={() => setReload((n) => n + 1)}>
+              Try again
+            </Button>
+          }
+        >
+          Dashboard data failed to load ({error}). The figures below would be
+          wrong, so nothing is shown.
+        </Alert>
       ) : (
         <>
           <Stack direction="row" gap={2} flexWrap="wrap" mb={3}>
@@ -186,9 +217,20 @@ export default function DashboardPage() {
                   <Typography color="text.secondary">No listings in this window.</Typography>
                 ) : (
                   <BarChart
+                    layout="horizontal"
                     height={280}
+                    // Single series: the card title already names the metric, so
+                    // a legend would only collide with the top bar.
+                    slotProps={{ legend: { hidden: true } }}
+                    // The left margin reserves room for the full category names;
+                    // x-charts does not auto-grow it for band axes.
+                    margin={{ top: 10, right: 24, bottom: 30, left: 210 }}
                     series={[{ data: categoryCounts.map((c) => c.count), label: 'Listings' }]}
-                    xAxis={[{ data: categoryCounts.map((c) => c.name), scaleType: 'band' }]}
+                    yAxis={[{
+                      data: categoryCounts.map((c) => c.name),
+                      scaleType: 'band',
+                      tickLabelStyle: { fontSize: 11 },
+                    }]}
                   />
                 )}
               </CardContent>

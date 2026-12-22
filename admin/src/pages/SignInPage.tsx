@@ -16,7 +16,13 @@ import PetsIcon from '@mui/icons-material/Pets';
 import { supabase } from '../lib/supabase';
 import { pawpalColors } from '../theme';
 
-export default function SignInPage({ notAdmin }: { notAdmin: boolean }) {
+export default function SignInPage({
+  notAdmin,
+  inactive = false,
+}: {
+  notAdmin: boolean;
+  inactive?: boolean;
+}) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -73,6 +79,11 @@ export default function SignInPage({ notAdmin }: { notAdmin: boolean }) {
             <Alert severity="warning" sx={{ mb: 2 }}>
               That account is not an admin. Admin access is granted by the
               development team only.
+            </Alert>
+          )}
+          {inactive && (
+            <Alert severity="info" sx={{ mb: 2 }}>
+              You were signed out due to inactivity. Sign in again to continue.
             </Alert>
           )}
           {error && (

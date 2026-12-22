@@ -17,18 +17,19 @@ import {
 } from '@mui/material';
 import DownloadIcon from '@mui/icons-material/Download';
 import { supabase } from '../lib/supabase';
+import { friendlyError } from '../lib/errors';
 
 // FR-ADM-15/16: reports with date-range filter, individual or combined
 // CSV export. Aggregates are computed client-side from admin-readable
 // tables; CSV generation happens in the browser (no server dependency).
 type ReportKey = 'registrations' | 'pets' | 'listings' | 'appointments' | 'vaccinations';
 
-const REPORTS: { key: ReportKey; label: string; table: string; columns: string[] }[] = [
-  { key: 'registrations', label: 'User Registrations', table: 'profiles', columns: ['display_name', 'email', 'is_active', 'created_at'] },
-  { key: 'pets', label: 'Registered Pets', table: 'pets', columns: ['name', 'species', 'breed', 'created_at'] },
-  { key: 'listings', label: 'Service Listings', table: 'pet_services', columns: ['name', 'address', 'phone', 'is_active', 'created_at'] },
-  { key: 'appointments', label: 'Appointments', table: 'appointments', columns: ['clinic_name', 'appointment_date', 'purpose', 'status'] },
-  { key: 'vaccinations', label: 'Vaccinations', table: 'vaccination_records', columns: ['vaccine_name', 'vaccination_date', 'next_vaccination_date'] },
+const REPORTS: { key: ReportKey; label: string; table: string; columns: string[]; dateColumn: string }[] = [
+  { key: 'registrations', label: 'User Registrations', table: 'profiles', columns: ['display_name', 'email', 'is_active', 'created_at'], dateColumn: 'created_at' },
+  { key: 'pets', label: 'Registered Pets', table: 'pets', columns: ['name', 'species', 'breed', 'created_at'], dateColumn: 'created_at' },
+  { key: 'listings', label: 'Service Listings', table: 'pet_services', columns: ['name', 'address', 'phone', 'is_active', 'created_at'], dateColumn: 'created_at' },
+  { key: 'appointments', label: 'Appointments', table: 'appointments', columns: ['clinic_name', 'appointment_date', 'purpose', 'status'], dateColumn: 'appointment_date' },
+  { key: 'vaccinations', label: 'Vaccinations', table: 'vaccination_records', columns: ['vaccine_name', 'vaccination_date', 'next_vaccination_date'], dateColumn: 'vaccination_date' },
 ];
 
 function toCsv(headers: string[], rows: unknown[][]): string {
@@ -62,13 +63,18 @@ export default function ReportsPage() {
   const fetchRows = async (key: ReportKey) => {
     const d = REPORTS.find((r) => r.key === key)!;
     let query = supabase.from(d.table).select(d.columns.join(','));
-    if (from) query = query.gte('created_at', new Date(from).toISOString());
+    // Date filters apply to the report's own visible date column (FR-ADM-15).
+    if (from) query = query.gte(d.dateColumn, new Date(from).toISOString());
     // Date-only upper bound: include the whole "to" day.
-    if (to) query = query.lte('created_at', `${to}T23:59:59.999Z`);
-    const { data, error: qError } = await query.order('created_at', { ascending: false });
+    if (to) query = query.lte(d.dateColumn, `${to}T23:59:59.999Z`);
+    const { data, error: qError } = await query.order(d.dateColumn, { ascending: false });
     if (qError) throw new Error(qError.message);
     return (data ?? []) as unknown as Record<string, unknown>[];
   };
+
+  // Export filenames carry the date range so a downloaded file can never be
+  // mistaken for a different range's data.
+  const rangeSuffix = [from || 'all', to || 'all'].join('_');
 
   const generate = async () => {
     setError(null);
@@ -77,7 +83,7 @@ export default function ReportsPage() {
       setRows(await fetchRows(report));
       setGenerated(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(friendlyError(e));
     }
   };
 
@@ -93,17 +99,19 @@ export default function ReportsPage() {
             toCsv(d.columns, data.map((r) => d.columns.map((c) => r[c]))),
           );
         }
-        download('pawpal-report-combined.csv', sections.join('\n\n'));
+        download(`pawpal-report-combined-${rangeSuffix}.csv`, sections.join('\n\n'));
       } else {
         const d = REPORTS.find((r) => r.key === key)!;
-        const data = key === report ? rows : await fetchRows(key);
+        // Always fetch fresh — never reuse the on-screen rows, which may be
+        // stale if the date range changed after Generate.
+        const data = await fetchRows(key);
         download(
-          `pawpal-${key}.csv`,
+          `pawpal-${key}-${rangeSuffix}.csv`,
           toCsv(d.columns, data.map((r) => d.columns.map((c) => r[c]))),
         );
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(friendlyError(e));
     }
   };
 

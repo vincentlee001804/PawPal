@@ -4,6 +4,10 @@ import {
   Box,
   Button,
   Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   IconButton,
   Paper,
   Stack,
@@ -21,6 +25,7 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { supabase } from '../lib/supabase';
+import { friendlyError } from '../lib/errors';
 
 // FR-ADM-12/13/14: categories + locations management with dependency
 // protection — deletion of a row in use fails on the foreign key, and the
@@ -34,6 +39,7 @@ export default function CataloguesPage() {
   const [newName, setNewName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<Row | null>(null);
 
   const table = tab === 0 ? 'service_categories' : 'locations';
   const labelField = tab === 0 ? 'name' : 'town';
@@ -48,7 +54,7 @@ export default function CataloguesPage() {
         .order(labelField),
       supabase.from('pet_services').select(fkColumn),
     ]);
-    if (loadError) setError(loadError.message);
+    if (loadError) setError(friendlyError(loadError));
     setRows((catRows as Row[] | null) ?? []);
     const counts = new Map<number, number>();
     (services ?? []).forEach((s: Record<string, number>) => {
@@ -71,7 +77,7 @@ export default function CataloguesPage() {
     if (addError) {
       setError(addError.message.includes('duplicate')
         ? `“${value}” already exists.`
-        : addError.message);
+        : friendlyError(addError));
       return;
     }
     setNotice(`“${value}” added.`);
@@ -94,7 +100,7 @@ export default function CataloguesPage() {
       setError(
         delError.code === '23503'
           ? `“${row.name ?? row.town}” is in use by ${usage.get(row.id) ?? 0} listing(s) — reassign or hide it instead.`
-          : delError.message,
+          : friendlyError(delError),
       );
       return;
     }
@@ -132,7 +138,7 @@ export default function CataloguesPage() {
         </Button>
       </Stack>
 
-      <Paper sx={{ borderRadius: 3, overflow: 'hidden', maxWidth: 720 }}>
+      <Paper sx={{ borderRadius: 3, overflow: 'hidden' }}>
         <TableContainer>
           <Table>
             <TableHead>
@@ -167,7 +173,7 @@ export default function CataloguesPage() {
                           size="small"
                           color="error"
                           aria-label={`Delete ${name}`}
-                          onClick={() => remove(row)}
+                          onClick={() => setConfirming(row)}
                         >
                           <DeleteIcon fontSize="small" />
                         </IconButton>
@@ -180,6 +186,33 @@ export default function CataloguesPage() {
           </Table>
         </TableContainer>
       </Paper>
+
+      <Dialog
+        open={!!confirming}
+        onClose={() => setConfirming(null)}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle>Delete “{confirming?.name ?? confirming?.town}”?</DialogTitle>
+        <DialogContent>
+          This permanently deletes it. If listings still use it, deletion will be
+          blocked and you will be told how many.
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirming(null)}>Cancel</Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={() => {
+              const target = confirming;
+              setConfirming(null);
+              if (target) remove(target);
+            }}
+          >
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }
