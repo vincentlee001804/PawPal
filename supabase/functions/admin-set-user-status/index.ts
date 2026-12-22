@@ -54,7 +54,14 @@ Deno.serve(async (req) => {
       .select('id, role, is_active')
       .eq('id', userId)
       .single();
-    if (targetError || !target) {
+    if (targetError) {
+      // Surface the real PostgREST error (grant/RLS/config issues hide as
+      // "no row" if swallowed).
+      return json(
+          { error: `Profile lookup failed: ${targetError.code ?? ''} ${targetError.message}` },
+          500);
+    }
+    if (!target) {
       return json({ error: 'User not found' }, 404);
     }
     if (target.role === 'admin') {
@@ -65,10 +72,11 @@ Deno.serve(async (req) => {
     }
 
     // Deactivate = ban (instant loss of API access) + revoke all sessions.
-    // ban_duration is in seconds; ~100 years stands in for "indefinite".
+    // ban_duration takes a Go-style duration string; ~100 years stands in
+    // for "indefinite", "0s" lifts a ban.
     const { error: banError } = await adminClient.auth.admin.updateUserById(
       userId,
-      { ban_duration: active ? '0' : '3153600000' },
+      { ban_duration: active ? '0s' : '876000h' },
     );
     if (banError) {
       return json({ error: `Auth update failed: ${banError.message}` }, 500);
