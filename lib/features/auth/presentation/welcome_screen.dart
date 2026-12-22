@@ -24,31 +24,37 @@ class WelcomeScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                width: 200,
-                height: 200,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: context.appColors.surfacePeach,
-                  border: Border.all(color: context.appColors.tertiary, width: 14),
-                ),
-                child: Center(
-                  child: CircleAvatar(
-                    radius: 72,
-                    backgroundColor: context.appColors.primary,
-                    child: Icon(
-                      Icons.pets,
-                      size: 72,
-                      color: Theme.of(context).colorScheme.onPrimary,
-                    ),
-                  ),
-                ),
-              ),
-              // Branding sits directly under the paw so the top of the
-              // screen reads as one centred, symmetrical block.
+              // The paw and the brand name form one visual group — fixed
+              // 12px gap, no flexible slack between them.
               Column(
                 children: [
-                  Text('PawPal', style: theme.textTheme.headlineMedium),
+                  Container(
+                    width: 200,
+                    height: 200,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: context.appColors.surfacePeach,
+                      border: Border.all(color: context.appColors.tertiary, width: 14),
+                    ),
+                    child: Center(
+                      child: CircleAvatar(
+                        radius: 72,
+                        backgroundColor: context.appColors.primary,
+                        child: Icon(
+                          Icons.pets,
+                          size: 72,
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  // PawPal is the biggest, boldest text on the screen.
+                  Text('PawPal',
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        fontSize: 34,
+                        fontWeight: FontWeight.bold,
+                      )),
                   Text('WELLNESS & CARE',
                       style: theme.textTheme.labelSmall
                           ?.copyWith(color: context.appColors.outline)),
@@ -56,8 +62,13 @@ class WelcomeScreen extends StatelessWidget {
               ),
               Column(
                 children: [
+                  // The tagline — deliberately smaller/lighter than the
+                  // brand name so it reads as a subtitle.
                   Text('Happy Tails & Paws',
-                      style: theme.textTheme.headlineLarge,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontSize: 23,
+                        fontWeight: FontWeight.w600,
+                      ),
                       textAlign: TextAlign.center),
                   const SizedBox(height: 12),
                   Text(
