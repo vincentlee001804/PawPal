@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
-import 'package:pawpal/features/auth/presentation/password_recovery_screen.dart';
 import 'package:pawpal/features/auth/presentation/sign_in_screen.dart';
 import 'package:pawpal/features/auth/presentation/sign_up_screen.dart';
 
@@ -150,11 +149,6 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                         child: const Text('I already have an account'),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    TextButton(
-                      onPressed: () => context.push(PasswordRecoveryScreen.path),
-                      child: const Text('Forgot password?'),
                     ),
                   ],
                 ),

@@ -1,9 +1,11 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/features/auth/presentation/sign_in_screen.dart';
 import 'package:pawpal/features/auth/presentation/widgets/auth_error_banner.dart';
+import 'package:pawpal/features/auth/presentation/widgets/google_logo.dart';
 import 'package:pawpal/features/auth/view_model/auth_controller.dart';
 
 /// Register with email/password (FR-AUTH-01). Email is the account identifier
@@ -24,13 +26,50 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _password = TextEditingController();
   bool _obscure = true;
   bool _agreed = false;
+  TapGestureRecognizer? _termsTap;
 
   @override
   void dispose() {
+    _termsTap?.dispose();
     _name.dispose();
     _email.dispose();
     _password.dispose();
     super.dispose();
+  }
+
+  void _showTerms() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32))),
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('PawPal Care Terms',
+                  style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 12),
+              Text(
+                'PawPal helps you organise your pets\u2019 schedules, '
+                'reminders and records. It is an organisational tool, not '
+                'veterinary advice \u2014 always consult a licensed '
+                'veterinarian about your pet\u2019s health.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Your data belongs to your account and is removed when you '
+                'delete your account.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _submit() async {
@@ -150,15 +189,29 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                                 setState(() => _agreed = v ?? false),
                           ),
                           Expanded(
-                            child: GestureDetector(
-                              onTap: () => setState(() => _agreed = !_agreed),
-                              child: Padding(
-                                padding: const EdgeInsets.only(top: 12),
-                                child: Text(
-                                  'I agree to the PawPal Care Terms and promise '
-                                  'endless treats!',
-                                  style: theme.textTheme.bodyMedium,
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Text.rich(
+                                TextSpan(
+                                  text: 'I agree to the ',
+                                  children: [
+                                    TextSpan(
+                                      text: 'PawPal Care Terms',
+                                      recognizer: _termsTap ??=
+                                          TapGestureRecognizer()
+                                            ..onTap = _showTerms,
+                                      style: TextStyle(
+                                        color: context.appColors.secondary,
+                                        decoration: TextDecoration.underline,
+                                        decorationColor:
+                                            context.appColors.secondary,
+                                      ),
+                                    ),
+                                    const TextSpan(
+                                        text: ' and promise endless treats!'),
+                                  ],
                                 ),
+                                style: theme.textTheme.bodyMedium,
                               ),
                             ),
                           ),
@@ -174,7 +227,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                                 child:
                                     CircularProgressIndicator(strokeWidth: 2),
                               )
-                            : const Text('Sign up'),
+                            : const Text('Sign Up'),
                       ),
                       const SizedBox(height: 20),
                       Row(
@@ -196,7 +249,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                             : () => ref
                                 .read(authControllerProvider.notifier)
                                 .signInWithGoogle(),
-                        icon: const Icon(Icons.g_mobiledata, size: 28),
+                        icon: const GoogleLogo(size: 20),
                         label: const Text('Google'),
                         style: OutlinedButton.styleFrom(
                           backgroundColor: context.appColors.surfacePeach,

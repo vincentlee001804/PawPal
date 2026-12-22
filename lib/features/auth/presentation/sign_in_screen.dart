@@ -5,6 +5,7 @@ import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/features/auth/presentation/password_recovery_screen.dart';
 import 'package:pawpal/features/auth/presentation/sign_up_screen.dart';
 import 'package:pawpal/features/auth/presentation/widgets/auth_error_banner.dart';
+import 'package:pawpal/features/auth/presentation/widgets/google_logo.dart';
 import 'package:pawpal/features/auth/view_model/auth_controller.dart';
 
 /// Sign in with email/password or Google (FR-AUTH-01/02/05).
@@ -89,7 +90,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         controller: _email,
                         keyboardType: TextInputType.emailAddress,
                         decoration: const InputDecoration(
-                          hintText: 'e.g. sarah_and_milo@email.com',
+                          hintText: 'Email',
                           prefixIcon: Icon(Icons.alternate_email),
                         ),
                         validator: (v) =>
@@ -128,11 +129,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       const SizedBox(height: 8),
                       FilledButton(
                         onPressed: authState.isLoading ? null : _submit,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: context.appColors.secondary,
-                          foregroundColor:
-                              Theme.of(context).colorScheme.onSecondary,
-                        ),
+                        // Default FilledButton style — the same terracotta as
+                        // "Get Started Free" and "Sign Up".
                         child: authState.isLoading
                             ? const SizedBox(
                                 height: 20,
@@ -140,7 +138,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                 child:
                                     CircularProgressIndicator(strokeWidth: 2),
                               )
-                            : const Text('Log In'),
+                            : const Text('Sign In'),
                       ),
                       const SizedBox(height: 20),
                       Row(
@@ -162,7 +160,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                             : () => ref
                                 .read(authControllerProvider.notifier)
                                 .signInWithGoogle(),
-                        icon: const Icon(Icons.g_mobiledata, size: 28),
+                        icon: const GoogleLogo(size: 20),
                         label: const Text('Google'),
                         style: OutlinedButton.styleFrom(
                           backgroundColor: context.appColors.surfacePeach,
@@ -175,7 +173,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 const SizedBox(height: 16),
                 TextButton(
                   onPressed: () => context.push(SignUpScreen.path),
-                  child: const Text("Don't have an account? Sign up"),
+                  child: const Text("Don't have an account? Sign Up"),
                 ),
               ],
             ),
