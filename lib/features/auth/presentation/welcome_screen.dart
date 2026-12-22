@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
-import 'package:pawpal/features/auth/presentation/password_recovery_screen.dart';
 import 'package:pawpal/features/auth/presentation/sign_in_screen.dart';
 import 'package:pawpal/features/auth/presentation/sign_up_screen.dart';
 
-/// Onboarding landing (wireframe: welcome_to_pawpal).
+/// Onboarding landing (wireframe: welcome_to_pawpal). Fixed-height,
+/// non-scrolling: the content fits the viewport and the leftover height
+/// is spread evenly between the groups.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -16,99 +17,69 @@ class WelcomeScreen extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+          // spaceBetween spreads the leftover height evenly between the
+          // content groups instead of pooling it into one large blank gap.
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const SizedBox(height: 16),
-              // Header: on narrow / large-text screens the '100% Loving'
-              // badge moves to its own line instead of truncating
-              // (agent testers: badge clipped to '10...' at 1.3x text).
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final badge = Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.favorite_border,
-                          color: theme.colorScheme.primary, size: 20),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text('100% Loving',
-                            style: theme.textTheme.labelMedium
-                                ?.copyWith(color: context.appColors.secondary),
-                            overflow: TextOverflow.ellipsis),
+              // The paw and the brand name form one visual group — fixed
+              // 12px gap, no flexible slack between them.
+              Column(
+                children: [
+                  Container(
+                    width: 200,
+                    height: 200,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: context.appColors.surfacePeach,
+                      border: Border.all(color: context.appColors.tertiary, width: 14),
+                    ),
+                    child: Center(
+                      child: CircleAvatar(
+                        radius: 72,
+                        backgroundColor: context.appColors.primary,
+                        child: Icon(
+                          Icons.pets,
+                          size: 72,
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
                       ),
-                    ],
-                  );
-                  final brand = Row(
-                    children: [
-                      const _BrandMark(),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('PawPal',
-                              style: theme.textTheme.headlineMedium),
-                          Text('WELLNESS & CARE',
-                              style: theme.textTheme.labelSmall
-                                  ?.copyWith(color: context.appColors.outline)),
-                        ],
-                      ),
-                    ],
-                  );
-                  if (constraints.maxWidth < 420) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        brand,
-                        const SizedBox(height: 8),
-                        Align(
-                            alignment: Alignment.centerRight, child: badge),
-                      ],
-                    );
-                  }
-                  return Row(
-                    children: [
-                      Expanded(child: brand),
-                      badge,
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 24),
-              Container(
-                width: 200,
-                height: 200,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: context.appColors.surfacePeach,
-                  border: Border.all(color: context.appColors.tertiary, width: 14),
-                ),
-                child: Center(
-                  child: CircleAvatar(
-                    radius: 72,
-                    backgroundColor: context.appColors.primary,
-                    child: Icon(
-                      Icons.pets,
-                      size: 72,
-                      color: Theme.of(context).colorScheme.onPrimary,
                     ),
                   ),
-                ),
+                  const SizedBox(height: 12),
+                  // PawPal is the biggest, boldest text on the screen.
+                  Text('PawPal',
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        fontSize: 34,
+                        fontWeight: FontWeight.bold,
+                      )),
+                  Text('WELLNESS & CARE',
+                      style: theme.textTheme.labelSmall
+                          ?.copyWith(color: context.appColors.outline)),
+                ],
               ),
-              const SizedBox(height: 32),
-              Text('Happy Tails & Paws',
-                  style: theme.textTheme.headlineLarge,
-                  textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              Text(
-                'All-in-one gentle health, feeding & daily tracking '
-                'for your beloved dogs & cats.',
-                style: theme.textTheme.bodyLarge
-                    ?.copyWith(color: context.appColors.outline),
-                textAlign: TextAlign.center,
+              Column(
+                children: [
+                  // The tagline — deliberately smaller/lighter than the
+                  // brand name so it reads as a subtitle.
+                  Text('Happy Tails & Paws',
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontSize: 23,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      textAlign: TextAlign.center),
+                  const SizedBox(height: 12),
+                  Text(
+                    'All-in-one gentle health, feeding & daily tracking '
+                    'for your beloved dogs & cats.',
+                    style: theme.textTheme.bodyLarge
+                        ?.copyWith(color: context.appColors.outline),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
               ),
-              const SizedBox(height: 24),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -119,7 +90,6 @@ class WelcomeScreen extends StatelessWidget {
                   _FeatureChip(icon: Icons.monitor_weight_outlined, label: 'Weight & Vet Logs'),
                 ],
               ),
-              const SizedBox(height: 24),
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -151,31 +121,13 @@ class WelcomeScreen extends StatelessWidget {
                         child: const Text('I already have an account'),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    TextButton(
-                      onPressed: () => context.push(PasswordRecoveryScreen.path),
-                      child: const Text('Forgot password?'),
-                    ),
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
             ],
           ),
         ),
       ),
-    );
-  }
-}
-
-class _BrandMark extends StatelessWidget {
-  const _BrandMark();
-
-  @override
-  Widget build(BuildContext context) {
-    return CircleAvatar(
-      backgroundColor: context.appColors.secondary,
-      child: Icon(Icons.pets, color: Theme.of(context).colorScheme.onSecondary),
     );
   }
 }

@@ -54,130 +54,149 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Sign In')),
       body: SafeArea(
-        child: SingleChildScrollView(
-          // Bottom room so the buttons clear the system navigation bar
-          // at large text sizes.
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 16),
-                Text('Welcome back, pet parent! 🐾',
-                    style: theme.textTheme.headlineSmall),
-                const SizedBox(height: 4),
-                Text(
-                  'Sign in to keep your furry family on track.',
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: context.appColors.outline),
-                ),
-                const SizedBox(height: 20),
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: context.appColors.surfaceCard,
-                    borderRadius: BorderRadius.circular(AppRadii.panel),
-                    boxShadow: context.appColors.shadowCard,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (authState.hasError)
-                        AuthErrorBanner(error: authState.error!),
-                      TextFormField(
-                        controller: _email,
-                        keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(
-                          hintText: 'e.g. sarah_and_milo@email.com',
-                          prefixIcon: Icon(Icons.alternate_email),
+        // The min-height ConstrainedBox + spaceBetween pair anchors the
+        // footer switch link to the bottom safe area while the page stays
+        // scrollable (the body shrinks when the keyboard opens, moving the
+        // footer up instead of covering the form).
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 16),
+                        Text('Welcome back, pet parent! 🐾',
+                            style: theme.textTheme.headlineSmall),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Sign in to keep your furry family on track.',
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(color: context.appColors.outline),
                         ),
-                        validator: (v) =>
-                            v != null && v.contains('@') && v.contains('.')
-                                ? null
-                                : 'Enter a valid email',
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        controller: _password,
-                        obscureText: _obscure,
-                        decoration: InputDecoration(
-                          hintText: 'Password',
-                          prefixIcon: const Icon(Icons.lock_outline),
-                          suffixIcon: IconButton(
-                            tooltip:
-                                _obscure ? 'Show password' : 'Hide password',
-                            icon: Icon(_obscure
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined),
-                            onPressed: () =>
-                                setState(() => _obscure = !_obscure),
+                        const SizedBox(height: 20),
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: context.appColors.surfaceCard,
+                            borderRadius: BorderRadius.circular(AppRadii.panel),
+                            boxShadow: context.appColors.shadowCard,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (authState.hasError)
+                                AuthErrorBanner(error: authState.error!),
+                              TextFormField(
+                                controller: _email,
+                                keyboardType: TextInputType.emailAddress,
+                                decoration: const InputDecoration(
+                                  hintText: 'Email',
+                                  prefixIcon: Icon(Icons.alternate_email),
+                                ),
+                                validator: (v) =>
+                                    v != null && v.contains('@') && v.contains('.')
+                                        ? null
+                                        : 'Enter a valid email',
+                              ),
+                              const SizedBox(height: 16),
+                              TextFormField(
+                                controller: _password,
+                                obscureText: _obscure,
+                                decoration: InputDecoration(
+                                  hintText: 'Password',
+                                  prefixIcon: const Icon(Icons.lock_outline),
+                                  suffixIcon: IconButton(
+                                    tooltip:
+                                        _obscure ? 'Show password' : 'Hide password',
+                                    icon: Icon(_obscure
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined),
+                                    onPressed: () =>
+                                        setState(() => _obscure = !_obscure),
+                                  ),
+                                ),
+                                validator: (v) =>
+                                    v != null && v.length >= 6 ? null : 'Min 6 characters',
+                              ),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: () =>
+                                      context.push(PasswordRecoveryScreen.path),
+                                  child: const Text('Forgot password?'),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              FilledButton(
+                                onPressed: authState.isLoading ? null : _submit,
+                                // Default FilledButton style — the same
+                                // terracotta as "Get Started Free" and
+                                // "Sign Up".
+                                child: authState.isLoading
+                                    ? const SizedBox(
+                                        height: 20,
+                                        width: 20,
+                                        child:
+                                            CircularProgressIndicator(strokeWidth: 2),
+                                      )
+                                    : const Text('Sign In'),
+                              ),
+                              const SizedBox(height: 20),
+                              Row(
+                                children: [
+                                  const Expanded(child: Divider()),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                                    child: Text('or continue with',
+                                        style: theme.textTheme.bodySmall
+                                            ?.copyWith(color: context.appColors.outline)),
+                                  ),
+                                  const Expanded(child: Divider()),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              OutlinedButton(
+                                onPressed: authState.isLoading
+                                    ? null
+                                    : () => ref
+                                        .read(authControllerProvider.notifier)
+                                        .signInWithGoogle(),
+                                style: OutlinedButton.styleFrom(
+                                  backgroundColor: context.appColors.surfacePeach,
+                                  side: BorderSide.none,
+                                ),
+                                // Centered row so the monochrome G sits
+                                // squarely on the label's vertical centre.
+                                child: const Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.g_mobiledata, size: 28),
+                                    SizedBox(width: 12),
+                                    Text('Google'),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        validator: (v) =>
-                            v != null && v.length >= 6 ? null : 'Min 6 characters',
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: () =>
-                              context.push(PasswordRecoveryScreen.path),
-                          child: const Text('Forgot password?'),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      FilledButton(
-                        onPressed: authState.isLoading ? null : _submit,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: context.appColors.secondary,
-                          foregroundColor:
-                              Theme.of(context).colorScheme.onSecondary,
-                        ),
-                        child: authState.isLoading
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const Text('Log In'),
-                      ),
-                      const SizedBox(height: 20),
-                      Row(
-                        children: [
-                          const Expanded(child: Divider()),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Text('or continue with',
-                                style: theme.textTheme.bodySmall
-                                    ?.copyWith(color: context.appColors.outline)),
-                          ),
-                          const Expanded(child: Divider()),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      OutlinedButton.icon(
-                        onPressed: authState.isLoading
-                            ? null
-                            : () => ref
-                                .read(authControllerProvider.notifier)
-                                .signInWithGoogle(),
-                        icon: const Icon(Icons.g_mobiledata, size: 28),
-                        label: const Text('Google'),
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: context.appColors.surfacePeach,
-                          side: BorderSide.none,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                TextButton(
-                  onPressed: () => context.push(SignUpScreen.path),
-                  child: const Text("Don't have an account? Sign up"),
-                ),
-              ],
+                  TextButton(
+                    onPressed: () => context.push(SignUpScreen.path),
+                    child: const Text("Don't have an account? Sign Up"),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
