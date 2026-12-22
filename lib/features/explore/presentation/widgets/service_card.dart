@@ -5,8 +5,8 @@ import 'package:pawpal/features/explore/domain/pet_service.dart';
 import 'package:pawpal/features/explore/presentation/widgets/service_contact_actions.dart';
 
 /// Text-only listing card (FR-EXP-11/12, STYLE.md §5/§6): category tag,
-/// hours, name, address, contact actions (FR-EXP-13/14). No images,
-/// ratings, verified badge or last-updated date (FR-EXP-12/19).
+/// hours, name, address, description, contact actions (FR-EXP-13/14). No
+/// images, ratings, verified badge or last-updated date (FR-EXP-12/19).
 class ServiceCard extends StatelessWidget {
   const ServiceCard({super.key, required this.service, this.distanceKm});
 
@@ -19,6 +19,7 @@ class ServiceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final hours = service.hours;
+    final description = service.description;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -72,6 +73,15 @@ class ServiceCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
+          if (description != null && description.isNotEmpty) ...[
+            Text(
+              description,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: text.bodyMedium?.copyWith(color: context.appColors.outline),
+            ),
+            const SizedBox(height: 14),
+          ],
           ServiceContactActions(service: service),
         ],
       ),

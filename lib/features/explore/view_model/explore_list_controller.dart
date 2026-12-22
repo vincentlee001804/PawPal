@@ -71,9 +71,9 @@ const _distance = Distance();
 
 /// Filters and orders the directory for the list view.
 ///
-/// - FR-EXP-07: filter by category and by location. A chosen town limits the
-///   list to that town; a GPS fix has no town, so it only drives distance and
-///   ordering.
+/// - FR-EXP-07: filter by category, by location and by name. A chosen town
+///   limits the list to that town; a GPS fix has no town, so it only drives
+///   distance and ordering.
 /// - FR-EXP-10: there is no distance-radius filter.
 /// - FR-EXP-08/09: order by nearest / A–Z / recommended.
 List<ListedService> arrangeServices(
@@ -81,14 +81,18 @@ List<ListedService> arrangeServices(
       ServiceCategory? category,
       required ExploreLocation location,
       required ExploreSort sort,
+      String? query,
     }) {
   final basis = locationBasis(location);
   final townName = location is LocationTown ? location.town.town : null;
+  final needle = query?.trim().toLowerCase();
 
   final listed = [
     for (final s in services)
       if ((category == null || s.categoryName == category.dbName) &&
-          (townName == null || s.town == townName))
+          (townName == null || s.town == townName) &&
+          (needle == null || needle.isEmpty ||
+              s.name.toLowerCase().contains(needle)))
         ListedService(
           s,
           basis != null && s.hasCoordinates

@@ -12,9 +12,9 @@ import 'package:pawpal/features/explore/view_model/explore_location_controller.d
 
 /// Text-based directory list (FR-EXP-11/12) driven by [servicesListProvider].
 ///
-/// Filtered by the category chip and the chosen location (FR-EXP-07), ordered
-/// by the sort menu (FR-EXP-08/09/16; no radius filter, FR-EXP-10).
-/// Pull to refresh.
+/// Filtered by the category chip, the chosen location and the name search
+/// (FR-EXP-07), ordered by the sort menu (FR-EXP-08/09/16; no radius filter,
+/// FR-EXP-10). Pull to refresh.
 ///
 /// Shows the first [exploreListPageSize] entries, then loads more as the
 /// user scrolls (FR-EXP-15). The directory is fetched once, so paging is
@@ -34,6 +34,19 @@ class ExploreListView extends ConsumerStatefulWidget {
 class _ExploreListViewState extends ConsumerState<ExploreListView> {
   int _visible = exploreListPageSize;
   bool _loadScheduled = false;
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onQueryChanged(String value) {
+    _query = value;
+    _resetPaging();
+  }
 
   @override
   void didUpdateWidget(ExploreListView oldWidget) {
@@ -75,6 +88,13 @@ class _ExploreListViewState extends ConsumerState<ExploreListView> {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 12),
+          child: _SearchField(
+            controller: _searchController,
+            onChanged: _onQueryChanged,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
           child: Row(
             children: [
               Expanded(
@@ -112,6 +132,7 @@ class _ExploreListViewState extends ConsumerState<ExploreListView> {
                   category: category,
                   location: location,
                   sort: sort,
+                  query: _query,
                 );
 
                 if (listed.isEmpty) {
@@ -164,6 +185,47 @@ class _ExploreListViewState extends ConsumerState<ExploreListView> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Name search (FR-EXP-07): filters the directory client-side as the user
+/// types. Styled like the sort pill — rounded, surfacePeach — with a clear
+/// button once a query is entered.
+class _SearchField extends StatelessWidget {
+  const _SearchField({required this.controller, required this.onChanged});
+
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      onChanged: onChanged,
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        hintText: 'Search by name',
+        prefixIcon: Icon(Icons.search,
+            size: 20, color: context.appColors.secondary),
+        suffixIcon: controller.text.isEmpty
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.clear, size: 20),
+                onPressed: () {
+                  controller.clear();
+                  onChanged('');
+                },
+              ),
+        filled: true,
+        fillColor: context.appColors.surfacePeach,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(9999),
+          borderSide: BorderSide.none,
+        ),
+      ),
     );
   }
 }

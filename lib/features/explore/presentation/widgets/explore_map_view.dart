@@ -174,6 +174,19 @@ class ExploreMapView extends ConsumerWidget {
                 Text(service.hours!,
                     style: TextStyle(color: context.appColors.outline)),
               ],
+              if (service.description != null &&
+                  service.description!.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  service.description!,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
+                      ?.copyWith(color: context.appColors.outline),
+                ),
+              ],
               const SizedBox(height: 12),
               ServiceContactActions(service: service),
             ],
