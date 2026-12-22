@@ -8,6 +8,7 @@ import {
   CardContent,
   CircularProgress,
   Container,
+  Divider,
   TextField,
   Typography,
 } from '@mui/material';
@@ -106,6 +107,38 @@ export default function SignInPage({ notAdmin }: { notAdmin: boolean }) {
                 startIcon={busy ? <CircularProgress size={18} color="inherit" /> : undefined}
               >
                 {busy ? 'Signing in…' : 'Sign In'}
+              </Button>
+
+              <Divider>
+                <Typography variant="body2" color="text.secondary">
+                  or continue with
+                </Typography>
+              </Divider>
+              {/*
+                Google OAuth (FR-AUTH-12): signing in with Google alone never
+                grants admin — the role check in App still gates access, so
+                only dev-team-approved admin accounts get past the sign-in
+                screen either way.
+              */}
+              <Button
+                variant="outlined"
+                size="large"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  const { error: oauthError } = await supabase.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: { redirectTo: window.location.origin },
+                  });
+                  if (oauthError) {
+                    setError(oauthError.message);
+                    setBusy(false);
+                  }
+                  // On success the browser navigates to Google and back;
+                  // App's auth gate runs on return.
+                }}
+              >
+                Google
               </Button>
             </Box>
           </form>
