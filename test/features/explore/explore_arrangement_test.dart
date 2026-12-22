@@ -127,6 +127,49 @@ void main() {
       );
       expect(listed.every((l) => l.distanceKm == null), isTrue);
     });
+
+    test('name query matches case-insensitively (FR-EXP-07)', () {
+      final listed = arrangeServices(
+        _all,
+        location: const LocationUnset(),
+        sort: ExploreSort.nameAz,
+        query: 'ALPHA',
+      );
+      expect(_names(listed), ['alpha Far']);
+    });
+
+    test('name query with no match yields an empty list', () {
+      final listed = arrangeServices(
+        _all,
+        location: const LocationUnset(),
+        sort: ExploreSort.nameAz,
+        query: 'does not exist',
+      );
+      expect(listed, isEmpty);
+    });
+
+    test('blank name query keeps every service', () {
+      final listed = arrangeServices(
+        _all,
+        location: const LocationUnset(),
+        sort: ExploreSort.nameAz,
+        query: '   ',
+      );
+      expect(_names(listed),
+          ['alpha Far', 'Mid', 'No Coords', 'Zed Near']);
+    });
+
+    test('name query combines with category and town filters (FR-EXP-07)',
+            () {
+          final listed = arrangeServices(
+            _all,
+            category: ServiceCategory.veterinary,
+            location: const LocationTown(_kuchingTown),
+            sort: ExploreSort.nameAz,
+            query: 'zed',
+          );
+          expect(_names(listed), ['Zed Near']);
+        });
   });
 
   group('effectiveSort (FR-EXP-16)', () {

@@ -108,6 +108,38 @@ void main() {
     expect(find.text('Sample Vet Clinic'), findsOneWidget);
   });
 
+  testWidgets('Name search narrows the list (FR-EXP-07)', (tester) async {
+    await _pump(tester, [_vet, _groomer]);
+
+    await tester.enterText(find.byType(TextField), 'vet');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sample Vet Clinic'), findsOneWidget);
+    expect(find.text('Sample Groomer'), findsNothing);
+
+    // Clearing the search restores the full list.
+    await tester.tap(find.byIcon(Icons.clear));
+    await tester.pumpAndSettle();
+    expect(find.text('Sample Vet Clinic'), findsOneWidget);
+    expect(find.text('Sample Groomer'), findsOneWidget);
+  });
+
+  testWidgets('Cards show the listing description (FR-EXP-11)',
+          (tester) async {
+        const described = PetService(
+          id: 'd1',
+          name: 'Described Clinic',
+          categoryName: 'Veterinary Clinics',
+          town: 'Kuching',
+          address: 'Jalan Described',
+          description: 'Small-animal practice with evening hours.',
+        );
+        await _pump(tester, [described, _groomer]);
+
+        expect(find.text('Small-animal practice with evening hours.'),
+            findsOneWidget);
+      });
+
   testWidgets('Shows an empty notice for a category with no services',
           (tester) async {
         await _pump(tester, [_vet]);
@@ -216,9 +248,11 @@ void main() {
         await tester.scrollUntilVisible(
           find.text('Svc 24'),
           400,
+          // The search TextField adds its own horizontal editable Scrollable,
+          // so target the list's Scrollable via the RefreshIndicator wrapper.
           scrollable: find
               .descendant(
-            of: find.byType(ExploreListView),
+            of: find.byType(RefreshIndicator),
             matching: find.byType(Scrollable),
           )
               .first,
