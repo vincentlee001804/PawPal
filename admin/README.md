@@ -13,6 +13,15 @@ npm run dev            # http://localhost:5173
 
 `npm run build` must pass before merging (definition of done).
 
+## Deploy
+
+Auto-deploys to Vercel (Hobby) on every merge to `main`; PRs get preview
+deployments. Project root is this `admin/` directory (set in the Vercel
+project's Root Directory setting). Production URL and env vars
+(`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) live in the Vercel project
+settings — never commit `.env`. After deploying to a new domain, add it in
+Supabase → Authentication → URL Configuration so OAuth can redirect back.
+
 ## Notes
 
 - Sign-in is email/password. Non-admin accounts are refused after sign-in
