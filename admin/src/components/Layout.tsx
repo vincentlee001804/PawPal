@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   AppBar,
@@ -49,7 +49,24 @@ export default function Layout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [bellAnchor, setBellAnchor] = useState<HTMLElement | null>(null);
+  // The badge counts notices newer than the last time the admin opened the
+  // bell — a true "new for you" count, not the size of the recent list.
+  const [lastSeenAt, setLastSeenAt] = useState<number>(() =>
+    Number(sessionStorage.getItem('pawpal-admin-bell-seen') ?? 0),
+  );
   const navigate = useNavigate();
+
+  const openBell = (e: MouseEvent<HTMLElement>) => {
+    setBellAnchor(e.currentTarget);
+    loadNotices();
+    const now = Date.now();
+    sessionStorage.setItem('pawpal-admin-bell-seen', String(now));
+    setLastSeenAt(now);
+  };
+
+  const unseenCount = notices.filter(
+    (n) => new Date(n.created_at).getTime() > lastSeenAt,
+  ).length;
 
   // FR-ADM-18/19: bell previews only, 7-day retention enforced server-side.
   const loadNotices = async () => {
@@ -149,8 +166,8 @@ export default function Layout() {
             PawPal Admin
           </Typography>
           <Tooltip title="Notifications">
-            <IconButton onClick={(e) => { setBellAnchor(e.currentTarget); loadNotices(); }}>
-              <Badge badgeContent={notices.length} color="primary">
+            <IconButton onClick={openBell}>
+              <Badge badgeContent={unseenCount || null} color="primary">
                 <NotificationsIcon />
               </Badge>
             </IconButton>
@@ -172,7 +189,7 @@ export default function Layout() {
         anchorEl={bellAnchor}
         open={!!bellAnchor}
         onClose={() => setBellAnchor(null)}
-        PaperProps={{ sx: { width: 340, borderRadius: 3, mt: 1 } }}
+        PaperProps={{ sx: { width: 340, borderRadius: 2, mt: 1 } }}
       >
         <MenuItem disabled>
           <Typography variant="subtitle2">Notifications (last 7 days)</Typography>

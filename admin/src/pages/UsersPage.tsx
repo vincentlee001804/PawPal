@@ -23,6 +23,7 @@ import {
   Typography,
 } from '@mui/material';
 import { supabase, setUserStatus } from '../lib/supabase';
+import { friendlyError } from '../lib/errors';
 
 // FR-ADM-06/07/08: search, filter, activate/deactivate, view pets
 // (view-only). FR-ADM-17: 10 rows per page.
@@ -48,6 +49,8 @@ export default function UsersPage() {
   const [page, setPage] = useState(1);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [petsDialog, setPetsDialog] = useState<{ owner: Profile; pets: Pet[] } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<Profile | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -57,7 +60,7 @@ export default function UsersPage() {
       .select('id, email, display_name, role, is_active, created_at')
       .eq('role', 'owner')
       .order('created_at', { ascending: false });
-    if (loadError) setError(loadError.message);
+    if (loadError) setError(friendlyError(loadError));
     setProfiles((data as Profile[] | null) ?? []);
     setLoading(false);
   };
@@ -85,7 +88,14 @@ export default function UsersPage() {
     setError(null);
     const result = await setUserStatus(p.id, !p.is_active);
     if (!result.ok) {
-      setError(result.error ?? 'Status change failed');
+      setError(friendlyError(result.error ?? 'Status change failed'));
+    } else {
+      const name = p.display_name ?? p.email ?? 'User';
+      setNotice(
+        p.is_active
+          ? `${name} deactivated. They have been signed out and cannot log in until reactivated.`
+          : `${name} reactivated. They can log in again.`,
+      );
     }
     await load();
     setBusyId(null);
@@ -109,6 +119,11 @@ export default function UsersPage() {
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {error}
+        </Alert>
+      )}
+      {notice && (
+        <Alert severity="success" sx={{ mb: 2 }} onClose={() => setNotice(null)}>
+          {notice}
         </Alert>
       )}
 
@@ -179,7 +194,7 @@ export default function UsersPage() {
                           variant={p.is_active ? 'outlined' : 'contained'}
                           color={p.is_active ? 'error' : 'primary'}
                           disabled={busyId === p.id}
-                          onClick={() => toggle(p)}
+                          onClick={() => (p.is_active ? setConfirming(p) : toggle(p))}
                         >
                           {busyId === p.id
                             ? 'Working…'
@@ -209,6 +224,34 @@ export default function UsersPage() {
       <Stack alignItems="center" mt={2}>
         <Pagination count={pageCount} page={page} onChange={(_, v) => setPage(v)} />
       </Stack>
+
+      <Dialog
+        open={!!confirming}
+        onClose={() => setConfirming(null)}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle>Deactivate {confirming?.display_name ?? confirming?.email ?? 'this user'}?</DialogTitle>
+        <DialogContent>
+          They will be signed out immediately and will not be able to log in until
+          an admin reactivates their account.
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirming(null)}>Cancel</Button>
+          <Button
+            variant="contained"
+            color="error"
+            disabled={!!busyId}
+            onClick={() => {
+              const target = confirming;
+              setConfirming(null);
+              if (target) toggle(target);
+            }}
+          >
+            Deactivate
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <Dialog
         open={!!petsDialog}

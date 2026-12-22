@@ -12,6 +12,7 @@ import {
   DialogTitle,
   FormControl,
   FormControlLabel,
+  IconButton,
   InputLabel,
   MenuItem,
   Pagination,
@@ -26,10 +27,16 @@ import {
   TableHead,
   TableRow,
   TextField,
+  Tooltip,
   Typography,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import { supabase } from '../lib/supabase';
+import { friendlyError } from '../lib/errors';
 
 // FR-ADM-09/10/11: listings add/edit/delete/deactivate. Inactive listings
 // are hidden from the mobile app's Explore (RLS is_active = true).
@@ -100,7 +107,7 @@ export default function ListingsPage() {
       supabase.from('service_categories').select('id, name').order('sort_order'),
       supabase.from('locations').select('id, town').order('town'),
     ]);
-    if (svc.error) setError(svc.error.message);
+    if (svc.error) setError(friendlyError(svc.error));
     setListings((svc.data as Listing[] | null) ?? []);
     setCategories((cats.data as Category[] | null) ?? []);
     setTowns((locs.data as Town[] | null) ?? []);
@@ -153,7 +160,7 @@ export default function ListingsPage() {
       result = await supabase.from('pet_services').insert(row);
     }
     if (result.error) {
-      setError(result.error.message);
+      setError(friendlyError(result.error));
       return;
     }
     setNotice(editing.id ? 'Listing updated.' : 'Listing added.');
@@ -173,7 +180,7 @@ export default function ListingsPage() {
       .from('pet_services')
       .delete()
       .eq('id', confirmDelete.id);
-    setError(delError?.message ?? null);
+    setError(delError ? friendlyError(delError) : null);
     setNotice(delError ? null : 'Listing deleted.');
     setConfirmDelete(null);
     await load();
@@ -270,16 +277,35 @@ export default function ListingsPage() {
                       />
                     </TableCell>
                     <TableCell align="right">
-                      <Stack direction="row" gap={1} justifyContent="flex-end">
-                        <Button size="small" onClick={() => setEditing(l)}>
-                          Edit
-                        </Button>
-                        <Button size="small" onClick={() => toggleActive(l)}>
-                          {l.is_active ? 'Hide' : 'Show'}
-                        </Button>
-                        <Button size="small" color="error" onClick={() => setConfirmDelete(l)}>
-                          Delete
-                        </Button>
+                      <Stack direction="row" gap={0.5} justifyContent="flex-end">
+                        <Tooltip title="Edit">
+                          <IconButton
+                            size="small"
+                            aria-label={`Edit ${l.name}`}
+                            onClick={() => setEditing(l)}
+                          >
+                            <EditIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title={l.is_active ? 'Hide from Explore' : 'Show in Explore'}>
+                          <IconButton
+                            size="small"
+                            aria-label={l.is_active ? `Hide ${l.name}` : `Show ${l.name}`}
+                            onClick={() => toggleActive(l)}
+                          >
+                            {l.is_active ? <VisibilityOffIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Delete">
+                          <IconButton
+                            size="small"
+                            color="error"
+                            aria-label={`Delete ${l.name}`}
+                            onClick={() => setConfirmDelete(l)}
+                          >
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
                       </Stack>
                     </TableCell>
                   </TableRow>

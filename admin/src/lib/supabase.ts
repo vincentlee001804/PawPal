@@ -3,14 +3,14 @@ import { createClient } from '@supabase/supabase-js';
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
-if (!url || !anonKey) {
-  // Fail loudly at startup rather than with a cryptic network error later.
-  throw new Error(
-    'Missing VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY. Copy admin/.env.example to admin/.env and fill them in.',
-  );
-}
+// Missing config is surfaced as a setup screen by main.tsx — never as a blank
+// page (the module must still load so that screen can render).
+export const configError: string | null =
+  !url || !anonKey
+    ? 'Missing VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY. Copy admin/.env.example to admin/.env and fill them in.'
+    : null;
 
-export const supabase = createClient(url, anonKey);
+export const supabase = createClient(url ?? 'https://placeholder.invalid', anonKey ?? 'placeholder');
 
 export async function isAdmin(): Promise<boolean> {
   const { data, error } = await supabase.rpc('is_admin');

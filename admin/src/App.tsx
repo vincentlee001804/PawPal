@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { Box, CircularProgress } from '@mui/material';
+import { Box, CircularProgress, Snackbar, Button } from '@mui/material';
 import { supabase, isAdmin } from './lib/supabase';
-import { useInactivityLogout } from './lib/session';
+import { useInactivityLogout, consumeInactivitySignout } from './lib/session';
 import Layout from './components/Layout';
 import SignInPage from './pages/SignInPage';
 import DashboardPage from './pages/DashboardPage';
@@ -15,6 +15,8 @@ type AuthState = 'loading' | 'signed-out' | 'admin' | 'not-admin';
 
 export default function App() {
   const [auth, setAuth] = useState<AuthState>('loading');
+  const [signoutWarning, setSignoutWarning] = useState(false);
+  const [signedOutForInactivity, setSignedOutForInactivity] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -37,6 +39,8 @@ export default function App() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session) {
+        setSignoutWarning(false);
+        setSignedOutForInactivity(consumeInactivitySignout());
         setAuth('signed-out');
         navigate('/sign-in', { replace: true });
       }
@@ -47,7 +51,7 @@ export default function App() {
     };
   }, [navigate]);
 
-  useInactivityLogout(auth === 'admin');
+  useInactivityLogout(auth === 'admin', () => setSignoutWarning(true));
 
   if (auth === 'loading') {
     return (
@@ -60,14 +64,38 @@ export default function App() {
   if (auth !== 'admin') {
     return (
       <Routes>
-        <Route path="/sign-in" element={<SignInPage notAdmin={auth === 'not-admin'} />} />
+        <Route
+          path="/sign-in"
+          element={
+            <SignInPage
+              notAdmin={auth === 'not-admin'}
+              inactive={signedOutForInactivity}
+            />
+          }
+        />
         <Route path="*" element={<Navigate to="/sign-in" replace />} />
       </Routes>
     );
   }
 
   return (
-    <Routes>
+    <>
+      <Snackbar
+        open={signoutWarning}
+        onClose={() => setSignoutWarning(false)}
+        message="You'll be signed out in 5 minutes due to inactivity."
+        action={
+          <Button
+            color="inherit"
+            size="small"
+            onClick={() => setSignoutWarning(false)}
+          >
+            Stay signed in
+          </Button>
+        }
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      />
+      <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/dashboard" element={<DashboardPage />} />
@@ -78,5 +106,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Route>
     </Routes>
+    </>
   );
 }
