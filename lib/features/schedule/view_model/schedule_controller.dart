@@ -21,14 +21,12 @@ class DayEntry {
 
 class ScheduleState {
   const ScheduleState({
-    required this.selectedDay,
     required this.activities,
     required this.occurrences,
     this.appointments = const [],
     this.fromCache = false,
   });
 
-  final DateTime selectedDay;
   final List<CareActivity> activities;
   final List<CareOccurrence> occurrences;
 
@@ -79,6 +77,25 @@ final scheduleControllerProvider =
     AsyncNotifierProvider<ScheduleController, ScheduleState>(
         ScheduleController.new);
 
+/// The day the Scheduler shows. Lives in its own provider — initialized to
+/// today exactly once — so async reloads (refresh, tab-switch invalidation,
+/// create/edit/delete) can never snap it back to today, and a tap made while
+/// the first load is still in flight sticks instead of being swallowed by
+/// AsyncLoading.
+final scheduleSelectedDayProvider =
+    NotifierProvider<ScheduleSelectedDay, DateTime>(ScheduleSelectedDay.new);
+
+class ScheduleSelectedDay extends Notifier<DateTime> {
+  @override
+  DateTime build() {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  void select(DateTime day) =>
+      state = DateTime(day.year, day.month, day.day);
+}
+
 class ScheduleController extends AsyncNotifier<ScheduleState> {
   ScheduleRepository get _repo => ref.read(scheduleRepositoryProvider);
   RecordsRepository get _recordsRepo => ref.read(recordsRepositoryProvider);
@@ -103,7 +120,6 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
       final appointments = await _recordsRepo.fetchAppointmentsBetween(
           from: window.from, to: window.to);
       return ScheduleState(
-        selectedDay: DateTime(now.year, now.month, now.day),
         activities: activities,
         occurrences: occurrences,
         appointments: appointments,
@@ -128,7 +144,6 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
         rethrow;
       }
       return ScheduleState(
-        selectedDay: DateTime(now.year, now.month, now.day),
         activities: activities,
         occurrences: occurrences,
         appointments: appointments,
@@ -147,14 +162,11 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
     } catch (_) {}
   }
 
-  void selectDay(DateTime day) => state = state.whenData(
-      (s) => ScheduleState(
-            selectedDay: DateTime(day.year, day.month, day.day),
-            activities: s.activities,
-            occurrences: s.occurrences,
-            appointments: s.appointments,
-            fromCache: s.fromCache,
-          ));
+  /// Selects the day shown by the Scheduler. Delegates to
+  /// [scheduleSelectedDayProvider] so the selection survives reloads; kept on
+  /// the controller for the notification-history deep link (FR-NOT-05/09).
+  void selectDay(DateTime day) =>
+      ref.read(scheduleSelectedDayProvider.notifier).select(day);
 
   /// Returns an error message to show, or null on success.
   Future<String?> create({
