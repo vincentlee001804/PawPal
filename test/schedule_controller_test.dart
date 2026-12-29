@@ -204,6 +204,39 @@ void main() {
     expect(entries.single.occurrence.dueAt, DateTime(2026, 12, 2, 8));
   });
 
+  test('selected day survives refresh (no snap back to today)', () async {
+    final container = makeContainer();
+    addTearDown(container.dispose);
+    await container.read(scheduleControllerProvider.future);
+
+    container
+        .read(scheduleSelectedDayProvider.notifier)
+        .select(DateTime(2026, 12, 31));
+
+    await container.read(scheduleControllerProvider.notifier).refresh();
+
+    expect(container.read(scheduleSelectedDayProvider),
+        DateTime(2026, 12, 31));
+  });
+
+  test('selected day set during the first load still sticks (cold-start '
+      'race: previously the tap was swallowed and the finishing load '
+      'reset the day to today)', () async {
+    final container = makeContainer();
+    addTearDown(container.dispose);
+
+    // Kick off the initial load but do NOT await it — the user can tap a
+    // date while the data is still in flight.
+    final pending = container.read(scheduleControllerProvider.future);
+    container
+        .read(scheduleSelectedDayProvider.notifier)
+        .select(DateTime(2026, 12, 31));
+    await pending;
+
+    expect(container.read(scheduleSelectedDayProvider),
+        DateTime(2026, 12, 31));
+  });
+
   test('loads window appointments into state (FR-REC-02 in Scheduler UI)',
       () async {
     final container = makeContainer();

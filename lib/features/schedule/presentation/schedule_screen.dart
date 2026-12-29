@@ -226,6 +226,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final asyncState = ref.watch(scheduleControllerProvider);
+    final selectedDay = ref.watch(scheduleSelectedDayProvider);
     final pets = ref.watch(petsListProvider).value ?? const [];
 
     return PawPalScaffold(
@@ -239,14 +240,14 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
           final hasItems =
               state
                   .entriesFor(
-                    state.selectedDay,
+                    selectedDay,
                     petId: _petFilterId,
                     status: _statusFilter,
                   )
                   .isNotEmpty ||
               state
                   .appointmentsFor(
-                    state.selectedDay,
+                    selectedDay,
                     petId: _petFilterId,
                   )
                   .isNotEmpty;
@@ -303,12 +304,12 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                 MonthCalendar.dayKey(a.appointmentDate),
             };
             final entries = state.entriesFor(
-              state.selectedDay,
+              selectedDay,
               petId: _petFilterId,
               status: _statusFilter,
             );
             final appointments = state.appointmentsFor(
-              state.selectedDay,
+              selectedDay,
               petId: _petFilterId,
             );
             final dayItems = <({DateTime at, Widget tile})>[
@@ -373,13 +374,13 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                   ),
                 MonthCalendar(
                   month: _displayMonth,
-                  selectedDay: state.selectedDay,
+                  selectedDay: selectedDay,
                   markedDayKeys: marked,
                   dayColors: dayColors,
                   onSelectDay: (day) {
                     ref
-                        .read(scheduleControllerProvider.notifier)
-                        .selectDay(day);
+                        .read(scheduleSelectedDayProvider.notifier)
+                        .select(day);
                     setState(
                       () => _displayMonth = DateTime(day.year, day.month),
                     );
@@ -471,7 +472,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                   // Horizontal insets come from PawPalScaffold.contentPadding.
                   padding: const EdgeInsets.fromLTRB(4, 16, 4, 4),
                   child: Text(
-                    _dayTitle(state.selectedDay),
+                    _dayTitle(selectedDay),
                     style: theme.textTheme.headlineSmall,
                   ),
                 ),
