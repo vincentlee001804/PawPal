@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Required for Supabase Auth, PostgREST and Storage in release builds;
+         debug and profile manifests only declare it for development. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Local reminders (FR-NOT-01..03); exact alarms fall back to inexact
          when the special access is not granted (SRS §12 decision). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
