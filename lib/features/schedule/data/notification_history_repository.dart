@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/core/supabase_provider.dart';
+import 'package:pawpal/features/records/data/records_repository.dart';
+import 'package:pawpal/features/records/domain/record_models.dart';
 import 'package:pawpal/features/schedule/data/pets_repository.dart';
 import 'package:pawpal/features/schedule/data/schedule_repository.dart';
-import 'package:pawpal/features/schedule/domain/care_activity.dart';
+import 'package:pawpal/features/schedule/domain/notification_history_builder.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// A delivered-reminder record for the notification centre (FR-NOT-04/05).
@@ -77,11 +79,14 @@ class NotificationHistoryRepository {
         .toList();
   }
 
-  /// App-open sync (FR-NOT-05): occurrences whose alert time has passed are
-  /// recorded as delivered reminders. Idempotent via the unique constraint;
-  /// also prunes entries older than 30 days (FR-NOT-04).
+  /// App-open / refresh sync (FR-NOT-04/05): reminder alerts whose time has
+  /// already passed (care occurrences, appointments, vaccinations) are
+  /// recorded using their actual alert timestamp as created_at — never the
+  /// sync wall-clock time. Insert-only on conflict via ignoreDuplicates so
+  /// re-syncing never bumps old timestamps; prunes entries older than 30 days.
   Future<void> syncFromOccurrences() async {
     final scheduleRepo = _ref.read(scheduleRepositoryProvider);
+    final recordsRepo = _ref.read(recordsRepositoryProvider);
     final now = DateTime.now();
     final windowStart = DateTime(now.year, now.month, now.day)
         .subtract(const Duration(days: 30));
@@ -94,28 +99,31 @@ class NotificationHistoryRepository {
         p.id: p.name,
     };
 
-    final rows = <Map<String, dynamic>>[];
-    for (final occurrence in occurrences) {
-      if (occurrence.dueAt.isAfter(now) || occurrence.isExcluded) continue;
-      final activity = activities
-          .where((a) => a.id == occurrence.activityId)
-          .firstOrNull;
-      if (activity == null) continue;
-      final petName = petNames[activity.petId] ?? 'Your pet';
-      rows.add({
-        'owner_id': _accountId,
-        'title': '$petName · ${activity.title}',
-        'message': activity.type == CareActivityType.medication
-            ? 'Medication: ${activity.medicationName ?? '—'}'
-            : 'Care reminder',
-        'related_type': 'care_occurrence',
-        'related_id': occurrence.id,
-      });
-    }
+    var appointments = <Appointment>[];
+    try {
+      appointments = await recordsRepo.fetchAppointmentsBetween(
+          from: windowStart, to: now);
+    } catch (_) {}
+    var vaccinations = <VaccinationRecord>[];
+    try {
+      vaccinations = await recordsRepo.fetchVaccinations();
+    } catch (_) {}
+
+    final rows = NotificationHistoryBuilder.buildRows(
+      accountId: _accountId,
+      activities: activities,
+      occurrences: occurrences,
+      appointments: appointments,
+      vaccinations: vaccinations,
+      petNames: petNames,
+      now: now,
+    );
     if (rows.isNotEmpty) {
-      await _client
-          .from('mobile_notification_history')
-          .upsert(rows, onConflict: 'owner_id,related_type,related_id');
+      await _client.from('mobile_notification_history').upsert(
+        rows,
+        onConflict: 'owner_id,related_type,related_id',
+        ignoreDuplicates: true,
+      );
     }
     await _client
         .from('mobile_notification_history')
