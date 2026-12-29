@@ -36,7 +36,11 @@ class _PetDetailScreenState extends ConsumerState<PetDetailScreen> {
     final petId = widget.petId;
     ref.listen(petsListProvider, (previous, next) {
       final pets = next.value;
-      if (pets != null && !pets.any((p) => p.id == petId) && context.mounted) {
+      if (pets != null &&
+          !pets.any((p) => p.id == petId) &&
+          context.mounted &&
+          ModalRoute.of(context)?.isCurrent == true &&
+          context.canPop()) {
         context.pop();
       }
     });
