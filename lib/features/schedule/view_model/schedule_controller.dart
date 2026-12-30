@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pawpal/core/network/error_message.dart';
 import 'package:pawpal/core/network/network_failure.dart';
 import 'package:pawpal/core/supabase_provider.dart';
 import 'package:pawpal/features/records/data/records_repository.dart';
@@ -265,10 +266,7 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
         );
       }
     } catch (e) {
-      return e
-          .toString()
-          .replaceFirst('Exception: ', '')
-          .replaceFirst('StateError: ', '');
+      return cleanErrorMessage(e);
     }
     // Keep local reminders in sync once, after every pet was created
     // (FR-NOT-02). Best-effort: failures must not block the UI.
@@ -320,8 +318,7 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
     try {
       await action();
     } catch (e) {
-      return e.toString().replaceFirst('Exception: ', '').replaceFirst(
-          'StateError: ', '');
+      return cleanErrorMessage(e);
     }
     // Keep local reminders in sync with what just changed (FR-NOT-02).
     // Best-effort: notification failures must not block the schedule UI.

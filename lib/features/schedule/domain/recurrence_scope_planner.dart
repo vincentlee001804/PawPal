@@ -29,11 +29,15 @@ class UpdateTemplate extends RecurrenceEditPlan {
 class PatchSingleOccurrence extends RecurrenceEditPlan {
   const PatchSingleOccurrence({
     required this.activityId,
+    required this.petId,
     required this.dueAt,
     this.newDueAt,
     this.exclude = false,
   });
   final String activityId;
+
+  /// Owning pet — care_occurrences.pet_id is NOT NULL (needed on upsert).
+  final String petId;
 
   /// Identifies the concrete occurrence row (unique with activity_id).
   final DateTime dueAt;
@@ -73,6 +77,7 @@ abstract final class RecurrenceScopePlanner {
     return switch (scope) {
       EditScope.thisOccurrenceOnly => PatchSingleOccurrence(
           activityId: activity.id,
+          petId: activity.petId,
           dueAt: pivotDueAt,
           newDueAt: edited?.startsAt,
           exclude: edited == null,

@@ -246,14 +246,18 @@ class ScheduleRepository {
         }
       case PatchSingleOccurrence(
           :final activityId,
+          :final petId,
           :final dueAt,
           :final newDueAt,
           :final exclude
         ):
         if (exclude) {
+          // pet_id is NOT NULL on care_occurrences — omitting it made the
+          // single-occurrence exclude upsert fail with Postgres 23502 (400).
           await _client.from('care_occurrences').upsert({
             'activity_id': activityId,
             'owner_id': _accountId,
+            'pet_id': petId,
             'due_at': dueAt.toUtc().toIso8601String(),
             'status': OccurrenceStatus.pending.jsonValue,
             'is_excluded': true,
