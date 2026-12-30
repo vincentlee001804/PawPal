@@ -44,10 +44,16 @@ class _FakePetsRepo extends PetsRepository {
   Future<Uint8List?> downloadPetPhoto(String path) async {
     downloadCounts[path] = (downloadCounts[path] ?? 0) + 1;
     if (manualComplete) {
-      final completer = completers.putIfAbsent(path, Completer<Uint8List?>.new);
+      final completer = Completer<Uint8List?>();
+      completers[path] = completer;
       return completer.future;
     }
     return _pngBytes;
+  }
+
+  @override
+  Future<void> deletePet(String petId) async {
+    pets.removeWhere((p) => p.id == petId);
   }
 }
 
@@ -348,6 +354,186 @@ void main() {
     repo.pets.clear();
     final context = tester.element(find.byType(PetDetailScreen));
     ProviderScope.containerOf(context).invalidate(petsListProvider);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PetDetailScreen), findsNothing);
+    expect(find.byType(ProfileScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('PetPhotoAvatar retries a failed (null) download on later rebuild', (
+    tester,
+  ) async {
+    final repo = _FakePetsRepo([])..manualComplete = true;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [petsRepositoryProvider.overrideWithValue(repo)],
+        child: const MaterialApp(
+          home: Scaffold(
+            body: PetPhotoAvatar(
+              photoPath: 'u1/retry-null.jpg',
+              fallbackSpecies: 'Cat',
+              radius: 50,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    repo.completers['u1/retry-null.jpg']!.complete(null);
+    await tester.pumpAndSettle();
+    expect(find.byType(Image), findsNothing);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [petsRepositoryProvider.overrideWithValue(repo)],
+        child: const MaterialApp(
+          home: Scaffold(
+            body: PetPhotoAvatar(
+              photoPath: 'u1/retry-null.jpg',
+              fallbackSpecies: 'Cat',
+              radius: 40,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(repo.downloadCounts['u1/retry-null.jpg'], 2);
+    repo.completers['u1/retry-null.jpg']!.complete(_pngBytes);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Image), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Deleting pet from Edit Pet pops both Edit and Pet Detail (FR-PET-10)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final repo = _FakePetsRepo([
+      _petWithPhoto('pet-1', 'Milo'),
+      _petWithPhoto('pet-2', 'Luna'),
+    ]);
+    final router = GoRouter(
+      initialLocation: ProfileScreen.path,
+      routes: [
+        GoRoute(
+          path: ProfileScreen.path,
+          builder: (_, _) => const ProfileScreen(),
+        ),
+        GoRoute(
+          path: '${PetDetailScreen.path}/:petId',
+          builder: (_, state) => PetDetailScreen(
+            petId: state.pathParameters['petId']!,
+            initialPet: state.extra as Pet?,
+          ),
+        ),
+        GoRoute(
+          path: EditPetScreen.path,
+          builder: (_, state) => EditPetScreen(pet: state.extra as Pet),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          connectivityProvider.overrideWith(
+            (ref) => Stream.value(ConnectivityResult.wifi),
+          ),
+          petsRepositoryProvider.overrideWithValue(repo),
+          recordsRepositoryProvider.overrideWithValue(_FakeRecordsRepo()),
+        ],
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Milo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EditPetScreen), findsOneWidget);
+
+    await tester.tap(find.text('Remove Pet Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete Profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EditPetScreen), findsNothing);
+    expect(find.byType(PetDetailScreen), findsNothing);
+    expect(find.byType(ProfileScreen), findsOneWidget);
+    expect(find.text('Milo'), findsNothing);
+    expect(find.text('Luna'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Deletion resolved while Edit Pet is on top pops detail after Edit closes', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final pets = [_petWithPhoto('pet-1', 'Milo')];
+    final repo = _FakePetsRepo(pets);
+    final router = GoRouter(
+      initialLocation: ProfileScreen.path,
+      routes: [
+        GoRoute(
+          path: ProfileScreen.path,
+          builder: (_, _) => const ProfileScreen(),
+        ),
+        GoRoute(
+          path: '${PetDetailScreen.path}/:petId',
+          builder: (_, state) => PetDetailScreen(
+            petId: state.pathParameters['petId']!,
+            initialPet: state.extra as Pet?,
+          ),
+        ),
+        GoRoute(
+          path: EditPetScreen.path,
+          builder: (_, state) => EditPetScreen(pet: state.extra as Pet),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          connectivityProvider.overrideWith(
+            (ref) => Stream.value(ConnectivityResult.wifi),
+          ),
+          petsRepositoryProvider.overrideWithValue(repo),
+          recordsRepositoryProvider.overrideWithValue(_FakeRecordsRepo()),
+        ],
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Milo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EditPetScreen), findsOneWidget);
+
+    repo.pets.clear();
+    ProviderScope.containerOf(
+      tester.element(find.byType(EditPetScreen)),
+    ).invalidate(petsListProvider);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // The route above Pet Detail must NOT be popped by Pet Detail's listener.
+    expect(find.byType(EditPetScreen), findsOneWidget);
+
+    router.pop();
     await tester.pumpAndSettle();
 
     expect(find.byType(PetDetailScreen), findsNothing);

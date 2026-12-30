@@ -6,17 +6,31 @@ import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/features/profile/data/pets_repository.dart';
 
 /// Shared in-memory cache of photo futures keyed by storage path. Caching the
-/// future shares one download across concurrent widgets, keeps the Future
-/// identity stable across rebuilds (so FutureBuilder never resets), and
-/// remembers null results so failed fetches do not hammer the API. New photo
+/// future shares one download across concurrent widgets and keeps the Future
+/// identity stable across rebuilds (so FutureBuilder never resets). Failed
+/// (null) downloads are evicted once complete so the next build retries and
+/// recovers after reconnect. Bounded to a small map for low-RAM devices; new
 /// uploads use timestamped storage paths, so entries never go stale.
 final _petPhotoFutures = <String, Future<Uint8List?>>{};
+const _maxPhotoFutures = 60;
 
 Future<Uint8List?> _resolvePhoto(WidgetRef ref, String path) {
   final cached = _petPhotoFutures[path];
   if (cached != null) return cached;
   final future = ref.read(petsRepositoryProvider).downloadPetPhoto(path);
+  if (_petPhotoFutures.length >= _maxPhotoFutures) {
+    _petPhotoFutures.remove(_petPhotoFutures.keys.first);
+  }
   _petPhotoFutures[path] = future;
+  future.then((bytes) {
+    if (bytes == null && identical(_petPhotoFutures[path], future)) {
+      _petPhotoFutures.remove(path);
+    }
+  }, onError: (_) {
+    if (identical(_petPhotoFutures[path], future)) {
+      _petPhotoFutures.remove(path);
+    }
+  });
   return future;
 }
 
