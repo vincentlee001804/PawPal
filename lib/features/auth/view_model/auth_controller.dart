@@ -3,6 +3,7 @@ import 'package:pawpal/core/network/network_failure.dart';
 import 'package:pawpal/features/auth/data/auth_repository.dart';
 import 'package:pawpal/features/explore/data/explore_repository.dart';
 import 'package:pawpal/features/profile/view_model/profile_controller.dart';
+import 'package:pawpal/features/records/view_model/records_controller.dart';
 import 'package:pawpal/features/schedule/data/notification_history_repository.dart';
 import 'package:pawpal/features/schedule/view_model/schedule_controller.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -106,6 +107,7 @@ class AuthController extends AsyncNotifier<void> {
       ..invalidate(scheduleControllerProvider)
       ..invalidate(petsListProvider)
       ..invalidate(servicesListProvider)
-      ..invalidate(notificationHistoryListProvider);
+      ..invalidate(notificationHistoryListProvider)
+      ..invalidate(recordsControllerProvider);
   }
 }

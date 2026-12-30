@@ -18,7 +18,7 @@ class FakeRecordsRepository extends RecordsRepository {
 
   @override
   Future<List<Appointment>> fetchAppointments(
-          {String? petId, int offset = 0}) async =>
+          {String? petId, int offset = 0, int? limit}) async =>
       appointments;
 
   var windowFetches = 0;
@@ -34,7 +34,7 @@ class FakeRecordsRepository extends RecordsRepository {
 
   @override
   Future<List<VaccinationRecord>> fetchVaccinations(
-          {String? petId, int offset = 0}) async =>
+          {String? petId, int offset = 0, int? limit}) async =>
       vaccinations;
 
   @override

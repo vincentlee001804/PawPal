@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pawpal/core/offline/offline_providers.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/core/widgets/empty_state.dart';
 import 'package:pawpal/features/explore/data/explore_repository.dart';
@@ -77,6 +78,7 @@ class _ExploreListViewState extends ConsumerState<ExploreListView> {
 
     final category = widget.category;
     final servicesAsync = ref.watch(servicesListProvider);
+    final offline = ref.watch(isOfflineProvider);
     final location = ref.watch(exploreLocationProvider);
     final hasBasis = locationBasis(location) != null;
     final sort = effectiveSort(ref.watch(exploreSortProvider),
@@ -121,9 +123,19 @@ class _ExploreListViewState extends ConsumerState<ExploreListView> {
               return ref.refresh(servicesListProvider.future);
             },
             child: servicesAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => offline
+                  ? _Message(
+                      text: 'Service listings need internet — pet directory '
+                          'listings are not cached offline. Your saved pets '
+                          'and care schedules are still available offline.',
+                      onRetry: () => ref.invalidate(servicesListProvider),
+                    )
+                  : const Center(child: CircularProgressIndicator()),
               error: (error, stack) => _Message(
-                text: "Couldn't load services.",
+                text: offline
+                    ? 'Service listings need internet. Your saved pets and '
+                        'care schedules are still available offline.'
+                    : "Couldn't load services.",
                 onRetry: () => ref.invalidate(servicesListProvider),
               ),
               data: (services) {

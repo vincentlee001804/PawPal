@@ -67,6 +67,7 @@ class _FakeRecordsRepo extends RecordsRepository {
   @override
   Future<List<Appointment>> fetchAppointments({
     int offset = 0,
+    int? limit,
     String? petId,
   }) async =>
       const [];
@@ -74,6 +75,7 @@ class _FakeRecordsRepo extends RecordsRepository {
   @override
   Future<List<VaccinationRecord>> fetchVaccinations({
     int offset = 0,
+    int? limit,
     String? petId,
   }) async =>
       const [];

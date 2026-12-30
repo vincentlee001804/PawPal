@@ -22,34 +22,41 @@ class _FakeRecordsRepository extends RecordsRepository {
   @override
   Future<List<Appointment>> fetchAppointments({
     int offset = 0,
+    int? limit,
     String? petId,
   }) async => const [];
 
   @override
   Future<List<VaccinationRecord>> fetchVaccinations({
     int offset = 0,
+    int? limit,
     String? petId,
-  }) async => [
-    VaccinationRecord(
-      id: 'v1',
-      ownerId: 'user-1',
-      petId: 'pet-2',
-      vaccineName: 'Rabies',
-      vaccinationDate: DateTime(2026, 11, 20),
-      nextVaccinationDate: DateTime(2027, 11, 20),
-      reminderEnabled: true,
-      reminderOffsetDays: 7,
-    ),
-    VaccinationRecord(
-      id: 'v2',
-      ownerId: 'user-1',
-      petId: 'pet-1',
-      vaccineName: 'DHPP',
-      vaccinationDate: DateTime(2026, 10, 5),
-      reminderEnabled: false,
-      reminderOffsetDays: 7,
-    ),
-  ];
+  }) async =>
+      [
+        VaccinationRecord(
+          id: 'v1',
+          ownerId: 'user-1',
+          petId: 'pet-2',
+          vaccineName: 'Rabies',
+          vaccinationDate: DateTime(2026, 11, 20),
+          nextVaccinationDate: DateTime(2027, 11, 20),
+          reminderEnabled: true,
+          reminderOffsetDays: 7,
+        ),
+        VaccinationRecord(
+          id: 'v2',
+          ownerId: 'user-1',
+          petId: 'pet-1',
+          vaccineName: 'DHPP',
+          vaccinationDate: DateTime(2026, 10, 5),
+          reminderEnabled: false,
+          reminderOffsetDays: 7,
+        ),
+      ]
+          .where((v) => petId == null || v.petId == petId)
+          .skip(offset)
+          .take(limit ?? 20)
+          .toList();
 }
 
 class FakePetsRepository extends PetsRepository {
@@ -184,7 +191,7 @@ void main() {
       expect(find.text('All Pets'), findsNothing);
       expect(find.byIcon(Icons.notifications_active_outlined), findsOneWidget);
       expect(find.text('Add record'), findsOneWidget);
-      expect(find.text('Load older records'), findsOneWidget);
+      expect(find.text('Load older records'), findsNothing); // only 1 record (< page size 20)
 
       await tester.tap(find.text('Overview'));
       await tester.pumpAndSettle();

@@ -67,7 +67,8 @@ class ExploreRepository {
         .select('*, service_categories(name), locations(town)')
         .eq('is_active', true)
         .order('is_recommended', ascending: false)
-        .order('name');
+        .order('name')
+        .timeout(const Duration(seconds: 12));
     return (rows as List<dynamic>)
         .map((r) => PetService.fromJson(r as Map<String, dynamic>))
         .toList();
