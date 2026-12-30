@@ -535,7 +535,7 @@ class _ReminderToggle extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final enabled = ref.watch(remindersEnabledProvider).value ?? true;
+    final enabled = ref.watch(remindersEnabledProvider).value ?? false;
     return IconButton(
       tooltip: enabled ? 'Reminders on (tap to disable)' : 'Reminders off',
       icon: Icon(

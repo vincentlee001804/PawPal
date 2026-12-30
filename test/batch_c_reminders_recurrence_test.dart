@@ -85,12 +85,14 @@ void main() {
       recordsRepositoryProvider.overrideWithValue(recordsRepo),
       sched_pets.petsRepositoryProvider.overrideWithValue(_EmptySummaryRepo()),
       isOfflineProvider.overrideWithValue(false),
+      remindersEnabledProvider.overrideWith(_AlwaysOnRemindersController.new),
       reminderSchedulerProvider.overrideWith((ref) {
         return scheduler ??= _FakeReminderScheduler(ref, stubResync: false);
       }),
     ]);
     addTearDown(container.dispose);
 
+    await container.read(remindersEnabledProvider.future);
     await container.read(reminderSchedulerProvider).resyncAll();
 
     expect(recordsRepo.pagedCalls, 0,
@@ -510,4 +512,9 @@ class _ReminderRecordsRepo extends RecordsRepository {
         ),
     ];
   }
+}
+
+class _AlwaysOnRemindersController extends RemindersEnabledController {
+  @override
+  Future<bool> build() async => true;
 }

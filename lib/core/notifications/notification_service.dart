@@ -66,6 +66,14 @@ class NotificationService {
           ?.requestNotificationsPermission() ??
       true;
 
+  /// Whether OS notifications are currently enabled for this app (no prompt).
+  static Future<bool> areNotificationsEnabled() async =>
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>()
+          ?.areNotificationsEnabled() ??
+      true;
+
   /// Exact alarms need special access on Android 12+; when unavailable we
   /// fall back to inexact delivery (team decision, recorded for SRS §12).
   static Future<bool> canScheduleExact() async =>
