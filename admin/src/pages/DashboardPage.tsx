@@ -82,7 +82,9 @@ export default function DashboardPage() {
       // Registration trend bucketed by day.
       const buckets = new Map<string, number>();
       (profiles.data ?? []).forEach((p) => {
-        const day = p.created_at.slice(0, 10);
+        // Bucket by local calendar day, not the UTC date string (FR-ADM-04).
+        const d = new Date(p.created_at);
+        const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         buckets.set(day, (buckets.get(day) ?? 0) + 1);
       });
       setRegistrations(
@@ -204,6 +206,7 @@ export default function DashboardPage() {
                     height={280}
                     series={[{ data: registrations.map((r) => r.count), label: 'Signups' }]}
                     xAxis={[{ data: registrations.map((r) => r.day), scaleType: 'band' }]}
+                    yAxis={[{ tickMinStep: 1, valueFormatter: (v: number) => String(Math.round(v)) }]}
                   />
                 )}
               </CardContent>
@@ -226,6 +229,7 @@ export default function DashboardPage() {
                     // x-charts does not auto-grow it for band axes.
                     margin={{ top: 10, right: 24, bottom: 30, left: 210 }}
                     series={[{ data: categoryCounts.map((c) => c.count), label: 'Listings' }]}
+                    xAxis={[{ tickMinStep: 1, valueFormatter: (v: number) => String(Math.round(v)) }]}
                     yAxis={[{
                       data: categoryCounts.map((c) => c.name),
                       scaleType: 'band',

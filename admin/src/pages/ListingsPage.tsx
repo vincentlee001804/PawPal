@@ -94,6 +94,8 @@ export default function ListingsPage() {
   const [page, setPage] = useState(1);
   const [showInactive, setShowInactive] = useState(true);
   const [editing, setEditing] = useState<Partial<Listing> | null>(null);
+  const [dialogError, setDialogError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<Listing | null>(null);
 
   const load = async () => {
@@ -128,11 +130,19 @@ export default function ListingsPage() {
     );
   });
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const pageRows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const safePage = Math.min(page, pageCount);
+  const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  const openEditor = (item: Partial<Listing>) => {
+    setError(null);
+    setNotice(null);
+    setDialogError(null);
+    setEditing(item);
+  };
 
   const save = async () => {
-    if (!editing) return;
-    setError(null);
+    if (!editing || saving) return;
+    setDialogError(null);
     const row = {
       name: editing.name?.trim(),
       address: editing.address?.trim(),
@@ -150,26 +160,38 @@ export default function ListingsPage() {
       location_id: editing.location_id || null,
     };
     if (!row.name || !row.address || !row.category_id || !row.location_id) {
-      setError('Name, category, town and address are required.');
+      setDialogError('Name, category, town and address are required.');
       return;
     }
-    let result;
-    if (editing.id) {
-      result = await supabase.from('pet_services').update(row).eq('id', editing.id);
-    } else {
-      result = await supabase.from('pet_services').insert(row);
+    setSaving(true);
+    try {
+      const result = editing.id
+        ? await supabase.from('pet_services').update(row).eq('id', editing.id)
+        : await supabase.from('pet_services').insert(row);
+      if (result.error) {
+        setDialogError(friendlyError(result.error));
+        return;
+      }
+      setDialogError(null);
+      setNotice(editing.id ? 'Listing updated.' : 'Listing added.');
+      setEditing(null);
+      await load();
+    } finally {
+      setSaving(false);
     }
-    if (result.error) {
-      setError(friendlyError(result.error));
-      return;
-    }
-    setNotice(editing.id ? 'Listing updated.' : 'Listing added.');
-    setEditing(null);
-    await load();
   };
 
   const toggleActive = async (l: Listing) => {
-    await supabase.from('pet_services').update({ is_active: !l.is_active }).eq('id', l.id);
+    setError(null);
+    setNotice(null);
+    const { error: updateError } = await supabase
+      .from('pet_services')
+      .update({ is_active: !l.is_active })
+      .eq('id', l.id);
+    if (updateError) {
+      setError(friendlyError(updateError));
+      return;
+    }
     setNotice(l.is_active ? 'Listing hidden from Explore.' : 'Listing visible in Explore.');
     await load();
   };
@@ -210,7 +232,7 @@ export default function ListingsPage() {
     <Box>
       <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={2} mb={3}>
         <Typography variant="h5">Service Listings</Typography>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setEditing({ ...EMPTY })}>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={() => openEditor({ ...EMPTY })}>
           Add Listing
         </Button>
       </Stack>
@@ -234,7 +256,13 @@ export default function ListingsPage() {
         />
         <FormControlLabel
           control={
-            <Switch checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />
+            <Switch
+              checked={showInactive}
+              onChange={(e) => {
+                setShowInactive(e.target.checked);
+                setPage(1);
+              }}
+            />
           }
           label="Show hidden listings"
         />
@@ -282,7 +310,7 @@ export default function ListingsPage() {
                           <IconButton
                             size="small"
                             aria-label={`Edit ${l.name}`}
-                            onClick={() => setEditing(l)}
+                            onClick={() => openEditor(l)}
                           >
                             <EditIcon fontSize="small" />
                           </IconButton>
@@ -326,19 +354,24 @@ export default function ListingsPage() {
       )}
 
       <Stack alignItems="center" mt={2}>
-        <Pagination count={pageCount} page={page} onChange={(_, v) => setPage(v)} />
+        <Pagination count={pageCount} page={safePage} onChange={(_, v) => setPage(v)} />
       </Stack>
 
       {/* Add / edit dialog */}
-      <Dialog open={!!editing} onClose={() => setEditing(null)} fullWidth maxWidth="md">
+      <Dialog open={!!editing} onClose={() => !saving && setEditing(null)} fullWidth maxWidth="md">
         <DialogTitle>{editing?.id ? 'Edit Listing' : 'Add Listing'}</DialogTitle>
         <DialogContent>
+          {dialogError && (
+            <Alert severity="error" sx={{ mb: 2 }} role="alert">
+              {dialogError}
+            </Alert>
+          )}
           <Stack spacing={2} mt={1}>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
               <FormControl fullWidth required>
                 <InputLabel>Category</InputLabel>
                 <Select
-                  value={editing?.category_id ?? 0}
+                  value={editing?.category_id || ''}
                   label="Category"
                   onChange={(e) => setEditing({ ...editing, category_id: Number(e.target.value) })}
                 >
@@ -350,7 +383,7 @@ export default function ListingsPage() {
               <FormControl fullWidth required>
                 <InputLabel>Town</InputLabel>
                 <Select
-                  value={editing?.location_id ?? 0}
+                  value={editing?.location_id || ''}
                   label="Town"
                   onChange={(e) => setEditing({ ...editing, location_id: Number(e.target.value) })}
                 >
@@ -399,9 +432,9 @@ export default function ListingsPage() {
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setEditing(null)}>Cancel</Button>
-          <Button variant="contained" onClick={save}>
-            {editing?.id ? 'Save' : 'Add Listing'}
+          <Button onClick={() => setEditing(null)} disabled={saving}>Cancel</Button>
+          <Button variant="contained" onClick={save} disabled={saving}>
+            {saving ? 'Saving…' : editing?.id ? 'Save' : 'Add Listing'}
           </Button>
         </DialogActions>
       </Dialog>

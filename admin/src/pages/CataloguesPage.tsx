@@ -86,7 +86,16 @@ export default function CataloguesPage() {
   };
 
   const toggle = async (row: Row) => {
-    await supabase.from(table).update({ is_active: !row.is_active }).eq('id', row.id);
+    setError(null);
+    setNotice(null);
+    const { error: updateError } = await supabase
+      .from(table)
+      .update({ is_active: !row.is_active })
+      .eq('id', row.id);
+    if (updateError) {
+      setError(friendlyError(updateError));
+      return;
+    }
     setNotice(`“${row.name ?? row.town}” ${row.is_active ? 'hidden' : 'restored'}.`);
     await load();
   };

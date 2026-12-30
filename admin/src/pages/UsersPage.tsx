@@ -48,7 +48,7 @@ export default function UsersPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [page, setPage] = useState(1);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [petsDialog, setPetsDialog] = useState<{ owner: Profile; pets: Pet[] } | null>(null);
+  const [petsDialog, setPetsDialog] = useState<{ owner: Profile; pets: Pet[]; error?: string | null } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<Profile | null>(null);
 
@@ -102,12 +102,20 @@ export default function UsersPage() {
   };
 
   const viewPets = async (owner: Profile) => {
-    const { data } = await supabase
-      .from('pets')
-      .select('id, name, species, created_at')
-      .eq('owner_id', owner.id)
-      .order('created_at', { ascending: false });
-    setPetsDialog({ owner, pets: (data as Pet[] | null) ?? [] });
+    try {
+      const { data, error: petsError } = await supabase
+        .from('pets')
+        .select('id, name, species, created_at')
+        .eq('owner_id', owner.id)
+        .order('created_at', { ascending: false });
+      if (petsError) {
+        setPetsDialog({ owner, pets: [], error: friendlyError(petsError) });
+        return;
+      }
+      setPetsDialog({ owner, pets: (data as Pet[] | null) ?? [], error: null });
+    } catch (e) {
+      setPetsDialog({ owner, pets: [], error: friendlyError(e) });
+    }
   };
 
   return (
@@ -261,7 +269,12 @@ export default function UsersPage() {
       >
         <DialogTitle>Pets of {petsDialog?.owner.display_name ?? 'user'}</DialogTitle>
         <DialogContent>
-          {petsDialog && petsDialog.pets.length === 0 && (
+          {petsDialog?.error && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {petsDialog.error}
+            </Alert>
+          )}
+          {petsDialog && !petsDialog.error && petsDialog.pets.length === 0 && (
             <Typography color="text.secondary">No pets registered.</Typography>
           )}
           {petsDialog?.pets.map((pet) => (
