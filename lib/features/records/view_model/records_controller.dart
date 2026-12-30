@@ -1,4 +1,7 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pawpal/core/network/error_message.dart';
 import 'package:pawpal/features/records/data/records_repository.dart';
 import 'package:pawpal/features/records/domain/record_models.dart';
 import 'package:pawpal/features/schedule/data/reminder_scheduler.dart';
@@ -125,15 +128,19 @@ class RecordsController extends AsyncNotifier<RecordsState> {
     try {
       await action();
     } catch (e) {
-      return e.toString().replaceFirst('Exception: ', '').replaceFirst(
-          'StateError: ', '');
+      return cleanErrorMessage(e);
     }
-    // Keep reminders in sync (FR-REC-10); never blocks the UI.
+    // Refresh visible lists promptly so save/delete forms pop right away;
+    // reschedule reminders best-effort in background (FR-REC-10).
+    await refresh();
+    unawaited(_backgroundReminderResync());
+    return null;
+  }
+
+  Future<void> _backgroundReminderResync() async {
     try {
       await ref.read(reminderSchedulerProvider).resyncAll();
     } catch (_) {}
-    await refresh();
-    return null;
   }
 }
 

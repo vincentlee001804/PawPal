@@ -58,7 +58,10 @@ class _VaccinationFormScreenState extends ConsumerState<VaccinationFormScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  bool _saving = false;
+
   Future<void> _save() async {
+    if (_saving) return;
     if (!_formKey.currentState!.validate()) return;
     if (_petId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -66,40 +69,73 @@ class _VaccinationFormScreenState extends ConsumerState<VaccinationFormScreen> {
       );
       return;
     }
-    final controller = ref.read(recordsControllerProvider.notifier);
-    final error = isEditing
-        ? await controller.updateVaccination(
-            widget.record!.copyWith(
-              vaccineName: _vaccine.text.trim(),
-              vaccinationDate: _vaccinationDate,
-              nextVaccinationDate: _nextDate,
-              clearNextDate: _nextDate == null,
-              reminderEnabled: _reminderEnabled,
-              reminderOffsetDays: _offsetDays,
-            ),
-          )
-        : await controller.createVaccination(
-            VaccinationRecord(
-              id: '',
-              ownerId: '',
-              petId: _petId!,
-              vaccineName: _vaccine.text.trim(),
-              vaccinationDate: _vaccinationDate,
-              nextVaccinationDate: _nextDate,
-              reminderEnabled: _reminderEnabled,
-              reminderOffsetDays: _offsetDays,
-            ),
-          );
-    _showError(error);
-    if (error == null && mounted) context.pop();
+    setState(() => _saving = true);
+    try {
+      final controller = ref.read(recordsControllerProvider.notifier);
+      final error = isEditing
+          ? await controller.updateVaccination(
+              widget.record!.copyWith(
+                vaccineName: _vaccine.text.trim(),
+                vaccinationDate: _vaccinationDate,
+                nextVaccinationDate: _nextDate,
+                clearNextDate: _nextDate == null,
+                reminderEnabled: _reminderEnabled,
+                reminderOffsetDays: _offsetDays,
+              ),
+            )
+          : await controller.createVaccination(
+              VaccinationRecord(
+                id: '',
+                ownerId: '',
+                petId: _petId!,
+                vaccineName: _vaccine.text.trim(),
+                vaccinationDate: _vaccinationDate,
+                nextVaccinationDate: _nextDate,
+                reminderEnabled: _reminderEnabled,
+                reminderOffsetDays: _offsetDays,
+              ),
+            );
+      _showError(error);
+      if (error == null && mounted) context.pop();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   Future<void> _delete() async {
-    final error = await ref
-        .read(recordsControllerProvider.notifier)
-        .deleteVaccination(widget.record!.id);
-    _showError(error);
-    if (error == null && mounted) context.pop();
+    if (_saving) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete this record?'),
+        content: const Text(
+            'This permanently deletes the vaccination record and its linked attachments and reminders. This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: dialogContext.appColors.errorStrong,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      final error = await ref
+          .read(recordsControllerProvider.notifier)
+          .deleteVaccination(widget.record!.id);
+      _showError(error);
+      if (error == null && mounted) context.pop();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -233,14 +269,16 @@ class _VaccinationFormScreenState extends ConsumerState<VaccinationFormScreen> {
             ],
             const SizedBox(height: 24),
             FilledButton(
-              onPressed: pets.isEmpty ? null : _save,
-              child: Text(isEditing ? 'Save Changes' : 'Add Vaccination'),
+              onPressed: pets.isEmpty || _saving ? null : _save,
+              child: Text(_saving
+                  ? 'Saving...'
+                  : (isEditing ? 'Save Changes' : 'Add Vaccination')),
             ),
             if (isEditing) ...[
               const SizedBox(height: 12),
               Center(
                 child: TextButton.icon(
-                  onPressed: _delete,
+                  onPressed: _saving ? null : _delete,
                   icon: Icon(
                     Icons.delete_outline,
                     color: context.appColors.error,

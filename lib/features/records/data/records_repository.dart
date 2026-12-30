@@ -106,6 +106,34 @@ class RecordsRepository {
     return all.skip(offset).take(limit ?? all.length).toList();
   }
 
+  /// Unpaged appointments for reminder rebuilds (FR-REC-06, FR-NOT-02).
+  /// ReminderSpecBuilder filters active status and future alert times, so
+  /// paging by newest-20 here would drop valid future reminders.
+  Future<List<Appointment>> fetchAppointmentsForReminders() async {
+    final rows = await _client
+        .from('appointments')
+        .select()
+        .eq('owner_id', _accountId)
+        .order('appointment_date', ascending: true);
+    return (rows as List<dynamic>)
+        .map((r) => Appointment.fromJson(r as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// Unpaged vaccinations for reminder rebuilds (FR-REC-09/10, FR-NOT-02).
+  /// RecordReminderSpecBuilder filters reminderEnabled, next date and past
+  /// fire times, so reminders beyond the newest-20 page are not lost.
+  Future<List<VaccinationRecord>> fetchVaccinationsForReminders() async {
+    final rows = await _client
+        .from('vaccination_records')
+        .select()
+        .eq('owner_id', _accountId)
+        .order('vaccination_date', ascending: false);
+    return (rows as List<dynamic>)
+        .map((r) => VaccinationRecord.fromJson(r as Map<String, dynamic>))
+        .toList();
+  }
+
   /// All appointments with [appointmentDate] inside [from]..[to], oldest
   /// first — feeds the Scheduler's calendar window, where pagination would
   /// hide days (FR-REC-02 surfaced in FR-SCH UI).

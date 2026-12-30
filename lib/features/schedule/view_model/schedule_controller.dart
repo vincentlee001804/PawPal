@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/core/network/error_message.dart';
 import 'package:pawpal/core/network/network_failure.dart';
@@ -101,8 +103,10 @@ class ScheduleSelectedDay extends Notifier<DateTime> {
     return DateTime(now.year, now.month, now.day);
   }
 
-  void select(DateTime day) =>
-      state = DateTime(day.year, day.month, day.day);
+  void select(DateTime day) {
+    final local = day.toLocal();
+    state = DateTime(local.year, local.month, local.day);
+  }
 }
 
 class ScheduleController extends AsyncNotifier<ScheduleState> {
@@ -161,14 +165,17 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
     }
   }
 
-  Future<void> refresh() async {
-    await _materialiseRecurring();
+  Future<void> refresh({
+    bool materialise = true,
+    bool heavySync = true,
+  }) async {
+    if (materialise) await _materialiseRecurring();
     final previous = state.value;
     final next = await AsyncValue.guard(_load);
     // Refresh in place so existing cards stay visible instead of flashing a
     // full-screen spinner on every status/edit reload.
     state = (next.hasError && previous != null) ? AsyncData(previous) : next;
-    await _bestEffortReminderAndHistorySync();
+    if (heavySync) await _bestEffortReminderAndHistorySync();
   }
 
   /// Best-effort post-startup maintenance (online only): extends recurring
@@ -323,12 +330,17 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
     } catch (e) {
       return cleanErrorMessage(e);
     }
-    // Keep local reminders in sync with what just changed (FR-NOT-02).
-    // Best-effort: notification failures must not block the schedule UI.
-    try {
-      await ref.read(reminderSchedulerProvider).resyncAll();
-    } catch (_) {}
-    await refresh();
+    // Update visible UI state from fresh DB rows right away so status marks
+    // and saves do not block 10s+ on a global alarm rebuild. Reminders and
+    // history resync best-effort in background (FR-NOT-02, FR-SCH-06).
+    await refresh(materialise: false, heavySync: false);
+    unawaited(_backgroundSyncRemindersAndHistory());
     return null;
+  }
+
+  Future<void> _backgroundSyncRemindersAndHistory() async {
+    try {
+      await _bestEffortReminderAndHistorySync();
+    } catch (_) {}
   }
 }
