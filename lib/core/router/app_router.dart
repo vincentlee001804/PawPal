@@ -214,6 +214,7 @@ class PawPalShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(sessionMaintenanceProvider);
     const tabs = [
       (label: 'Home', icon: Icons.home_outlined, activeIcon: Icons.home),
       (

@@ -77,6 +77,14 @@ final scheduleControllerProvider =
     AsyncNotifierProvider<ScheduleController, ScheduleState>(
         ScheduleController.new);
 
+/// Runs once per signed-in shell mount (cold start or fresh login) to extend
+/// recurring materialisation, register local alarms with Android and sync
+/// notification history using real reminder timestamps (FR-NOT-02/04/05).
+final sessionMaintenanceProvider =
+    FutureProvider.autoDispose<void>((ref) async {
+  await ref.read(scheduleControllerProvider.notifier).syncAfterLaunch();
+});
+
 /// The day the Scheduler shows. Lives in its own provider — initialized to
 /// today exactly once — so async reloads (refresh, tab-switch invalidation,
 /// create/edit/delete) can never snap it back to today, and a tap made while
@@ -153,9 +161,43 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
   }
 
   Future<void> refresh() async {
+    await _materialiseRecurring();
     state = const AsyncLoading();
     state = await AsyncValue.guard(_load);
-    // Best-effort history sync (FR-NOT-05); never blocks the UI.
+    await _bestEffortReminderAndHistorySync();
+  }
+
+  /// Best-effort post-startup maintenance (online only): extends recurring
+  /// occurrence windows, registers local notifications on this device and
+  /// syncs notification history. Never throws to callers so a background
+  /// maintenance failure cannot break the Home/Scheduler UI.
+  Future<void> syncAfterLaunch() async {
+    try {
+      await _materialiseRecurring();
+      await _bestEffortReminderAndHistorySync();
+      state = await AsyncValue.guard(_load);
+    } catch (_) {}
+  }
+
+  /// Repositories enforce online-only writes (materialize checks _offline),
+  /// so no direct connectivity-stream read is needed here (keeps failures
+  /// caught per template without mounting plugin EventChannels in tests).
+  Future<void> _materialiseRecurring() async {
+    try {
+      final activities = await _repo.fetchActivities();
+      for (final activity in activities) {
+        if (activity.recurrence == Recurrence.none) continue;
+        try {
+          await _repo.materialize(activity, DateTime.now());
+        } catch (_) {}
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _bestEffortReminderAndHistorySync() async {
+    try {
+      await ref.read(reminderSchedulerProvider).resyncAll();
+    } catch (_) {}
     try {
       await ref.read(notificationHistoryProvider).syncFromOccurrences();
       ref.invalidate(notificationHistoryListProvider);
