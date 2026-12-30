@@ -286,6 +286,17 @@ class PetsRepository {
     final accountId = _accountId;
 
     if (client != null) {
+      // Hard Rule 8: remove the photo object from Storage too — the pets row
+      // cascades to child data in the database, but Storage objects are not.
+      final row = await client
+          .from('pets')
+          .select('photo_path')
+          .eq('id', petId)
+          .maybeSingle();
+      final photoPath = row?['photo_path'] as String?;
+      if (photoPath != null) {
+        await client.storage.from('pet-photos').remove([photoPath]);
+      }
       await client.from('pets').delete().eq('id', petId);
     }
 

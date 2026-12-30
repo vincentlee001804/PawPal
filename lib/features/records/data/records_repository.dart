@@ -137,8 +137,10 @@ class RecordsRepository {
       _client.from('appointments').update(appointment.toJson()..remove('id'))
           .eq('id', appointment.id);
 
-  Future<void> deleteAppointment(String id) =>
-      _client.from('appointments').delete().eq('id', id);
+  Future<void> deleteAppointment(String id) async {
+    await _deleteRecordWithAttachments(RecordType.appointment, id);
+    await _client.from('appointments').delete().eq('id', id);
+  }
 
   // -------------------------------------------------------------------------
   // Vaccinations (FR-REC-07..10)
@@ -174,8 +176,10 @@ class RecordsRepository {
       _client.from('vaccination_records').update(record.toJson()..remove('id'))
           .eq('id', record.id);
 
-  Future<void> deleteVaccination(String id) =>
-      _client.from('vaccination_records').delete().eq('id', id);
+  Future<void> deleteVaccination(String id) async {
+    await _deleteRecordWithAttachments(RecordType.vaccination, id);
+    await _client.from('vaccination_records').delete().eq('id', id);
+  }
 
   // -------------------------------------------------------------------------
   // Attachments (FR-FILE-03/05/08) — images only in MVP
@@ -230,6 +234,24 @@ class RecordsRepository {
         .select()
         .single();
     return RecordAttachment.fromJson(row);
+  }
+
+  // Hard Rule 8: deleting a record must delete its attachments too.
+  // record_attachments.record_id is polymorphic and has no FK cascade, so
+  // both the rows and the Storage objects are removed explicitly here.
+  Future<void> _deleteRecordWithAttachments(
+      RecordType recordType, String recordId) async {
+    final attachments =
+        await fetchAttachments(recordType: recordType, recordId: recordId);
+    if (attachments.isEmpty) return;
+    await _client.storage.from('record-attachments').remove(
+          attachments.map((a) => a.filePath).toList(),
+        );
+    await _client
+        .from('record_attachments')
+        .delete()
+        .eq('record_type', recordType.jsonValue)
+        .eq('record_id', recordId);
   }
 
   Future<void> deleteAttachment(RecordAttachment attachment) async {
