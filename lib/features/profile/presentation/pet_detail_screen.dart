@@ -29,6 +29,20 @@ class PetDetailScreen extends ConsumerStatefulWidget {
 
 class _PetDetailScreenState extends ConsumerState<PetDetailScreen> {
   int _tab = 0;
+  bool _popRequested = false;
+
+  void _requestPop([int attempt = 0]) {
+    if (_popRequested || !mounted) return;
+    final isCurrent = ModalRoute.of(context)?.isCurrent == true;
+    if (isCurrent && context.canPop()) {
+      _popRequested = true;
+      context.pop();
+    } else if (!isCurrent && attempt < 20) {
+      Future<void>.delayed(const Duration(milliseconds: 80), () {
+        _requestPop(attempt + 1);
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,23 +50,44 @@ class _PetDetailScreenState extends ConsumerState<PetDetailScreen> {
     final petId = widget.petId;
     ref.listen(petsListProvider, (previous, next) {
       final pets = next.value;
-      if (pets != null && !pets.any((p) => p.id == petId) && context.mounted) {
-        context.pop();
+      if (pets != null && !pets.any((p) => p.id == petId)) {
+        _requestPop();
       }
     });
-    final pet =
-        ref
-            .watch(petsListProvider)
-            .maybeWhen(
-              data: (pets) => pets.where((p) => p.id == petId).firstOrNull,
-              orElse: () => null,
-            ) ??
-        widget.initialPet;
+    final petsAsync = ref.watch(petsListProvider);
+    final list = petsAsync.value;
+    final pet = list != null
+        ? list.where((p) => p.id == petId).firstOrNull
+        : widget.initialPet;
 
     if (pet == null) {
+      if (!petsAsync.hasValue && widget.initialPet == null) {
+        return Scaffold(
+          appBar: AppBar(title: const Text('Pet Details')),
+          body: const Center(child: CircularProgressIndicator()),
+        );
+      }
       return Scaffold(
         appBar: AppBar(title: const Text('Pet Details')),
-        body: const Center(child: CircularProgressIndicator()),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('This pet is no longer available.', style: text.bodyLarge),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/profile');
+                  }
+                },
+                child: const Text('Back to pets'),
+              ),
+            ],
+          ),
+        ),
       );
     }
 
@@ -202,8 +237,13 @@ class _PetDetailScreenState extends ConsumerState<PetDetailScreen> {
                     child: Text('Pet Information', style: text.headlineSmall),
                   ),
                   TextButton.icon(
-                    onPressed: () =>
-                        context.push(EditPetScreen.path, extra: pet),
+                    onPressed: () async {
+                      final deleted = await context.push<bool>(
+                        EditPetScreen.path,
+                        extra: pet,
+                      );
+                      if (deleted == true) _requestPop();
+                    },
                     icon: const Icon(Icons.edit_outlined, size: 18),
                     label: const Text('Edit'),
                   ),

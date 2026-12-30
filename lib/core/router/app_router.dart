@@ -24,6 +24,7 @@ import 'package:pawpal/features/records/presentation/appointment_form_screen.dar
 import 'package:pawpal/features/records/presentation/records_screen.dart';
 import 'package:pawpal/features/records/presentation/vaccination_form_screen.dart';
 import 'package:pawpal/features/schedule/presentation/add_activity_screen.dart';
+import 'package:pawpal/features/schedule/domain/care_activity.dart' show CareActivity;
 import 'package:pawpal/features/schedule/presentation/notification_history_screen.dart';
 import 'package:pawpal/features/schedule/presentation/schedule_screen.dart';
 import 'package:pawpal/features/schedule/view_model/schedule_controller.dart';
@@ -78,7 +79,7 @@ abstract final class AppRouter {
       GoRoute(
         path: AddActivityScreen.path,
         builder: (context, state) =>
-            AddActivityScreen(args: state.extra as EditActivityArgs?),
+            AddActivityScreen(args: _editArgsFromExtra(state.extra)),
       ),
       GoRoute(
         path: NotificationHistoryScreen.path,
@@ -91,14 +92,12 @@ abstract final class AppRouter {
       GoRoute(
         path: AppointmentFormScreen.path,
         builder: (context, state) =>
-            AppointmentFormScreen(appointment: state.extra as Appointment?),
+            AppointmentFormScreen(appointment: _appointmentFromExtra(state.extra)),
       ),
       GoRoute(
         path: VaccinationFormScreen.path,
         builder: (context, state) => VaccinationFormScreen(
-          record: state.extra is VaccinationRecord
-              ? state.extra as VaccinationRecord
-              : null,
+          record: _vaccinationFromExtra(state.extra),
           initialPetId: state.extra is String ? state.extra as String : null,
         ),
       ),
@@ -108,13 +107,19 @@ abstract final class AppRouter {
       ),
       GoRoute(
         path: EditPetScreen.path,
-        builder: (context, state) => EditPetScreen(pet: state.extra as Pet),
+        builder: (context, state) {
+          final pet = _petFromExtra(state.extra);
+          if (pet == null) {
+            return const _MissingRouteDataScreen(title: 'Edit Pet');
+          }
+          return EditPetScreen(pet: pet);
+        },
       ),
       GoRoute(
         path: '${PetDetailScreen.path}/:petId',
         builder: (context, state) => PetDetailScreen(
           petId: state.pathParameters['petId']!,
-          initialPet: state.extra as Pet?,
+          initialPet: _petFromExtra(state.extra),
         ),
       ),
       StatefulShellRoute.indexedStack(
@@ -161,6 +166,98 @@ abstract final class AppRouter {
   /// Used by the notification service to land inside the app (FR-NOT-09).
   static void openSchedule(BuildContext context) =>
       GoRouter.of(context).go(ScheduleScreen.path);
+}
+
+/// go_router JSON-encodes route `extra` on state round-trips, turning model
+/// objects into `Map<String, dynamic>` in release builds. Parse both forms so
+/// routes never fail an unchecked `as Model?` cast with a grey error page.
+Map<String, dynamic>? _stringMap(Object? value) {
+  if (value is Map<String, dynamic>) return value;
+  if (value is Map) return Map<String, dynamic>.from(value);
+  return null;
+}
+
+Pet? _petFromExtra(Object? extra) {
+  if (extra is Pet) return extra;
+  final map = _stringMap(extra);
+  if (map == null) return null;
+  try {
+    return Pet.fromJson(map);
+  } catch (_) {
+    return null;
+  }
+}
+
+Appointment? _appointmentFromExtra(Object? extra) {
+  if (extra is Appointment) return extra;
+  final map = _stringMap(extra);
+  if (map == null) return null;
+  try {
+    return Appointment.fromJson(map);
+  } catch (_) {
+    return null;
+  }
+}
+
+VaccinationRecord? _vaccinationFromExtra(Object? extra) {
+  if (extra is VaccinationRecord) return extra;
+  final map = _stringMap(extra);
+  if (map == null) return null;
+  try {
+    return VaccinationRecord.fromJson(map);
+  } catch (_) {
+    return null;
+  }
+}
+
+EditActivityArgs? _editArgsFromExtra(Object? extra) {
+  if (extra is EditActivityArgs) return extra;
+  final map = _stringMap(extra);
+  final activity = map == null ? null : _careActivityFromMap(map['activity']);
+  if (activity == null) return null;
+  final pivotRaw = map!['pivotDueAt'];
+  final pivot = pivotRaw is String
+      ? DateTime.tryParse(pivotRaw)
+      : (pivotRaw is DateTime ? pivotRaw : null);
+  return EditActivityArgs(activity: activity, pivotDueAt: pivot);
+}
+
+CareActivity? _careActivityFromMap(Object? value) {
+  final map = _stringMap(value);
+  if (map == null) return null;
+  try {
+    return CareActivity.fromJson(map);
+  } catch (_) {
+    return null;
+  }
+}
+
+class _MissingRouteDataScreen extends StatelessWidget {
+  const _MissingRouteDataScreen({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Details could not be loaded. Please go back and try again.'),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () {
+                if (context.canPop()) context.pop();
+              },
+              child: const Text('Go back'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Bridges the Supabase auth stream into go_router's [refreshListenable].

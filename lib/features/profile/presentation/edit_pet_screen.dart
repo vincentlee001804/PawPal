@@ -217,7 +217,7 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
         title: Row(
           children: [
             Icon(Icons.warning_amber_rounded,
-                color: context.appColors.errorStrong, size: 28),
+                color: dialogContext.appColors.errorStrong, size: 28),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -241,7 +241,7 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: context.appColors.errorStrong,
+              backgroundColor: dialogContext.appColors.errorStrong,
             ),
             onPressed: () async {
               nav.pop();
@@ -260,7 +260,7 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
                     content: Text('${widget.pet.name}\'s profile was removed.'),
                   ),
                 );
-                if (mounted) context.pop();
+                if (mounted) context.pop(true);
               } else {
                 messenger.showSnackBar(
                   SnackBar(
