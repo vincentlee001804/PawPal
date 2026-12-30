@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/core/notifications/notification_service.dart';
 import 'package:pawpal/core/supabase_provider.dart';
@@ -52,11 +54,10 @@ class RemindersEnabledController extends AsyncNotifier<bool> {
     final prefs = SharedPreferencesAsync();
     await prefs.setBool(_key, effective);
     state = AsyncData(effective);
-    if (effective) {
-      await resyncAlarms();
-    } else {
-      await cancelAllAlarms();
-    }
+    // Start alarm sync immediately without blocking UI feedback on network
+    // fetches for all pets/activities/records (hardware constraints).
+    final sync = effective ? resyncAlarms() : cancelAllAlarms();
+    unawaited(sync.catchError((Object _) {}));
   }
 
   /// Syncs the switch when returning from Android Settings (user manually

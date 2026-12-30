@@ -140,11 +140,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                 // terracotta as "Get Started Free" and
                                 // "Sign Up".
                                 child: authState.isLoading
-                                    ? const SizedBox(
+                                    ? SizedBox(
                                         height: 20,
                                         width: 20,
-                                        child:
-                                            CircularProgressIndicator(strokeWidth: 2),
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onPrimary),
                                       )
                                     : const Text('Sign In'),
                               ),

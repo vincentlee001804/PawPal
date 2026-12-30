@@ -3,6 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/core/notifications/notification_service.dart';
 import 'package:pawpal/features/schedule/data/reminder_scheduler.dart';
 
+void _showSnack(BuildContext context, String message) {
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.clearSnackBars();
+  messenger.showSnackBar(SnackBar(content: Text(message)));
+}
+
 /// Shared enable/disable flow for care reminders (FR-NOT-03), used by both
 /// the Scheduler app-bar bell and the Profile settings switch.
 Future<void> setCareRemindersEnabled(
@@ -18,29 +24,26 @@ Future<void> setCareRemindersEnabled(
     if (!granted) {
       await ref.read(remindersEnabledProvider.notifier).setEnabled(false);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Notification permission is required — reminders stay off. '
-            'Allow notifications in Settings to turn them on.',
-          ),
-        ),
+      _showSnack(
+        context,
+        'Notification permission is required — reminders stay off. '
+        'Allow notifications in Settings to turn them on.',
       );
       return;
     }
 
     // Notifications are granted, so reminders are active (exact or inexact).
+    // Switch flips immediately; alarm resync runs in the background.
     await ref.read(remindersEnabledProvider.notifier).setEnabled(true);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Reminders enabled')),
-    );
 
     // Exact alarm special access is OPTIONAL (SRS §12 inexact fallback).
-    // Explain BEFORE leaving the app for system Settings so the user knows
-    // why Settings opens — and either choice leaves reminders ON.
+    // Ask AFTER reminders are ON without a competing snackbar behind dialog.
     final exactAllowed = await NotificationService.canScheduleExact();
-    if (exactAllowed || !context.mounted) return;
+    if (exactAllowed || !context.mounted) {
+      if (context.mounted) _showSnack(context, 'Care reminders enabled');
+      return;
+    }
     final openExact = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -53,7 +56,7 @@ Future<void> setCareRemindersEnabled(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Keep approximate'),
+            child: const Text('Not now'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -65,12 +68,11 @@ Future<void> setCareRemindersEnabled(
     if (openExact == true && context.mounted) {
       await NotificationService.requestExactAlarmsPermission();
     }
+    if (context.mounted) _showSnack(context, 'Care reminders enabled');
     return;
   }
   await ref.read(remindersEnabledProvider.notifier).setEnabled(false);
   if (context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Reminders disabled')),
-    );
+    _showSnack(context, 'Reminders disabled');
   }
 }

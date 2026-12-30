@@ -242,6 +242,7 @@ class _EditPetScreenState extends ConsumerState<EditPetScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: dialogContext.appColors.errorStrong,
+              foregroundColor: Colors.white,
             ),
             onPressed: () async {
               nav.pop();

@@ -226,16 +226,22 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                                 ],
                               ),
                               const SizedBox(height: 16),
-                              FilledButton(
-                                onPressed: authState.isLoading ? null : _submit,
-                                child: authState.isLoading
-                                    ? const SizedBox(
-                                        height: 20,
-                                        width: 20,
-                                        child:
-                                            CircularProgressIndicator(strokeWidth: 2),
-                                      )
-                                    : const Text('Sign Up'),
+                              SizedBox(
+                                width: double.infinity,
+                                child: FilledButton(
+                                  onPressed: authState.isLoading ? null : _submit,
+                                  child: authState.isLoading
+                                      ? SizedBox(
+                                          height: 20,
+                                          width: 20,
+                                          child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onPrimary),
+                                        )
+                                      : const Text('Sign Up'),
+                                ),
                               ),
                               const SizedBox(height: 20),
                               Row(

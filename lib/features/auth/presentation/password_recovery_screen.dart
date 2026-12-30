@@ -125,11 +125,14 @@ class _PasswordRecoveryScreenState
                         FilledButton(
                           onPressed: authState.isLoading ? null : _submit,
                           child: authState.isLoading
-                              ? const SizedBox(
+                              ? SizedBox(
                                   height: 20,
                                   width: 20,
                                   child: CircularProgressIndicator(
-                                      strokeWidth: 2),
+                                      strokeWidth: 2,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimary),
                                 )
                               : const Text('Send Recovery Link'),
                         ),
