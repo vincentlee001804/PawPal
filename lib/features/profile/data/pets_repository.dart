@@ -213,6 +213,7 @@ class PetsRepository {
     final client = _client;
     final accountId = _accountId;
 
+    final previousPhotoPath = pet.photoPath;
     String? photoPath = pet.photoPath;
 
     if (removePhoto) {
@@ -231,7 +232,10 @@ class PetsRepository {
       photoPath = path;
     }
 
-    final updatedPet = pet.copyWith(photoPath: photoPath);
+    final updatedPet = pet.copyWith(
+      photoPath: photoPath,
+      clearPhotoPath: photoPath == null,
+    );
 
     if (client == null) {
       return updatedPet;
@@ -245,6 +249,18 @@ class PetsRepository {
         .single();
 
     final resultPet = Pet.fromJson(updatedRow);
+
+    // FR-PET-10: clean the replaced/removed old photo object after the DB row
+    // now points to the new (or null) path. Best-effort — never fail a saved
+    // profile update on an old-blob cleanup hiccup.
+    if (previousPhotoPath != null &&
+        previousPhotoPath != resultPet.photoPath) {
+      try {
+        await client.storage
+            .from('pet-photos')
+            .remove([previousPhotoPath]);
+      } catch (_) {}
+    }
 
     final cache = _cache;
     if (accountId != null && cache != null) {
@@ -293,6 +309,44 @@ class PetsRepository {
       if (photoPath != null) {
         await client.storage.from('pet-photos').remove([photoPath]);
       }
+
+      // FR-PET-10 / Hard Rule 8: child appointment/vaccination rows cascade
+      // via DB FKs, but record_attachments.record_id is polymorphic (no FK) and
+      // Storage objects live outside DB cascades. Fetch child IDs and remove
+      // their attachments rows and Storage files before deleting the pet row.
+      for (final (table, recordType) in [
+        ('appointments', 'appointment'),
+        ('vaccination_records', 'vaccination'),
+      ]) {
+        final childRows = await client
+            .from(table)
+            .select('id')
+            .eq('pet_id', petId);
+        final recordIds = [
+          for (final r in childRows) (r as Map)['id'] as String,
+        ];
+        if (recordIds.isEmpty) continue;
+
+        final attRows = await client
+            .from('record_attachments')
+            .select('id, file_path')
+            .eq('record_type', recordType)
+            .inFilter('record_id', recordIds);
+        if (attRows.isEmpty) continue;
+
+        final paths = [
+          for (final a in attRows)
+            if ((a as Map)['file_path'] is String) a['file_path'] as String,
+        ];
+        if (paths.isNotEmpty) {
+          await client.storage.from('record-attachments').remove(paths);
+        }
+        await client.from('record_attachments').delete().inFilter(
+          'id',
+          [for (final a in attRows) (a as Map)['id'] as String],
+        );
+      }
+
       await client.from('pets').delete().eq('id', petId);
     }
 
