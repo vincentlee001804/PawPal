@@ -174,6 +174,7 @@ class ScheduleRepository {
                   })
               .toList(),
           onConflict: 'activity_id,due_at',
+          ignoreDuplicates: true,
         );
   }
 

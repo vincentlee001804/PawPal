@@ -65,8 +65,13 @@ class FakeScheduleRepository extends ScheduleRepository {
   }) async =>
       cachedOccurrences;
 
+  final materializedIds = <String>[];
+
   @override
-  Future<void> materialize(CareActivity activity, DateTime now) async {}
+  Future<void> materialize(CareActivity activity, DateTime now) async {
+    _maybeFail();
+    materializedIds.add(activity.id);
+  }
 
   @override
   Future<CareActivity> createActivity({
@@ -235,6 +240,48 @@ void main() {
 
     expect(container.read(scheduleSelectedDayProvider),
         DateTime(2026, 12, 31));
+  });
+
+  test('launch maintenance materialises recurring templates, not one-time ones',
+      () async {
+    final container = makeContainer();
+    addTearDown(container.dispose);
+    fake.activities.add(recurring());
+    fake.activities.add(CareActivity(
+      id: 'a-one-time',
+      ownerId: 'u1',
+      petId: 'p1',
+      type: CareActivityType.feeding,
+      title: 'Single feeding',
+      recurrence: Recurrence.none,
+      startsAt: DateTime(2026, 12, 20, 8),
+      reminderMinutes: ReminderMinutes.atTime,
+    ));
+
+    await container.read(scheduleControllerProvider.notifier).syncAfterLaunch();
+
+    expect(fake.materializedIds, contains('a1'));
+    expect(fake.materializedIds, isNot(contains('a-one-time')));
+  });
+
+  test('launch maintenance completes without throwing when repositories fail',
+      () async {
+    final localFake = FakeScheduleRepository()
+      ..activities.add(recurring())
+      ..failWithNetwork = true;
+    final container = ProviderContainer(
+      overrides: [
+        scheduleRepositoryProvider.overrideWithValue(localFake),
+        recordsRepositoryProvider.overrideWithValue(FakeRecordsRepository()),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await expectLater(
+      container.read(scheduleControllerProvider.notifier).syncAfterLaunch(),
+      completes,
+    );
+    expect(localFake.materializedIds, isEmpty);
   });
 
   test('loads window appointments into state (FR-REC-02 in Scheduler UI)',
