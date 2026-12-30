@@ -57,14 +57,21 @@ class ReminderScheduler {
 
   bool get _active => _enabled && _ref.read(supabaseClientProvider) != null;
 
+  Future<bool> canScheduleExactAlarms() => NotificationService.canScheduleExact();
+
+  Future<bool> requestAlarmPermission() => NotificationService.requestPermission();
+
+  Future<void> scheduleReminder(ReminderSpec spec, {required bool exact}) =>
+      NotificationService.schedule(spec, exact: exact);
+
   Future<void> _scheduleSpecs(List<ReminderSpec> specs) async {
-    final exact = await NotificationService.canScheduleExact();
+    final exact = await canScheduleExactAlarms();
     for (final spec in specs) {
       // One bad apple must never abort the batch: a spec that fails to
       // schedule (race with its fire time, plugin hiccup) is skipped so
       // the remaining reminders still land.
       try {
-        await NotificationService.schedule(spec, exact: exact);
+        await scheduleReminder(spec, exact: exact);
       } catch (_) {}
     }
   }
@@ -89,8 +96,10 @@ class ReminderScheduler {
         await repo.fetchOccurrences(from: window.$1, to: window.$2);
     final pets = await _ref.read(petsRepositoryProvider).fetchPets();
     final petNames = {for (final p in pets) p.id: p.name};
-    final appointments = await recordsRepo.fetchAppointments();
-    final vaccinations = await recordsRepo.fetchVaccinations();
+    final appointments =
+        await recordsRepo.fetchAppointmentsForReminders();
+    final vaccinations =
+        await recordsRepo.fetchVaccinationsForReminders();
 
     final specs = <ReminderSpec>[
       for (final activity in activities)
@@ -108,15 +117,19 @@ class ReminderScheduler {
 
     if (specs.isNotEmpty) {
       try {
-        await NotificationService.requestPermission();
+        await requestAlarmPermission();
       } catch (_) {
         // Never let the permission request block scheduling.
       }
     }
 
-    await NotificationService.cancelAll();
+    await cancelAllLocalAlarms();
     await _scheduleSpecs(specs);
   }
+
+  /// Cancels all local alarms on logout so a prior account's reminders never
+  /// keep firing on a shared device (FR-AUTH-04, FR-NOT-03).
+  Future<void> cancelAllLocalAlarms() => NotificationService.cancelAll();
 
   (DateTime, DateTime) _windowAround(DateTime now) => (
         DateTime(now.year, now.month, now.day)

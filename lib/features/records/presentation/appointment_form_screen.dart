@@ -61,44 +61,80 @@ class _AppointmentFormScreenState
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  bool _saving = false;
+
   Future<void> _save() async {
+    if (_saving) return;
     if (!_formKey.currentState!.validate()) return;
     if (_petId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Choose a pet for this appointment.')));
       return;
     }
-    final controller = ref.read(recordsControllerProvider.notifier);
-    final timeString = _time == null
-        ? null
-        : '${_time!.hour.toString().padLeft(2, '0')}:${_time!.minute.toString().padLeft(2, '0')}';
-    final error = isEditing
-        ? await controller.updateAppointment(widget.appointment!.copyWith(
-            clinicName: _clinic.text.trim(),
-            appointmentDate: _date,
-            appointmentTime: timeString,
-            purpose:
-                _purpose.text.trim().isEmpty ? null : _purpose.text.trim(),
-            status: _status,
-          ))
-        : await controller.createAppointment(
-            petId: _petId!,
-            clinicName: _clinic.text.trim(),
-            appointmentDate: _date,
-            appointmentTime: timeString,
-            purpose:
-                _purpose.text.trim().isEmpty ? null : _purpose.text.trim(),
-          );
-    _showError(error);
-    if (error == null && mounted) context.pop();
+    setState(() => _saving = true);
+    try {
+      final controller = ref.read(recordsControllerProvider.notifier);
+      final timeString = _time == null
+          ? null
+          : '${_time!.hour.toString().padLeft(2, '0')}:${_time!.minute.toString().padLeft(2, '0')}';
+      final error = isEditing
+          ? await controller.updateAppointment(widget.appointment!.copyWith(
+              clinicName: _clinic.text.trim(),
+              appointmentDate: _date,
+              appointmentTime: timeString,
+              purpose:
+                  _purpose.text.trim().isEmpty ? null : _purpose.text.trim(),
+              status: _status,
+            ))
+          : await controller.createAppointment(
+              petId: _petId!,
+              clinicName: _clinic.text.trim(),
+              appointmentDate: _date,
+              appointmentTime: timeString,
+              purpose:
+                  _purpose.text.trim().isEmpty ? null : _purpose.text.trim(),
+            );
+      _showError(error);
+      if (error == null && mounted) context.pop();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   Future<void> _delete() async {
-    final error = await ref
-        .read(recordsControllerProvider.notifier)
-        .deleteAppointment(widget.appointment!.id);
-    _showError(error);
-    if (error == null && mounted) context.pop();
+    if (_saving) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete this appointment?'),
+        content: const Text(
+            'This permanently deletes the appointment and its linked attachments and reminders. This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: dialogContext.appColors.errorStrong,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      final error = await ref
+          .read(recordsControllerProvider.notifier)
+          .deleteAppointment(widget.appointment!.id);
+      _showError(error);
+      if (error == null && mounted) context.pop();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -217,14 +253,16 @@ class _AppointmentFormScreenState
             ],
             const SizedBox(height: 24),
             FilledButton(
-              onPressed: pets.isEmpty ? null : _save,
-              child: Text(isEditing ? 'Save Changes' : 'Add Appointment'),
+              onPressed: pets.isEmpty || _saving ? null : _save,
+              child: Text(_saving
+                  ? 'Saving...'
+                  : (isEditing ? 'Save Changes' : 'Add Appointment')),
             ),
             if (isEditing) ...[
               const SizedBox(height: 12),
               Center(
                 child: TextButton.icon(
-                  onPressed: _delete,
+                  onPressed: _saving ? null : _delete,
                   icon: Icon(Icons.delete_outline,
                       color: context.appColors.error, size: 20),
                   label: Text('Delete appointment',

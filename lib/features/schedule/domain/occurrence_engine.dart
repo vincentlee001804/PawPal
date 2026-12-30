@@ -37,6 +37,16 @@ abstract final class OccurrenceEngine {
     required DateTime windowEnd,
     DateTime? endsAt,
   }) {
+    // Recurrence rules are user-local wall-clock times (e.g. 09:00 local every
+    // month). startsAt parsed from Supabase timestamptz is UTC-flagged, so
+    // normalize all anchors to local DateTime before extracting calendar fields
+    // — otherwise addMonthsClamped mixed UTC hour fields into local DateTimes,
+    // dropping/shifting monthly occurrences (FR-SCH-04).
+    startsAt = startsAt.toLocal();
+    windowStart = windowStart.toLocal();
+    windowEnd = windowEnd.toLocal();
+    endsAt = endsAt?.toLocal();
+
     final effectiveEnd =
         (endsAt == null || endsAt.isAfter(windowEnd)) ? windowEnd : endsAt;
     if (effectiveEnd.isBefore(windowStart)) return const [];

@@ -5,6 +5,7 @@ import 'package:pawpal/features/explore/data/explore_repository.dart';
 import 'package:pawpal/features/profile/view_model/profile_controller.dart';
 import 'package:pawpal/features/records/view_model/records_controller.dart';
 import 'package:pawpal/features/schedule/data/notification_history_repository.dart';
+import 'package:pawpal/features/schedule/data/reminder_scheduler.dart';
 import 'package:pawpal/features/schedule/view_model/schedule_controller.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -91,7 +92,16 @@ class AuthController extends AsyncNotifier<void> {
   Future<void> signInWithGoogle() =>
       _run(() => _repo.signInWithGoogle(), resetData: true);
 
-  Future<void> signOut() => _run(() => _repo.signOut(), resetData: true);
+  Future<void> signOut() async {
+    await _run(() => _repo.signOut(), resetData: true);
+    if (!state.hasError) {
+      // A prior user's local alarms must not keep firing on a shared phone
+      // after logout (FR-AUTH-04, FR-NOT-03).
+      try {
+        await ref.read(reminderSchedulerProvider).cancelAllLocalAlarms();
+      } catch (_) {}
+    }
+  }
 
   /// Account switches must never show the previous account's data
   /// (FR-OFF-07; spotted by agent testers: "Home briefly shows the
