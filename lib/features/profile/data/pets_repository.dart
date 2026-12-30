@@ -39,13 +39,8 @@ class PetsRepository {
     final accountId = _accountId;
 
     if (client == null || accountId == null || _isOffline) {
-      final cache = _cache;
-      if (accountId != null && cache != null) {
-        final cached = await cache.list(
-          accountId: accountId,
-          entityType: entityType,
-        );
-        return cached.map((c) => Pet.fromJson(c.payload)).toList();
+      if (accountId != null && _cache != null) {
+        return _cachedPetsSorted(accountId);
       }
       return const [];
     }
@@ -62,27 +57,28 @@ class PetsRepository {
           .toList();
 
       final activeCache = _ref!.read(offlineCacheProvider);
-      for (final pet in pets) {
-        await activeCache.put(
-          accountId: accountId,
-          entityType: entityType,
-          entityId: pet.id,
-          payload: pet.toJson(),
-        );
-      }
+      await activeCache.syncFullCollection(
+        accountId: accountId,
+        entityType: entityType,
+        payloadsById: {for (final pet in pets) pet.id: pet.toJson()},
+      );
 
       return pets;
     } catch (_) {
-      final cache = _cache;
-      if (cache != null) {
-        final cached = await cache.list(
-          accountId: accountId,
-          entityType: entityType,
-        );
-        return cached.map((c) => Pet.fromJson(c.payload)).toList();
-      }
+      if (_cache != null) return _cachedPetsSorted(accountId);
       return const [];
     }
+  }
+
+  Future<List<Pet>> _cachedPetsSorted(String accountId) async {
+    final cache = _cache;
+    if (cache == null) return const [];
+    final cached = await cache.list(
+      accountId: accountId,
+      entityType: entityType,
+    );
+    return cached.map((c) => Pet.fromJson(c.payload)).toList()
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 
   /// Fetches a single pet profile by ID.
@@ -306,6 +302,18 @@ class PetsRepository {
       // deleted pet on offline reads until the 7-day TTL (FR-PET-10).
       await cache.delete(
           accountId: accountId, entityType: entityType, entityId: petId);
+      for (final type in [
+        'care_activities',
+        'care_occurrences',
+        'appointments',
+        'vaccinations',
+      ]) {
+        await cache.removeWhere(
+          accountId: accountId,
+          entityType: type,
+          test: (c) => c.payload['pet_id'] == petId,
+        );
+      }
     }
   }
 }

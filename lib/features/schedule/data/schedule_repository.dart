@@ -71,14 +71,12 @@ class ScheduleRepository {
         .map((r) => CareActivity.fromJson(r as Map<String, dynamic>))
         .toList();
 
-    for (final activity in activities) {
-      await _cache.put(
-        accountId: _accountId,
-        entityType: _activityCacheType,
-        entityId: activity.id,
-        payload: activity.toJson(),
-      );
-    }
+    await _cache.syncFullCollection(
+      accountId: _accountId,
+      entityType: _activityCacheType,
+      payloadsById: {for (final a in activities) a.id: a.toJson()},
+      filterPetId: petId,
+    );
     return activities;
   }
 
@@ -113,14 +111,14 @@ class ScheduleRepository {
         .map((r) => CareOccurrence.fromJson(r as Map<String, dynamic>))
         .toList();
 
-    for (final occurrence in occurrences) {
-      await _cache.put(
-        accountId: _accountId,
-        entityType: _occurrenceCacheType,
-        entityId: occurrence.id,
-        payload: occurrence.toJson(),
-      );
-    }
+    await _cache.syncWindowCollection(
+      accountId: _accountId,
+      entityType: _occurrenceCacheType,
+      payloadsById: {for (final o in occurrences) o.id: o.toJson()},
+      windowStartUtc: from.toUtc(),
+      windowEndUtc: to.toUtc(),
+      filterPetId: petId,
+    );
     return occurrences;
   }
 

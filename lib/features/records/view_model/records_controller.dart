@@ -28,6 +28,15 @@ final recordsControllerProvider =
     AsyncNotifierProvider<RecordsController, RecordsState>(
         RecordsController.new);
 
+/// Pet-scoped vaccination page for a pet's Medical & Vaccines tab. Fetches by
+/// petId in SQL (rather than filtering the global newest 20 in memory), with
+/// repository offline cache fallback so offline visits never spin forever.
+final petVaccinationsProvider = FutureProvider.autoDispose
+    .family<List<VaccinationRecord>, (String petId, int limit)>(
+        (ref, key) => ref
+            .watch(recordsRepositoryProvider)
+            .fetchVaccinations(petId: key.$1, limit: key.$2));
+
 class RecordsController extends AsyncNotifier<RecordsState> {
   RecordsRepository get _repo => ref.read(recordsRepositoryProvider);
 
@@ -38,8 +47,16 @@ class RecordsController extends AsyncNotifier<RecordsState> {
       );
 
   Future<void> refresh() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(build);
+    final previous = state.value;
+    if (previous != null) {
+      // Refresh in place so lists do not flash a full spinner or lose scroll.
+      final next = await AsyncValue.guard(build);
+      state = next.hasError ? AsyncData(previous) : next;
+    } else {
+      state = const AsyncLoading();
+      state = await AsyncValue.guard(build);
+    }
+    ref.invalidate(petVaccinationsProvider);
   }
 
   /// Loads the next page of older appointments (FR-REC-05).

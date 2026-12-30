@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pawpal/core/media/image_compress.dart';
+import 'package:pawpal/core/network/network_failure.dart';
 import 'package:pawpal/core/offline/offline_cache_service.dart';
 import 'package:pawpal/core/offline/offline_providers.dart';
 import 'package:pawpal/core/supabase_provider.dart';
@@ -23,6 +24,7 @@ class RecordsRepository {
   static const pageSize = 20; // FR-REC-05/08: latest 20, then progressive
 
   static const _appointmentCacheType = 'appointments';
+  static const _vaccinationCacheType = 'vaccinations';
 
   SupabaseClient get _client {
     final client = _ref?.read(supabaseClientProvider);
@@ -38,24 +40,70 @@ class RecordsRepository {
 
   OfflineCacheService get _cache => _ref!.read(offlineCacheProvider);
 
+  bool get _isOffline {
+    final ref = _ref;
+    return ref != null && ref.read(isOfflineProvider);
+  }
+
   // -------------------------------------------------------------------------
   // Appointments (FR-REC-01..05)
   // -------------------------------------------------------------------------
 
   /// Newest first; [offset] pages older records progressively.
-  Future<List<Appointment>> fetchAppointments(
-      {String? petId, int offset = 0}) async {
-    var query = _client
-        .from('appointments')
-        .select()
-        .eq('owner_id', _accountId);
-    if (petId != null) query = query.eq('pet_id', petId);
-    final rows = await query
-        .order('appointment_date', ascending: false)
-        .range(offset, offset + pageSize - 1);
-    return (rows as List<dynamic>)
-        .map((r) => Appointment.fromJson(r as Map<String, dynamic>))
-        .toList();
+  Future<List<Appointment>> fetchAppointments({
+    String? petId,
+    int offset = 0,
+    int? limit,
+  }) async {
+    if (_isOffline) {
+      return _cachedAppointments(petId: petId, offset: offset, limit: limit);
+    }
+    final size = limit ?? pageSize;
+    try {
+      var query = _client
+          .from('appointments')
+          .select()
+          .eq('owner_id', _accountId);
+      if (petId != null) query = query.eq('pet_id', petId);
+      final rows = await query
+          .order('appointment_date', ascending: false)
+          .range(offset, offset + size - 1);
+      final items = (rows as List<dynamic>)
+          .map((r) => Appointment.fromJson(r as Map<String, dynamic>))
+          .toList();
+      for (final item in items) {
+        await _cache.put(
+          accountId: _accountId,
+          entityType: _appointmentCacheType,
+          entityId: item.id,
+          payload: item.toJson(),
+        );
+      }
+      return items;
+    } catch (e) {
+      if (isNetworkFailure(e)) {
+        return _cachedAppointments(petId: petId, offset: offset, limit: limit);
+      }
+      rethrow;
+    }
+  }
+
+  Future<List<Appointment>> _cachedAppointments({
+    String? petId,
+    int offset = 0,
+    int? limit,
+  }) async {
+    final cached = await _cache.list(
+        accountId: _accountId, entityType: _appointmentCacheType);
+    final all = cached
+        .map((c) => Appointment.fromJson(c.payload))
+        .where((a) => petId == null || a.petId == petId)
+        .toList()
+      ..sort((a, b) {
+        final byDate = b.appointmentDate.compareTo(a.appointmentDate);
+        return byDate != 0 ? byDate : a.id.compareTo(b.id);
+      });
+    return all.skip(offset).take(limit ?? all.length).toList();
   }
 
   /// All appointments with [appointmentDate] inside [from]..[to], oldest
@@ -76,6 +124,20 @@ class RecordsRepository {
         .map((r) => Appointment.fromJson(r as Map<String, dynamic>))
         .toList();
 
+    final fromDay = from.toIso8601String().substring(0, 10);
+    final toDay = to.toIso8601String().substring(0, 10);
+    final ids = {for (final a in appointments) a.id};
+    await _cache.removeWhere(
+      accountId: _accountId,
+      entityType: _appointmentCacheType,
+      test: (c) {
+        final d = c.payload['appointment_date'];
+        return d is String &&
+            d.compareTo(fromDay) >= 0 &&
+            d.compareTo(toDay) <= 0 &&
+            !ids.contains(c.entityId);
+      },
+    );
     for (final appointment in appointments) {
       await _cache.put(
         accountId: _accountId,
@@ -146,19 +208,60 @@ class RecordsRepository {
   // Vaccinations (FR-REC-07..10)
   // -------------------------------------------------------------------------
 
-  Future<List<VaccinationRecord>> fetchVaccinations(
-      {String? petId, int offset = 0}) async {
-    var query = _client
-        .from('vaccination_records')
-        .select()
-        .eq('owner_id', _accountId);
-    if (petId != null) query = query.eq('pet_id', petId);
-    final rows = await query
-        .order('vaccination_date', ascending: false)
-        .range(offset, offset + pageSize - 1);
-    return (rows as List<dynamic>)
-        .map((r) => VaccinationRecord.fromJson(r as Map<String, dynamic>))
-        .toList();
+  Future<List<VaccinationRecord>> fetchVaccinations({
+    String? petId,
+    int offset = 0,
+    int? limit,
+  }) async {
+    if (_isOffline) {
+      return _cachedVaccinations(petId: petId, offset: offset, limit: limit);
+    }
+    final size = limit ?? pageSize;
+    try {
+      var query = _client
+          .from('vaccination_records')
+          .select()
+          .eq('owner_id', _accountId);
+      if (petId != null) query = query.eq('pet_id', petId);
+      final rows = await query
+          .order('vaccination_date', ascending: false)
+          .range(offset, offset + size - 1);
+      final items = (rows as List<dynamic>)
+          .map((r) => VaccinationRecord.fromJson(r as Map<String, dynamic>))
+          .toList();
+      for (final item in items) {
+        await _cache.put(
+          accountId: _accountId,
+          entityType: _vaccinationCacheType,
+          entityId: item.id,
+          payload: item.toJson(),
+        );
+      }
+      return items;
+    } catch (e) {
+      if (isNetworkFailure(e)) {
+        return _cachedVaccinations(petId: petId, offset: offset, limit: limit);
+      }
+      rethrow;
+    }
+  }
+
+  Future<List<VaccinationRecord>> _cachedVaccinations({
+    String? petId,
+    int offset = 0,
+    int? limit,
+  }) async {
+    final cached = await _cache.list(
+        accountId: _accountId, entityType: _vaccinationCacheType);
+    final all = cached
+        .map((c) => VaccinationRecord.fromJson(c.payload))
+        .where((v) => petId == null || v.petId == petId)
+        .toList()
+      ..sort((a, b) {
+        final byDate = b.vaccinationDate.compareTo(a.vaccinationDate);
+        return byDate != 0 ? byDate : a.id.compareTo(b.id);
+      });
+    return all.skip(offset).take(limit ?? all.length).toList();
   }
 
   Future<VaccinationRecord> createVaccination(VaccinationRecord record) async {

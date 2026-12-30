@@ -163,8 +163,11 @@ class ScheduleController extends AsyncNotifier<ScheduleState> {
 
   Future<void> refresh() async {
     await _materialiseRecurring();
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(_load);
+    final previous = state.value;
+    final next = await AsyncValue.guard(_load);
+    // Refresh in place so existing cards stay visible instead of flashing a
+    // full-screen spinner on every status/edit reload.
+    state = (next.hasError && previous != null) ? AsyncData(previous) : next;
     await _bestEffortReminderAndHistorySync();
   }
 

@@ -58,6 +58,95 @@ class OfflineCacheService {
         cachedAtMillis: _clock().millisecondsSinceEpoch,
       ));
 
+  /// Reconciles a full per-account collection after a successful online
+  /// fetch: removes cached rows missing from [payloadsById] (within
+  /// [filterPetId] scope when given) and writes current rows (FR-OFF-01/03).
+  Future<void> syncFullCollection({
+    required String accountId,
+    required String entityType,
+    required Map<String, Map<String, dynamic>> payloadsById,
+    String? filterPetId,
+  }) async {
+    await removeWhere(
+      accountId: accountId,
+      entityType: entityType,
+      test: (c) =>
+          (filterPetId == null || c.payload['pet_id'] == filterPetId) &&
+          !payloadsById.containsKey(c.entityId),
+    );
+    for (final entry in payloadsById.entries) {
+      await put(
+        accountId: accountId,
+        entityType: entityType,
+        entityId: entry.key,
+        payload: entry.value,
+      );
+    }
+  }
+
+  /// Reconciles cached rows inside a fetched time window only, so deleted,
+  /// excluded or regenerated (new UUID) rows inside the window never resurface
+  /// or duplicate offline, while cached rows outside the window stay (FR-OFF-01).
+  Future<void> syncWindowCollection({
+    required String accountId,
+    required String entityType,
+    required Map<String, Map<String, dynamic>> payloadsById,
+    required DateTime windowStartUtc,
+    required DateTime windowEndUtc,
+    String dueAtKey = 'due_at',
+    String? filterPetId,
+  }) async {
+    await removeWhere(
+      accountId: accountId,
+      entityType: entityType,
+      test: (c) {
+        if (payloadsById.containsKey(c.entityId)) return false;
+        if (filterPetId != null && c.payload['pet_id'] != filterPetId) {
+          return false;
+        }
+        final raw = c.payload[dueAtKey];
+        final due = raw is String ? DateTime.tryParse(raw)?.toUtc() : null;
+        if (due == null ||
+            due.isBefore(windowStartUtc) ||
+            due.isAfter(windowEndUtc)) {
+          return false;
+        }
+        return true;
+      },
+    );
+    for (final entry in payloadsById.entries) {
+      await put(
+        accountId: accountId,
+        entityType: entityType,
+        entityId: entry.key,
+        payload: entry.value,
+      );
+    }
+  }
+
+  /// Removes cached rows for [accountId] and [entityType] matching [test].
+  Future<int> removeWhere({
+    required String accountId,
+    required String entityType,
+    required bool Function(CachedItem cached) test,
+  }) async {
+    final rows = await _store.list(accountId, entityType);
+    var removed = 0;
+    for (final row in rows) {
+      var shouldRemove = true;
+      try {
+        shouldRemove = test(_toItem(row));
+      } catch (_) {
+        shouldRemove = true;
+      }
+      if (shouldRemove) {
+        await _store.delete(accountId, entityType, row.entityId);
+        removed++;
+      }
+    }
+    return removed;
+  }
+
   /// Returns the item, or null when missing or expired.
   Future<CachedItem?> get({
     required String accountId,
