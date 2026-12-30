@@ -13,13 +13,45 @@ import 'package:pawpal/features/schedule/presentation/widgets/reminder_actions.d
 
 /// Owner account card, app settings, and disclaimer footer shown below the
 /// pet grid on the Profile tab (FR-AUTH-07, FR-NOT-03, FR-NOT-05).
-class ProfileSettingsSection extends ConsumerWidget {
+class ProfileSettingsSection extends ConsumerStatefulWidget {
   const ProfileSettingsSection({super.key});
 
   static const appVersion = '1.0.0';
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileSettingsSection> createState() =>
+      _ProfileSettingsSectionState();
+}
+
+class _ProfileSettingsSectionState
+    extends ConsumerState<ProfileSettingsSection> {
+  AppLifecycleListener? _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Re-sync switch state when user returns from Android Settings after
+    // manually granting or revoking notification permission.
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (mounted) {
+          ref
+              .read(remindersEnabledProvider.notifier)
+              .refreshFromSystemPermission();
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ref = this.ref;
     final text = Theme.of(context).textTheme;
     final user = ref.watch(supabaseClientProvider)?.auth.currentUser;
     final meta = user?.userMetadata;
@@ -30,7 +62,7 @@ class ProfileSettingsSection extends ConsumerWidget {
     final initial = name.isNotEmpty
         ? name[0].toUpperCase()
         : (email?.isNotEmpty == true ? email![0].toUpperCase() : '?');
-    final remindersOn = ref.watch(remindersEnabledProvider).value ?? true;
+    final remindersOn = ref.watch(remindersEnabledProvider).value ?? false;
     final themeMode = ref.watch(themeModeProvider);
 
     return Column(
@@ -160,7 +192,7 @@ class ProfileSettingsSection extends ConsumerWidget {
         const SizedBox(height: 24),
         Center(
           child: Text(
-            'PawPal v$appVersion\nOrganisational tool — not veterinary advice.',
+            'PawPal v${ProfileSettingsSection.appVersion}\nOrganisational tool — not veterinary advice.',
             textAlign: TextAlign.center,
             style: text.bodySmall?.copyWith(
               color: context.appColors.outline,

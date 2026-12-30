@@ -18,25 +18,63 @@ class RemindersEnabledController extends AsyncNotifier<bool> {
   @override
   Future<bool> build() async {
     final prefs = await SharedPreferencesAsync().getBool(_key);
-    return prefs ?? true; // reminders on by default
+    final wanted = prefs ?? true; // default preference is reminders on
+    if (!wanted) return false;
+    // Effective ON also requires OS notification permission — showing ON
+    // when notifications are blocked misleads users (FR-NOT-03).
+    return osNotificationsGranted();
   }
 
   static const _key = 'reminders_enabled';
 
+  // Overridable IO seams so state logic can be unit-tested without plugins.
+  Future<bool> osNotificationsGranted() =>
+      NotificationService.areNotificationsEnabled();
+
+  Future<void> cancelAllAlarms() => NotificationService.cancelAll();
+
+  Future<void> resyncAlarms() async {
+    // Construct directly instead of reading reminderSchedulerProvider:
+    // this provider watches remindersEnabledProvider, so reading it here
+    // (right after mutating that dependency) trips Riverpod's
+    // read-during-rebuild assert. The scheduler still reads the
+    // up-to-date flag through its Ref.
+    await ReminderScheduler(ref).resyncAll();
+  }
+
   Future<void> setEnabled(bool enabled) async {
-    final prefs = SharedPreferencesAsync();
-    await prefs.setBool(_key, enabled);
-    state = AsyncData(enabled);
+    var effective = enabled;
     if (enabled) {
-      // Construct directly instead of reading reminderSchedulerProvider:
-      // this provider watches remindersEnabledProvider, so reading it
-      // here (right after mutating that dependency) trips Riverpod's
-      // read-during-rebuild assert. The scheduler still reads the
-      // up-to-date flag through its Ref.
-      await ReminderScheduler(ref).resyncAll();
-    } else {
-      await NotificationService.cancelAll();
+      // Never report reminders ON when the OS notification permission is
+      // denied or revoked.
+      effective = await osNotificationsGranted();
     }
+    final prefs = SharedPreferencesAsync();
+    await prefs.setBool(_key, effective);
+    state = AsyncData(effective);
+    if (effective) {
+      await resyncAlarms();
+    } else {
+      await cancelAllAlarms();
+    }
+  }
+
+  /// Syncs the switch when returning from Android Settings (user manually
+  /// granted/revoked notification permission while app was backgrounded).
+  Future<void> refreshFromSystemPermission() async {
+    final prefs = await SharedPreferencesAsync().getBool(_key);
+    final wanted = prefs ?? false;
+    final osGranted = await osNotificationsGranted();
+    final next = wanted && osGranted;
+    if (next == state.value) return;
+    state = AsyncData(next);
+    try {
+      if (next) {
+        await resyncAlarms();
+      } else {
+        await cancelAllAlarms();
+      }
+    } catch (_) {}
   }
 }
 
@@ -53,7 +91,7 @@ class ReminderScheduler {
 
   final Ref _ref;
 
-  bool get _enabled => _ref.read(remindersEnabledProvider).value ?? true;
+  bool get _enabled => _ref.read(remindersEnabledProvider).value ?? false;
 
   bool get _active => _enabled && _ref.read(supabaseClientProvider) != null;
 
