@@ -42,9 +42,9 @@ export default function SignInPage({
       setBusy(false);
       return;
     }
-    // App re-checks is_admin and routes accordingly on session change.
+    // App's auth state listener re-checks is_admin on SIGNED_IN without a
+    // full page reload (reloading immediately raced session persistence).
     navigate('/dashboard', { replace: true });
-    window.location.reload(); // re-run the auth gate with the fresh session
   };
 
   return (

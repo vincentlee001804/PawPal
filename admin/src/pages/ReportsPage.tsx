@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Alert,
   Box,
   Button,
+  CircularProgress,
   MenuItem,
   Paper,
   Stack,
@@ -57,19 +58,46 @@ export default function ReportsPage() {
   const [rows, setRows] = useState<Record<string, unknown>[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [generated, setGenerated] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const requestSeq = useRef(0);
 
   const def = REPORTS.find((r) => r.key === report)!;
+  const busy = generating || exporting;
 
+  // Date bounds use the browser's LOCAL calendar days (UTC+8 in Malaysia), not
+  // UTC midnight — previously From=To=D excluded local 00:00–07:59 rows and
+  // included next-day 00:00–07:59 rows. Postgres date columns take 'YYYY-MM-DD'.
   const fetchRows = async (key: ReportKey) => {
     const d = REPORTS.find((r) => r.key === key)!;
-    let query = supabase.from(d.table).select(d.columns.join(','));
-    // Date filters apply to the report's own visible date column (FR-ADM-15).
-    if (from) query = query.gte(d.dateColumn, new Date(from).toISOString());
-    // Date-only upper bound: include the whole "to" day.
-    if (to) query = query.lte(d.dateColumn, `${to}T23:59:59.999Z`);
+    let query = supabase
+      .from(d.table)
+      .select(d.columns.join(','))
+      .abortSignal(AbortSignal.timeout(20_000));
+    const isTimestamp = d.dateColumn === 'created_at';
+    if (from) {
+      query = query.gte(
+        d.dateColumn,
+        isTimestamp ? new Date(`${from}T00:00:00`).toISOString() : from,
+      );
+    }
+    if (to) {
+      query = query.lte(
+        d.dateColumn,
+        isTimestamp
+          ? new Date(`${to}T23:59:59.999`).toISOString()
+          : to,
+      );
+    }
     const { data, error: qError } = await query.order(d.dateColumn, { ascending: false });
     if (qError) throw new Error(qError.message);
     return (data ?? []) as unknown as Record<string, unknown>[];
+  };
+
+  const invalidatePending = () => {
+    requestSeq.current += 1;
+    setGenerating(false);
+    setGenerated(false);
   };
 
   // Export filenames carry the date range so a downloaded file can never be
@@ -77,18 +105,26 @@ export default function ReportsPage() {
   const rangeSuffix = [from || 'all', to || 'all'].join('_');
 
   const generate = async () => {
+    const seq = ++requestSeq.current;
     setError(null);
-    setGenerated(false);
+    setGenerating(true);
     try {
-      setRows(await fetchRows(report));
+      const result = await fetchRows(report);
+      if (seq !== requestSeq.current) return; // ignore stale response
+      setRows(result);
       setGenerated(true);
     } catch (e) {
+      if (seq !== requestSeq.current) return;
       setError(friendlyError(e));
+    } finally {
+      if (seq === requestSeq.current) setGenerating(false);
     }
   };
 
   const exportCsv = async (key: ReportKey | 'combined') => {
+    if (busy) return;
     setError(null);
+    setExporting(true);
     try {
       if (key === 'combined') {
         const sections: string[] = [];
@@ -112,6 +148,8 @@ export default function ReportsPage() {
       }
     } catch (e) {
       setError(friendlyError(e));
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -127,7 +165,7 @@ export default function ReportsPage() {
           select
           label="Report"
           value={report}
-          onChange={(e) => { setReport(e.target.value as ReportKey); setGenerated(false); }}
+          onChange={(e) => { setReport(e.target.value as ReportKey); invalidatePending(); }}
           sx={{ minWidth: 240 }}
         >
           {REPORTS.map((r) => (
@@ -138,26 +176,35 @@ export default function ReportsPage() {
           label="From"
           type="date"
           value={from}
-          onChange={(e) => setFrom(e.target.value)}
+          onChange={(e) => { setFrom(e.target.value); invalidatePending(); }}
           InputLabelProps={{ shrink: true }}
         />
         <TextField
           label="To"
           type="date"
           value={to}
-          onChange={(e) => setTo(e.target.value)}
+          onChange={(e) => { setTo(e.target.value); invalidatePending(); }}
           InputLabelProps={{ shrink: true }}
         />
-        <Button variant="contained" onClick={generate}>
-          Generate
+        <Button variant="contained" onClick={generate} disabled={busy}>
+          {generating ? 'Generating…' : 'Generate'}
         </Button>
-        <Button variant="outlined" startIcon={<DownloadIcon />} onClick={() => exportCsv(report)}>
+        <Button variant="outlined" startIcon={<DownloadIcon />} onClick={() => exportCsv(report)} disabled={busy}>
           Export CSV
         </Button>
-        <Button variant="outlined" startIcon={<DownloadIcon />} onClick={() => exportCsv('combined')}>
+        <Button variant="outlined" startIcon={<DownloadIcon />} onClick={() => exportCsv('combined')} disabled={busy}>
           Export All (Combined)
         </Button>
       </Stack>
+
+      {generating && (
+        <Stack direction="row" alignItems="center" gap={1.5} mb={2}>
+          <CircularProgress size={20} />
+          <Typography variant="body2" color="text.secondary">
+            Generating preview…
+          </Typography>
+        </Stack>
+      )}
 
       {generated && (
         <Paper sx={{ borderRadius: 3, overflow: 'hidden' }}>
