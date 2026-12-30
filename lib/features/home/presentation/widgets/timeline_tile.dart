@@ -9,7 +9,6 @@ import 'package:pawpal/features/records/domain/record_models.dart';
 import 'package:pawpal/features/records/presentation/appointment_form_screen.dart';
 import 'package:pawpal/features/schedule/data/pets_repository.dart';
 import 'package:pawpal/features/schedule/domain/care_activity.dart';
-import 'package:pawpal/features/schedule/domain/recurrence_scope_planner.dart';
 import 'package:pawpal/features/schedule/presentation/add_activity_screen.dart';
 import 'package:pawpal/features/schedule/presentation/widgets/appointment_tile.dart';
 import 'package:pawpal/features/schedule/presentation/widgets/occurrence_tile.dart';
@@ -583,35 +582,9 @@ Future<void> confirmDeleteHomeActivity(
   required DayEntry entry,
 }) async {
   final controller = ref.read(scheduleControllerProvider.notifier);
-  final appColors = context.appColors;
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text('Delete "${entry.activity.title}"?'),
-      content: const Text(
-        'This cannot be undone. For recurring activities you can choose '
-        'which occurrences to remove.',
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, false),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(dialogContext, true),
-          style: FilledButton.styleFrom(backgroundColor: appColors.errorStrong),
-          child: const Text('Delete'),
-        ),
-      ],
-    ),
-  );
-  if (confirmed != true || !context.mounted) return;
-  var scope = EditScope.allOccurrences;
-  if (entry.activity.recurrence != Recurrence.none) {
-    final chosen = await showScopeDialog(context, action: 'Delete');
-    if (chosen == null || !context.mounted) return;
-    scope = chosen;
-  }
+  final activity = entry.activity;
+  final scope = await resolveActivityDeleteScope(context, activity);
+  if (scope == null || !context.mounted) return;
   final error = await controller.delete(
     activity: entry.activity,
     scope: scope,

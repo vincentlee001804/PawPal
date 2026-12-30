@@ -1,21 +1,69 @@
 import 'package:flutter/material.dart';
 import 'package:pawpal/core/theme/app_theme.dart';
+import 'package:pawpal/features/schedule/domain/care_activity.dart';
 import 'package:pawpal/features/schedule/domain/recurrence_scope_planner.dart';
+
+/// Single-step delete confirmation (FR-SCH-12/13): recurring activities pick
+/// the scope immediately in one dialog; one-time activities confirm deletion.
+/// Returns null when cancelled.
+Future<EditScope?> resolveActivityDeleteScope(
+  BuildContext context,
+  CareActivity activity,
+) async {
+  if (activity.recurrence != Recurrence.none) {
+    return showScopeDialog(
+      context,
+      action: 'Delete',
+      title: 'Delete "${activity.title}"?',
+    );
+  }
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      backgroundColor: context.appColors.surfaceCard,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
+      title: Text(
+        'Delete "${activity.title}"?',
+        style: Theme.of(context).textTheme.headlineSmall,
+      ),
+      content: const Text(
+        'This cannot be undone. This activity and its reminders will be removed.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          style: FilledButton.styleFrom(
+            backgroundColor: context.appColors.errorStrong,
+            foregroundColor: Colors.white,
+          ),
+          child: const Text('Delete'),
+        ),
+      ],
+    ),
+  );
+  return confirmed == true ? EditScope.allOccurrences : null;
+}
 
 /// Asks which occurrences an edit/delete applies to (FR-SCH-12/13).
 /// Returns null when cancelled.
 Future<EditScope?> showScopeDialog(
   BuildContext context, {
   required String action,
+  String? title,
 }) =>
     showDialog<EditScope>(
       context: context,
-      builder: (_) => _ScopeDialog(action: action),
+      builder: (_) => _ScopeDialog(action: action, title: title),
     );
 
 class _ScopeDialog extends StatefulWidget {
-  const _ScopeDialog({required this.action});
+  const _ScopeDialog({required this.action, this.title});
   final String action;
+  final String? title;
 
   @override
   State<_ScopeDialog> createState() => _ScopeDialogState();
@@ -30,7 +78,7 @@ class _ScopeDialogState extends State<_ScopeDialog> {
     return AlertDialog(
       backgroundColor: context.appColors.surfaceCard,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
-      title: Text('${widget.action} recurring activity',
+      title: Text(widget.title ?? '${widget.action} recurring activity',
           style: theme.textTheme.headlineSmall),
       content: RadioGroup<EditScope>(
         groupValue: _scope,

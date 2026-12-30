@@ -9,7 +9,6 @@ import 'package:pawpal/features/profile/presentation/widgets/pet_photo.dart';
 import 'package:pawpal/features/profile/view_model/profile_controller.dart';
 import 'package:pawpal/features/records/presentation/appointment_form_screen.dart';
 import 'package:pawpal/features/schedule/domain/care_activity.dart';
-import 'package:pawpal/features/schedule/domain/recurrence_scope_planner.dart';
 import 'package:pawpal/features/schedule/presentation/add_activity_screen.dart';
 import 'package:pawpal/features/schedule/presentation/notification_history_screen.dart';
 import 'package:pawpal/features/schedule/presentation/widgets/appointment_tile.dart';
@@ -136,44 +135,10 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
   }
 
   Future<void> _confirmDelete(DayEntry entry) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: context.appColors.surfaceCard,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
-        title: Text(
-          'Delete "${entry.activity.title}"?',
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
-        content: const Text(
-          'This cannot be undone. For recurring activities you can choose '
-          'which occurrences to remove.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: context.appColors.errorStrong,
-            ),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-
     final controller = ref.read(scheduleControllerProvider.notifier);
     final activity = entry.activity;
-    EditScope scope = EditScope.allOccurrences;
-    if (activity.recurrence != Recurrence.none) {
-      final chosen = await showScopeDialog(context, action: 'Delete');
-      if (chosen == null || !mounted) return;
-      scope = chosen;
-    }
+    final scope = await resolveActivityDeleteScope(context, activity);
+    if (scope == null || !mounted) return;
     _showError(
       await controller.delete(
         activity: activity,

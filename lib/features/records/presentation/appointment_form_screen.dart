@@ -117,6 +117,7 @@ class _AppointmentFormScreenState
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: dialogContext.appColors.errorStrong,
+              foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Delete'),
@@ -252,11 +253,14 @@ class _AppointmentFormScreenState
               ),
             ],
             const SizedBox(height: 24),
-            FilledButton(
-              onPressed: pets.isEmpty || _saving ? null : _save,
-              child: Text(_saving
-                  ? 'Saving...'
-                  : (isEditing ? 'Save Changes' : 'Add Appointment')),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: pets.isEmpty || _saving ? null : _save,
+                child: Text(_saving
+                    ? 'Saving...'
+                    : (isEditing ? 'Save Changes' : 'Add Appointment')),
+              ),
             ),
             if (isEditing) ...[
               const SizedBox(height: 12),

@@ -118,6 +118,7 @@ class _VaccinationFormScreenState extends ConsumerState<VaccinationFormScreen> {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: dialogContext.appColors.errorStrong,
+              foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Delete'),
@@ -268,11 +269,14 @@ class _VaccinationFormScreenState extends ConsumerState<VaccinationFormScreen> {
               ),
             ],
             const SizedBox(height: 24),
-            FilledButton(
-              onPressed: pets.isEmpty || _saving ? null : _save,
-              child: Text(_saving
-                  ? 'Saving...'
-                  : (isEditing ? 'Save Changes' : 'Add Vaccination')),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: pets.isEmpty || _saving ? null : _save,
+                child: Text(_saving
+                    ? 'Saving...'
+                    : (isEditing ? 'Save Changes' : 'Add Vaccination')),
+              ),
             ),
             if (isEditing) ...[
               const SizedBox(height: 12),
