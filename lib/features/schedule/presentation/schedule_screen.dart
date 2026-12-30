@@ -5,7 +5,6 @@ import 'package:pawpal/core/theme/app_theme.dart';
 import 'package:pawpal/core/widgets/empty_state.dart';
 import 'package:pawpal/core/widgets/full_bleed.dart';
 import 'package:pawpal/core/widgets/pawpal_scaffold.dart';
-import 'package:pawpal/core/notifications/notification_service.dart';
 import 'package:pawpal/features/profile/presentation/widgets/pet_photo.dart';
 import 'package:pawpal/features/profile/view_model/profile_controller.dart';
 import 'package:pawpal/features/records/presentation/appointment_form_screen.dart';
@@ -125,7 +124,10 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
         if (mounted) {
           await context.push(
             AddActivityScreen.path,
-            extra: EditActivityArgs(activity: entry.activity),
+            extra: EditActivityArgs(
+              activity: entry.activity,
+              pivotDueAt: entry.occurrence.dueAt,
+            ),
           );
         }
       case 'delete':

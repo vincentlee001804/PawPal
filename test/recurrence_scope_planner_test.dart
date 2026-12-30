@@ -35,6 +35,7 @@ void main() {
       expect(plan, isA<PatchSingleOccurrence>());
       final patch = plan as PatchSingleOccurrence;
       expect(patch.activityId, 'a1');
+      expect(patch.petId, 'p1');
       expect(patch.dueAt, pivot);
       expect(patch.newDueAt, DateTime(2026, 12, 10, 18));
       expect(patch.exclude, isFalse);
@@ -47,6 +48,7 @@ void main() {
         pivotDueAt: pivot,
       );
       final patch = plan as PatchSingleOccurrence;
+      expect(patch.petId, 'p1');
       expect(patch.exclude, isTrue);
       expect(patch.newDueAt, isNull);
     });

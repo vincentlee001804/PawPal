@@ -60,7 +60,9 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
     // .toLocal(): startsAt may be UTC-flagged when editing (parsed from
     // the API response); the pickers and labels must work in local time
     // (a real-device bug: edits showed shifted hours on non-UTC devices).
-    _startsAt = (a?.startsAt ?? DateTime.now().add(const Duration(hours: 1)))
+    _startsAt = (widget.args?.pivotDueAt ??
+            a?.startsAt ??
+            DateTime.now().add(const Duration(hours: 1)))
         .toLocal();
     _recurrence = a?.recurrence ?? Recurrence.none;
     _reminder = a?.reminderMinutes ?? ReminderMinutes.atTime;
@@ -77,6 +79,10 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
   }
 
   bool _isSaving = false;
+
+  /// True once the user explicitly changed date/time via a picker — used so
+  /// prefilling a tapped occurrence's date never shifts "All occurrences".
+  bool _timeTouched = false;
 
   void _showError(String? message) {
     if (message == null || !mounted) return;
@@ -114,7 +120,7 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
     setState(() => _isSaving = true);
     try {
       if (!widget.isEditing) {
-        _showError(await controller.createForPets(
+        final error = await controller.createForPets(
           petIds: _petIds.toList(growable: false),
           type: _type,
           title: _title.text.trim(),
@@ -128,8 +134,9 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
               ? _medication.text.trim()
               : null,
           notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
-        ));
-        if (mounted) context.pop();
+        );
+        _showError(error);
+        if (error == null && mounted) context.pop();
         return;
       }
 
@@ -140,13 +147,19 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
         if (chosen == null || !mounted) return;
         scope = chosen;
       }
-      _showError(await controller.edit(
+      final edited = (scope == EditScope.allOccurrences &&
+              !_timeTouched &&
+              widget.args!.pivotDueAt != null)
+          ? _edited.copyWith(startsAt: original.startsAt.toLocal())
+          : _edited;
+      final error = await controller.edit(
         original: original,
-        edited: _edited,
+        edited: edited,
         scope: scope,
         pivotDueAt: widget.args!.pivotDueAt ?? original.startsAt,
-      ));
-      if (mounted) context.pop();
+      );
+      _showError(error);
+      if (error == null && mounted) context.pop();
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -162,12 +175,14 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
     }
     setState(() => _isSaving = true);
     try {
-      _showError(await ref.read(scheduleControllerProvider.notifier).delete(
-            activity: original,
-            scope: scope,
-            pivotDueAt: widget.args!.pivotDueAt ?? original.startsAt,
-          ));
-      if (mounted) context.pop();
+      final error =
+          await ref.read(scheduleControllerProvider.notifier).delete(
+                activity: original,
+                scope: scope,
+                pivotDueAt: widget.args!.pivotDueAt ?? original.startsAt,
+              );
+      _showError(error);
+      if (error == null && mounted) context.pop();
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -180,9 +195,12 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
       firstDate: DateTime(2020),
       lastDate: DateTime(2035),
     );
-    if (picked != null) {
-      setState(() => _startsAt =
-          DateTime(picked.year, picked.month, picked.day, _startsAt.hour, _startsAt.minute));
+    if (picked != null && mounted) {
+      setState(() {
+        _timeTouched = true;
+        _startsAt = DateTime(picked.year, picked.month, picked.day,
+            _startsAt.hour, _startsAt.minute);
+      });
     }
   }
 
@@ -191,9 +209,12 @@ class _AddActivityScreenState extends ConsumerState<AddActivityScreen> {
       context: context,
       initialTime: TimeOfDay.fromDateTime(_startsAt),
     );
-    if (picked != null) {
-      setState(() => _startsAt = DateTime(_startsAt.year, _startsAt.month,
-          _startsAt.day, picked.hour, picked.minute));
+    if (picked != null && mounted) {
+      setState(() {
+        _timeTouched = true;
+        _startsAt = DateTime(_startsAt.year, _startsAt.month,
+            _startsAt.day, picked.hour, picked.minute);
+      });
     }
   }
 
